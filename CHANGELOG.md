@@ -4,6 +4,15 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.19.1 (2026-12-02)
+
+Built and checked by CI only: not yet run on a phone when it was published.
+
+### Fixed
+
+- **No more thick border around the Overview ring.** The ring's glow was drawn as a translucent band more than twice as wide as the ring, which looked like a heavy outline instead of a glow. It is now a soft blurred copy of the ring underneath, so the ring has a real glow and a clean edge.
+- **A subtler ring track.** The empty part of the ring is now a faint groove just lighter than the background (just darker in light mode), so it no longer stands out as a second outline.
+
 ## v0.19.0 (2026-12-02)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published. This is the first Ctrl app with the new look; the others follow once it has been tried.

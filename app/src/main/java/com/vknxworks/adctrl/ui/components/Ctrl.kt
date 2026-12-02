@@ -55,12 +55,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
@@ -137,7 +140,7 @@ fun CtrlCard(
 
 /**
  * The Pulse hero: one glowing ring showing [fraction] (0..1) in the accent gradient, with [content]
- * (usually a big number and a label) centred inside. A wider, translucent arc underneath gives it a soft glow.
+ * (usually a big number and a label) centred inside. A blurred copy of the ring underneath gives it a soft glow.
  */
 @Composable
 fun CtrlHeroRing(
@@ -148,23 +151,28 @@ fun CtrlHeroRing(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val sweep by animateFloatAsState(fraction.coerceIn(0f, 1f) * 360f, animationSpec = tween(900), label = "ring")
-    val track = CtrlColors.Track
     val dark = CtrlColors.current.isDark
+    // The ring's track sits just above the background, so it reads as a groove rather than a border.
+    val track = if (dark) Color(0xFF16171B) else Color(0xFFE6E8EC)
+    val brush = Brush.sweepGradient(0f to CtrlColors.Accent, 0.5f to CtrlColors.AccentBright, 1f to CtrlColors.Accent)
+    fun DrawScope.arc(paint: Brush, alpha: Float = 1f) {
+        val w = stroke.toPx()
+        val inset = w / 2 + 8.dp.toPx()
+        val arcSize = Size(this.size.width - inset * 2, this.size.height - inset * 2)
+        rotate(-90f) { drawArc(paint, 0f, sweep, false, Offset(inset, inset), arcSize, alpha = alpha, style = Stroke(w, cap = StrokeCap.Round)) }
+    }
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        // Glow: a blurred copy of the ring underneath (RenderEffect blur, Android 12 and up).
+        if (sweep > 0f) {
+            Canvas(Modifier.matchParentSize().blur(14.dp, BlurredEdgeTreatment.Unbounded)) {
+                arc(brush, alpha = if (dark) 0.55f else 0.35f)
+            }
+        }
         Canvas(Modifier.matchParentSize()) {
             val w = stroke.toPx()
             val inset = w / 2 + 8.dp.toPx()
-            val arcSize = Size(this.size.width - inset * 2, this.size.height - inset * 2)
-            val tl = Offset(inset, inset)
-            val brush = Brush.sweepGradient(
-                0f to CtrlColors.Accent, 0.5f to CtrlColors.AccentBright, 1f to CtrlColors.Accent,
-            )
-            drawArc(track, 0f, 360f, false, tl, arcSize, style = Stroke(w))
-            if (sweep > 0f) {
-                // Soft halo: a wider, translucent arc behind the ring (no blur API needed).
-                drawArc(CtrlColors.Accent.copy(alpha = if (dark) 0.22f else 0.14f), -90f, sweep, false, tl, arcSize, style = Stroke(w * 2.2f, cap = StrokeCap.Round))
-                rotate(-90f) { drawArc(brush, 0f, sweep, false, tl, arcSize, style = Stroke(w, cap = StrokeCap.Round)) }
-            }
+            drawArc(track, 0f, 360f, false, Offset(inset, inset), Size(this.size.width - inset * 2, this.size.height - inset * 2), style = Stroke(w))
+            if (sweep > 0f) arc(brush)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = stroke * 2), content = content)
     }
