@@ -1,5 +1,6 @@
 package com.vknxworks.adctrl.ui.nav
 
+import com.vknxworks.adctrl.ui.components.PulseStatusBar
 import com.vknxworks.adctrl.ui.components.pulseGlow
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -182,6 +183,7 @@ private fun MainScaffold() {
                     onSelect = ::selectTab,
                 )
             }
+            PulseStatusBar(CtrlColors.Glow, CtrlColors.current.isDark)
         }
     }
 }
