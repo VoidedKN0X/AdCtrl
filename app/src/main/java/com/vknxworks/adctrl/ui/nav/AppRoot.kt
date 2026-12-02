@@ -161,9 +161,9 @@ private fun MainScaffold() {
                                 icon = { Icon(tab.icon, contentDescription = tab.label) },
                                 label = { Text(tab.label) },
                                 colors = NavigationRailItemDefaults.colors(
-                                    selectedIconColor = CtrlColors.OnAccent,
+                                    selectedIconColor = CtrlColors.OnStrong,
                                     selectedTextColor = CtrlColors.Text,
-                                    indicatorColor = CtrlColors.Accent,
+                                    indicatorColor = CtrlColors.Strong,
                                     unselectedIconColor = CtrlColors.Muted,
                                     unselectedTextColor = CtrlColors.Muted,
                                 ),

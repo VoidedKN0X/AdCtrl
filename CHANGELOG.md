@@ -4,6 +4,15 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.19.2 (2026-12-02)
+
+Built and checked by CI only: not yet run on a phone when it was published.
+
+### Changed
+
+- **The client filter chip in the Queries tab matches the new look.** When the log is filtered by a client, that chip is now a round white pill (black in light mode), like the other selected chips, instead of a square-cornered mint one.
+- **The side rail on tablets and in landscape matches the tab bar.** The selected tab there is now marked white (black in light mode) instead of mint, the same as the floating tab bar on phones.
+
 ## v0.19.1 (2026-12-02)
 
 Built and checked by CI only: not yet run on a phone when it was published.

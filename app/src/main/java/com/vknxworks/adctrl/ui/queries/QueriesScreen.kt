@@ -5,10 +5,10 @@ import androidx.compose.foundation.clickable
 import com.vknxworks.adctrl.ui.components.CtrlFilterChip
 import com.vknxworks.adctrl.ui.components.CtrlDot
 import com.vknxworks.adctrl.ui.theme.CtrlColors
+import com.vknxworks.adctrl.ui.theme.CtrlShapes
 import com.vknxworks.adctrl.ui.theme.CtrlType
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.ui.text.font.FontWeight
 import com.vknxworks.adctrl.ui.components.CtrlTextField
@@ -211,12 +211,13 @@ fun QueriesScreen() {
                 if (search.client.isNotBlank()) {
                     InputChip(
                         selected = true,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = CtrlShapes.Pill,
                         colors = InputChipDefaults.inputChipColors(
-                            selectedContainerColor = CtrlColors.Accent,
-                            selectedLabelColor = CtrlColors.OnAccent,
-                            selectedTrailingIconColor = CtrlColors.OnAccent,
+                            selectedContainerColor = CtrlColors.Strong,
+                            selectedLabelColor = CtrlColors.OnStrong,
+                            selectedTrailingIconColor = CtrlColors.OnStrong,
                         ),
+                        border = null,
                         onClick = { scope.launch { c.queries.setSearch(search.copy(client = "")) } },
                         label = { Text(stringResource(R.string.queries_client_chip, search.client)) },
                         trailingIcon = { Icon(Icons.Outlined.Close, stringResource(R.string.clear), Modifier.size(18.dp)) },
