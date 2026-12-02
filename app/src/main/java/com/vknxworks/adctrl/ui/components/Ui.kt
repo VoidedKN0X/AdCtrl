@@ -62,7 +62,7 @@ import com.vknxworks.adctrl.ui.theme.Gutter
 
 // ---------- Top bars ----------
 
-/** Top bar for pushed screens: a 44dp square back button and the title in Space Grotesk. */
+/** Top bar for pushed screens: a 44dp round back button and the title. */
 @Composable
 fun ScreenTopBar(
     title: String,
@@ -90,8 +90,8 @@ fun ScreenTopBar(
 }
 
 /**
- * The top of a main tab: the "AD/CTRL" wordmark and the profile picture on one row, then the tab's
- * name as a big headline. [trailing] actions sit next to the headline.
+ * The top of a main tab, as in every Ctrl app: the app's name small and muted, the tab's name below it,
+ * then any [trailing] actions and the profile picture on the right.
  */
 @Composable
 fun TabTitle(
@@ -100,21 +100,24 @@ fun TabTitle(
     showProfile: Boolean = true,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
-    Column(modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 12.dp, bottom = 6.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-            CtrlWordmark(Modifier.weight(1f))
-            if (showProfile) ProfileButton()
+    Row(
+        modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 14.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            CtrlWordmark()
+            Text(title, style = MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Spacer(Modifier.height(18.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            trailing()
+        trailing()
+        if (showProfile) {
+            Spacer(Modifier.width(4.dp))
+            ProfileButton()
         }
     }
 }
 
 /**
- * The profile picture: a 44dp rounded square; tapping it opens the You page with servers, Settings and
+ * The profile picture: a 44dp circle; tapping it opens the You page with servers, Settings and
  * About (there is no settings tab). Shows the first letter of the active server's name, or the series'
  * placeholder picture when it doesn't start with a letter, and a small accent square while connected.
  */
@@ -131,7 +134,7 @@ fun ProfileButton() {
         Surface(
             onClick = { nav.navigate(YouRoute) },
             shape = CtrlShapes.Avatar,
-            color = CtrlColors.Surface,
+            color = CtrlColors.Raised,
             contentColor = CtrlColors.Text,
             border = ControlBorder,
             modifier = Modifier.size(44.dp).semantics { contentDescription = label },
@@ -146,8 +149,8 @@ fun ProfileButton() {
         }
         if (connected) {
             Box(
-                Modifier.align(Alignment.BottomEnd).size(10.dp).clip(RoundedCornerShape(4.dp))
-                    .background(CtrlColors.Accent).border(2.dp, CtrlColors.Background, RoundedCornerShape(4.dp)),
+                Modifier.align(Alignment.BottomEnd).size(12.dp).clip(CtrlShapes.Dot)
+                    .background(CtrlColors.Accent).border(2.dp, CtrlColors.Background, CtrlShapes.Dot),
             )
         }
     }
@@ -208,7 +211,9 @@ fun GroupRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(icon, null, Modifier.size(20.dp), tint = iconTint)
+            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(CtrlColors.Raised), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(18.dp), tint = if (iconTint == CtrlColors.Muted) CtrlColors.Text else iconTint)
+            }
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
@@ -288,7 +293,7 @@ fun <T> ChoiceSheet(
 
 // ---------- Buttons ----------
 
-/** The one main action on a screen: the accent-filled Ctrl button. */
+/** The one main action on a screen: the strong Ctrl pill. */
 @Composable
 fun PillButton(
     text: String,
@@ -317,7 +322,7 @@ fun EmptyState(
         verticalArrangement = Arrangement.Center,
     ) {
         Box(
-            Modifier.size(72.dp).clip(RoundedCornerShape(24.dp)).background(CtrlColors.Surface).border(CardBorder, RoundedCornerShape(24.dp)),
+            Modifier.size(72.dp).clip(RoundedCornerShape(24.dp)).background(CtrlColors.Surface),
             contentAlignment = Alignment.Center,
         ) { Icon(icon, null, Modifier.size(30.dp), tint = CtrlColors.AccentText) }
         Spacer(Modifier.height(16.dp))

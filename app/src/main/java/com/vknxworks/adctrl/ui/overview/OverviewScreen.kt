@@ -50,8 +50,6 @@ import com.vknxworks.adctrl.ui.components.ConnectionBanner
 import com.vknxworks.adctrl.ui.components.LocalBottomClearance
 import com.vknxworks.adctrl.ui.components.PollWhileVisible
 import com.vknxworks.adctrl.ui.components.StaleBanner
-import com.vknxworks.adctrl.ui.components.CtrlLabel
-import com.vknxworks.adctrl.ui.components.CtrlWordmark
 import com.vknxworks.adctrl.ui.components.ProfileButton
 import com.vknxworks.adctrl.ui.theme.CtrlColors
 import com.vknxworks.adctrl.ui.theme.CtrlType
@@ -61,7 +59,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.style.TextOverflow
@@ -352,25 +350,26 @@ fun OverviewScreen() {
 }
 
 /**
- * The top of the Overview, as in every Ctrl app: the wordmark and the profile picture, then a mono
- * status line and the server's name in display size, then the AdGuard Home version.
+ * The top of the Overview, as in every Ctrl app: a small muted status line ("AdGuard Home · online"),
+ * the server's name below it and the profile picture on the right, then the AdGuard Home version.
  */
 @Composable
 private fun OverviewHeader(serverName: String, online: Boolean, version: String) {
-    Column(Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 12.dp, bottom = 14.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-            CtrlWordmark(Modifier.weight(1f))
-            ProfileButton()
-        }
-        Spacer(Modifier.height(22.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            CtrlLabel(
+    Row(
+        Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 14.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
                 stringResource(R.string.overview_status_line, stringResource(if (online) R.string.overview_online else R.string.overview_offline)),
+                style = CtrlType.Wordmark,
                 color = if (online) CtrlColors.Muted else CtrlColors.Error,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 serverName.ifBlank { stringResource(R.string.tab_overview) },
-                style = MaterialTheme.typography.displayLarge,
+                style = MaterialTheme.typography.headlineMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -378,5 +377,7 @@ private fun OverviewHeader(serverName: String, online: Boolean, version: String)
                 Text(stringResource(R.string.agh_version, version), style = CtrlType.Data, color = CtrlColors.Muted)
             }
         }
+        Spacer(Modifier.width(4.dp))
+        ProfileButton()
     }
 }

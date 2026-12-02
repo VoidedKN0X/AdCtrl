@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.vknxworks.adctrl.ui.components.CardBorder
 import com.vknxworks.adctrl.ui.components.CtrlCard
-import com.vknxworks.adctrl.ui.components.CtrlHeroCard
+import com.vknxworks.adctrl.ui.components.CtrlHeroRing
 import com.vknxworks.adctrl.ui.components.CtrlLabel
 import com.vknxworks.adctrl.ui.components.CtrlProgress
 import com.vknxworks.adctrl.ui.theme.CtrlColors
@@ -159,57 +159,41 @@ fun rangeLabel(r: StatsRange): Int = when (r) {
 // ---------- Numbers ----------
 
 /**
- * The hero card: the share of queries blocked by filters as one giant number, with a bar per hour (or day)
- * of the period underneath. Each bar is that period's queries; the solid part at its foot is what was blocked.
+ * The Pulse hero: the share of queries blocked by filters as one glowing ring with the number inside,
+ * the period above it and "x of y queries" under it.
  */
 @Composable
 fun BlockedHeroCard(stats: Stats, rangeLabel: String?) {
     val total = stats.numDnsQueries
     val blocked = stats.numBlockedFiltering
     val pct = if (total > 0) percent(blocked.toDouble() / total) else 0
-    val queries = stats.dnsQueries.takeLast(HERO_BARS)
-    val blockedSeries = stats.blockedFiltering.takeLast(HERO_BARS)
-    CtrlHeroCard(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.hero_blocked).uppercase(), style = CtrlType.Label.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (rangeLabel != null) Text(rangeLabel.uppercase(), style = CtrlType.Label.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.04.em), maxLines = 1)
-        }
-        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.semantics(mergeDescendants = true) {}) {
-            Text(pct.toString(), style = CtrlType.Hero)
-            Text("%", style = CtrlType.Hero.copy(fontSize = 28.sp, letterSpacing = 0.em), modifier = Modifier.padding(bottom = 6.dp))
-            Spacer(Modifier.weight(1f))
-            Text(
-                stringResource(R.string.hero_blocked_of, formatCount(blocked), formatCount(total)),
-                style = CtrlType.Data,
-                textAlign = TextAlign.End,
-                modifier = Modifier.padding(bottom = 6.dp, start = 12.dp),
-            )
-        }
-        if (queries.size >= 2) {
-            val max = queries.maxOrNull()?.takeIf { it > 0 } ?: 1L
-            Row(
-                Modifier.fillMaxWidth().height(34.dp).clearAndSetSemantics { },
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                queries.forEachIndexed { i, q ->
-                    val h = (q.toFloat() / max).coerceIn(0.06f, 1f)
-                    val b = blockedSeries.getOrNull(i)?.let { if (q > 0) (it.toFloat() / q).coerceIn(0f, 1f) else 0f } ?: 0f
-                    Box(
-                        Modifier.weight(1f).fillMaxHeight(h).clip(RoundedCornerShape(2.dp)).background(CtrlColors.OnAccent.copy(alpha = 0.30f)),
-                        contentAlignment = Alignment.BottomCenter,
-                    ) {
-                        if (b > 0f) Box(Modifier.fillMaxWidth().fillMaxHeight(b.coerceAtLeast(0.08f)).background(CtrlColors.OnAccent))
-                    }
-                }
+    val fraction = if (total > 0) (blocked.toDouble() / total).toFloat() else 0f
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 10.dp).semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        CtrlHeroRing(fraction) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(pct.toString(), style = CtrlType.Hero, color = CtrlColors.Text)
+                Text("%", style = CtrlType.Hero.copy(fontSize = 30.sp, letterSpacing = 0.em), color = CtrlColors.Muted, modifier = Modifier.padding(bottom = 10.dp))
             }
+            Text(stringResource(R.string.hero_blocked), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, textAlign = TextAlign.Center, maxLines = 2)
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(
+            stringResource(R.string.hero_blocked_of, formatCount(blocked), formatCount(total)).replace('\n', ' '),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal),
+            color = CtrlColors.Text,
+            textAlign = TextAlign.Center,
+        )
+        if (rangeLabel != null) {
+            Text(rangeLabel, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, textAlign = TextAlign.Center)
         }
     }
 }
 
-private const val HERO_BARS = 24
 
-/** The other numbers, two cards per row: big Space Grotesk value, mono label. */
+/** The other numbers, two cards per row: big value, small label. */
 @Composable
 fun StatsGrid(stats: Stats) {
     val context = LocalContext.current

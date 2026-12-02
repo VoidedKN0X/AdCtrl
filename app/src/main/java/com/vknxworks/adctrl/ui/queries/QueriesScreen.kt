@@ -370,7 +370,7 @@ private fun QueryRow(item: QueryLogItem, listNames: Map<Long, String>, onClick: 
                 item.rules.firstOrNull()?.takeIf { kind.isBlocked || kind == QueryKind.ALLOWED }?.let { append(" · ").append(ruleSource(it, listNames)) }
                 if (item.cached) append(" · ").append(stringResource(R.string.kind_cached))
             }
-            Text(what.uppercase(), style = CtrlType.Status, color = kindColor(kind), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(what, style = CtrlType.Status, color = kindColor(kind), maxLines = 1, overflow = TextOverflow.Ellipsis)
             val meta = listOfNotNull(
                 item.question.type.takeIf { it.isNotBlank() },
                 item.clientLabel.takeIf { it.isNotBlank() },

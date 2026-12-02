@@ -1,5 +1,6 @@
 package com.vknxworks.adctrl.ui.filters
 
+import androidx.compose.ui.graphics.Color
 import com.vknxworks.adctrl.ui.theme.CtrlColors
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.HorizontalDivider
@@ -100,7 +101,7 @@ fun FiltersScreen() {
             PrimaryScrollableTabRow(
                 selectedTabIndex = section.ordinal,
                 edgePadding = 12.dp,
-                containerColor = CtrlColors.Background,
+                containerColor = Color.Transparent,
                 contentColor = CtrlColors.AccentText,
                 divider = { HorizontalDivider(color = CtrlColors.Divider) },
             ) {

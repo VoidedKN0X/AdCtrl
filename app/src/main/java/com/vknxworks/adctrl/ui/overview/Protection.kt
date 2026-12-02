@@ -88,7 +88,7 @@ fun ProtectionCard(
             Icon(icon, null, Modifier.size(18.dp), tint = tint)
             Spacer(Modifier.width(8.dp))
             CtrlLabel(stringResource(R.string.protection_label), Modifier.weight(1f))
-            Text(stateWord.uppercase(), style = CtrlType.Status, color = tint)
+            Text(stateWord, style = CtrlType.Status, color = tint)
             Spacer(Modifier.width(8.dp))
             CtrlDot(tint)
         }

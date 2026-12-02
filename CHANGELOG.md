@@ -4,6 +4,20 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.19.0 (2026-12-02)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published. This is the first Ctrl app with the new look; the others follow once it has been tried.
+
+### Changed
+
+- **A new look: Pulse.** AdCtrl gets a calmer, more modern design, replacing the violet "Signal" look. Dark mode is now pure black with a soft mint glow at the top of every screen; light mode is a soft white with the same glow. Dark or light still follows your phone.
+- **The Overview opens on a glowing ring.** The share of queries blocked by your filters is now a big number inside a mint ring that fills to that share, with "x of y queries" and the period underneath, instead of the violet card with small bars. The chart and the other numbers are still further down.
+- **Simpler headers.** Each tab now shows "AdCtrl" small and grey above the tab's name, with your profile picture on the right, instead of the "AD/CTRL" wordmark above a very large title. On the Overview the line above the server's name says whether AdGuard Home is online.
+- **A floating tab bar.** The tab bar is now a rounded, slightly see-through pill that is only as wide as its tabs, with a soft shadow. The open tab is a white pill (black in light mode) with its name.
+- **Rounder controls.** Main buttons are white pills (black in light mode), secondary buttons are grey pills, and switches, chips, the back button and the profile picture are fully round. Cards no longer have an outline.
+- **Settings rows have icon tiles.** Icons in settings and other grouped lists now sit in small rounded tiles.
+- **A new font.** All text uses Instrument Sans instead of Space Grotesk. Section names are no longer in capitals, and numbers keep the same width so they don't jump when they change. Rules, upstream servers and other code-like text are still shown in JetBrains Mono.
+
 ## v0.18.3 (2026-11-25)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

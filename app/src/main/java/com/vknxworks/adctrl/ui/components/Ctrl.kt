@@ -2,9 +2,11 @@ package com.vknxworks.adctrl.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +58,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -65,13 +73,10 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
@@ -84,40 +89,30 @@ import com.vknxworks.adctrl.ui.theme.CtrlColors
 import com.vknxworks.adctrl.ui.theme.CtrlShapes
 import com.vknxworks.adctrl.ui.theme.CtrlType
 
-// Ctrl / Signal components shared by every screen: cards, the hero card, the floating tab bar,
+// Ctrl / Pulse components shared by every screen: cards, the hero ring, the floating tab bar,
 // the switch, buttons, text fields, dialogs and sheets.
 
-/** The 1dp border of cards. */
-val CardBorder: BorderStroke @Composable @ReadOnlyComposable get() = BorderStroke(1.dp, CtrlColors.Outline)
+/** Pulse cards have no border (depth comes from the fill); kept as a value so callers don't change. */
+val CardBorder: BorderStroke? @Composable @ReadOnlyComposable get() = null
 
-/** The 1dp border of controls (avatar, square buttons, secondary buttons, the tab bar). */
-val ControlBorder: BorderStroke @Composable @ReadOnlyComposable get() = BorderStroke(1.dp, CtrlColors.ControlOutline)
+/** Pulse controls have no border either. */
+val ControlBorder: BorderStroke? @Composable @ReadOnlyComposable get() = null
 
 // ---------- Type helpers ----------
 
-/** "AD/CTRL": the app's wordmark, with the slash in the accent. */
+/** The app's name, small and muted above each tab's title. */
 @Composable
 fun CtrlWordmark(modifier: Modifier = Modifier) {
-    val name = stringResource(R.string.app_name).removeSuffix("Ctrl").uppercase()
-    Text(
-        buildAnnotatedString {
-            append(name)
-            withStyle(SpanStyle(color = CtrlColors.AccentText)) { append("/") }
-            append("CTRL")
-        },
-        style = CtrlType.Wordmark,
-        color = CtrlColors.Text,
-        modifier = modifier,
-    )
+    Text(stringResource(R.string.app_name), style = CtrlType.Wordmark, color = CtrlColors.Muted, modifier = modifier, maxLines = 1)
 }
 
-/** A section label: JetBrains Mono, upper case, wide tracking, muted. */
+/** A section label: sentence case, semibold, muted. */
 @Composable
 fun CtrlLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
-/** An 8dp square status dot. */
+/** An 8dp round status dot. */
 @Composable
 fun CtrlDot(color: Color, modifier: Modifier = Modifier, size: Int = 8) {
     Box(modifier.size(size.dp).clip(CtrlShapes.Dot).background(color))
@@ -125,11 +120,11 @@ fun CtrlDot(color: Color, modifier: Modifier = Modifier, size: Int = 8) {
 
 // ---------- Cards ----------
 
-/** A secondary card: surface fill, 1dp border, 22dp corners. */
+/** A card: surface fill, no border, 22dp corners. */
 @Composable
 fun CtrlCard(
     modifier: Modifier = Modifier,
-    border: BorderStroke = CardBorder,
+    border: BorderStroke? = CardBorder,
     color: Color = CtrlColors.Surface,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
@@ -140,12 +135,54 @@ fun CtrlCard(
     }
 }
 
-/** The hero card: the one most important thing on a screen, filled with the accent. */
+/**
+ * The Pulse hero: one glowing ring showing [fraction] (0..1) in the accent gradient, with [content]
+ * (usually a big number and a label) centred inside. A wider, translucent arc underneath gives it a soft glow.
+ */
 @Composable
-fun CtrlHeroCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = CtrlShapes.Hero, color = CtrlColors.Accent, contentColor = CtrlColors.OnAccent, modifier = modifier) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+fun CtrlHeroRing(
+    fraction: Float,
+    modifier: Modifier = Modifier,
+    size: Dp = 236.dp,
+    stroke: Dp = 18.dp,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val sweep by animateFloatAsState(fraction.coerceIn(0f, 1f) * 360f, animationSpec = tween(900), label = "ring")
+    val track = CtrlColors.Track
+    val dark = CtrlColors.current.isDark
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            val w = stroke.toPx()
+            val inset = w / 2 + 8.dp.toPx()
+            val arcSize = Size(this.size.width - inset * 2, this.size.height - inset * 2)
+            val tl = Offset(inset, inset)
+            val brush = Brush.sweepGradient(
+                0f to CtrlColors.Accent, 0.5f to CtrlColors.AccentBright, 1f to CtrlColors.Accent,
+            )
+            drawArc(track, 0f, 360f, false, tl, arcSize, style = Stroke(w))
+            if (sweep > 0f) {
+                // Soft halo: a wider, translucent arc behind the ring (no blur API needed).
+                drawArc(CtrlColors.Accent.copy(alpha = if (dark) 0.22f else 0.14f), -90f, sweep, false, tl, arcSize, style = Stroke(w * 2.2f, cap = StrokeCap.Round))
+                rotate(-90f) { drawArc(brush, 0f, sweep, false, tl, arcSize, style = Stroke(w, cap = StrokeCap.Round)) }
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = stroke * 2), content = content)
     }
+}
+
+/** The soft accent glow behind the top of a screen. */
+fun Modifier.pulseGlow(color: Color, dark: Boolean): Modifier = drawBehind {
+    val r = size.width * 0.95f
+    drawCircle(
+        Brush.radialGradient(
+            0f to color.copy(alpha = if (dark) 0.20f else 0.16f),
+            1f to Color.Transparent,
+            center = Offset(size.width * 0.25f, 40.dp.toPx()),
+            radius = r,
+        ),
+        radius = r,
+        center = Offset(size.width * 0.25f, 40.dp.toPx()),
+    )
 }
 
 /**
@@ -165,18 +202,18 @@ fun Modifier.topDivider(color: Color = CtrlColors.Outline): Modifier = drawBehin
     drawRect(color, Offset.Zero, Size(size.width, 1.dp.toPx()))
 }
 
-/** A 6dp progress bar. */
+/** An 8dp progress bar with round ends. */
 @Composable
 fun CtrlProgress(fraction: Float, modifier: Modifier = Modifier, color: Color = CtrlColors.TrackFill) {
-    Box(modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(CtrlColors.Track)) {
-        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(color))
+    Box(modifier.fillMaxWidth().height(8.dp).clip(CtrlShapes.Pill).background(CtrlColors.Track)) {
+        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().clip(CtrlShapes.Pill).background(color))
     }
 }
 
 // ---------- Controls ----------
 
 /**
- * The Ctrl switch: a 52x32dp rounded rectangle with a 24dp knob. Accent track and dark knob when on,
+ * The Ctrl switch: a 52x32dp pill with a round 24dp knob. Accent track and dark knob when on,
  * grey when off. Still a switch for TalkBack.
  */
 @Composable
@@ -206,16 +243,16 @@ fun CtrlSwitch(
             Modifier
                 .alpha(if (enabled) 1f else 0.4f)
                 .size(width = 52.dp, height = 32.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(CtrlShapes.Pill)
                 .background(track)
                 .padding(4.dp),
         ) {
-            Box(Modifier.offset(x = x).size(24.dp).clip(RoundedCornerShape(7.dp)).background(knob))
+            Box(Modifier.offset(x = x).size(24.dp).clip(CtrlShapes.Pill).background(knob))
         }
     }
 }
 
-/** The main action: accent fill, dark text, 56dp tall, 18dp corners. */
+/** The main action: a strong pill (white in dark mode, near-black in light), 56dp tall. */
 @Composable
 fun CtrlButton(
     text: String,
@@ -228,10 +265,10 @@ fun CtrlButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = 56.dp),
-        shape = RoundedCornerShape(18.dp),
+        shape = CtrlShapes.Pill,
         colors = ButtonDefaults.buttonColors(
-            containerColor = CtrlColors.Accent,
-            contentColor = CtrlColors.OnAccent,
+            containerColor = CtrlColors.Strong,
+            contentColor = CtrlColors.OnStrong,
             disabledContainerColor = CtrlColors.Raised,
             disabledContentColor = CtrlColors.Disabled,
         ),
@@ -245,7 +282,7 @@ fun CtrlButton(
     }
 }
 
-/** A secondary action: surface fill with a 1dp border. */
+/** A secondary action: a raised pill without a border. */
 @Composable
 fun CtrlSecondaryButton(
     onClick: () -> Unit,
@@ -257,11 +294,11 @@ fun CtrlSecondaryButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = 44.dp),
-        shape = CtrlShapes.Control,
+        shape = CtrlShapes.Pill,
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = CtrlColors.Surface,
+            containerColor = CtrlColors.Raised,
             contentColor = CtrlColors.Text,
-            disabledContainerColor = CtrlColors.Surface,
+            disabledContainerColor = CtrlColors.Raised,
             disabledContentColor = CtrlColors.Disabled,
         ),
         border = ControlBorder,
@@ -269,7 +306,7 @@ fun CtrlSecondaryButton(
     )
 }
 
-/** A text-only action in the accent, with 14dp corners instead of a pill. */
+/** A text-only action in the accent. */
 @Composable
 fun CtrlTextButton(
     onClick: () -> Unit,
@@ -277,10 +314,10 @@ fun CtrlTextButton(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    TextButton(onClick = onClick, modifier = modifier, enabled = enabled, shape = RoundedCornerShape(14.dp), content = content)
+    TextButton(onClick = onClick, modifier = modifier, enabled = enabled, shape = CtrlShapes.Pill, content = content)
 }
 
-/** A 44dp square icon button with the same look as the profile picture (back, actions). */
+/** A 44dp round icon button with the same look as the profile picture (back, actions). */
 @Composable
 fun CtrlSquareButton(
     icon: ImageVector,
@@ -294,7 +331,7 @@ fun CtrlSquareButton(
         onClick = onClick,
         enabled = enabled,
         shape = CtrlShapes.Avatar,
-        color = CtrlColors.Surface,
+        color = CtrlColors.Raised,
         contentColor = tint,
         border = ControlBorder,
         modifier = modifier.size(44.dp),
@@ -305,7 +342,7 @@ fun CtrlSquareButton(
     }
 }
 
-/** A filter chip: 10dp corners, accent fill when selected. */
+/** A filter chip: a pill, strong fill when selected. */
 @Composable
 fun CtrlFilterChip(
     selected: Boolean,
@@ -318,25 +355,25 @@ fun CtrlFilterChip(
         onClick = onClick,
         label = label,
         modifier = modifier,
-        shape = RoundedCornerShape(10.dp),
+        shape = CtrlShapes.Pill,
         colors = FilterChipDefaults.filterChipColors(
             containerColor = CtrlColors.Surface,
             labelColor = CtrlColors.Text,
-            selectedContainerColor = CtrlColors.Accent,
-            selectedLabelColor = CtrlColors.OnAccent,
-            selectedLeadingIconColor = CtrlColors.OnAccent,
-            selectedTrailingIconColor = CtrlColors.OnAccent,
+            selectedContainerColor = CtrlColors.Strong,
+            selectedLabelColor = CtrlColors.OnStrong,
+            selectedLeadingIconColor = CtrlColors.OnStrong,
+            selectedTrailingIconColor = CtrlColors.OnStrong,
         ),
         border = FilterChipDefaults.filterChipBorder(
             enabled = true,
             selected = selected,
-            borderColor = CtrlColors.ControlOutline,
-            selectedBorderColor = CtrlColors.Accent,
+            borderColor = Color.Transparent,
+            selectedBorderColor = Color.Transparent,
         ),
     )
 }
 
-/** A text field: surface fill, 1dp border, 16dp corners, accent border and cursor when focused. */
+/** A text field: surface fill, faint border, 16dp corners, accent border and cursor when focused. */
 @Composable
 fun CtrlTextField(
     value: String,
@@ -411,7 +448,7 @@ private fun windowAllowed(): Boolean {
     return !activity.isFinishing && !activity.isDestroyed
 }
 
-/** A dialog: surface fill, 26dp corners, 1dp border. Same slots as Material's AlertDialog. */
+/** A dialog: surface fill, 30dp corners. Same slots as Material's AlertDialog. */
 @Composable
 fun CtrlAlertDialog(
     onDismissRequest: () -> Unit,
@@ -426,7 +463,7 @@ fun CtrlAlertDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = confirmButton,
-        modifier = modifier.border(CardBorder, CtrlShapes.Hero),
+        modifier = modifier,
         dismissButton = dismissButton,
         icon = icon,
         title = title,
@@ -448,7 +485,7 @@ fun CtrlSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (!windowAllowed()) return
-    val shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+    val shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
@@ -471,8 +508,8 @@ val LocalBottomClearance = compositionLocalOf { 0.dp }
 data class TabItem(val label: String, val icon: ImageVector)
 
 /**
- * The floating tab bar: 64dp tall, 22dp corners, surface at 92 % with a 1dp border. The selected tab
- * is an accent block with its icon and name; the others show only their icon.
+ * The floating tab bar: a 60dp pill as wide as its tabs, centred, translucent with a soft shadow. The
+ * selected tab is a strong pill (white in dark mode) with its icon and name; the others show only their icon.
  */
 @Composable
 fun CtrlBottomBar(
@@ -482,49 +519,49 @@ fun CtrlBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val haptics = LocalHapticFeedback.current
-    val shape = RoundedCornerShape(22.dp)
-    Row(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .height(64.dp)
-            .clip(shape)
-            .background(CtrlColors.Surface.copy(alpha = 0.92f))
-            .border(ControlBorder, shape)
-            .padding(horizontal = 8.dp)
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        items.forEachIndexed { i, item ->
-            val selected = i == selectedIndex
-            val select = Modifier.selectable(
-                selected = selected,
-                onClick = {
-                    if (!selected) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onSelect(i)
-                },
-                role = Role.Tab,
-                interactionSource = remember { MutableInteractionSource() },
-                indication = ripple(bounded = true),
-            )
-            if (selected) {
-                Row(
-                    Modifier
-                        .height(48.dp)
-                        .clip(CtrlShapes.Control)
-                        .background(CtrlColors.Accent)
-                        .then(select)
-                        .padding(horizontal = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(item.icon, null, Modifier.size(18.dp), tint = CtrlColors.OnAccent)
-                    Spacer(Modifier.width(8.dp))
-                    Text(item.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CtrlColors.OnAccent, maxLines = 1)
-                }
-            } else {
-                Box(Modifier.size(48.dp).clip(CtrlShapes.Control).then(select), contentAlignment = Alignment.Center) {
-                    Icon(item.icon, item.label, Modifier.size(20.dp), tint = CtrlColors.Muted)
+    val shape = CtrlShapes.Pill
+    Box(modifier.fillMaxWidth().padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier
+                .shadow(24.dp, shape, ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
+                .height(60.dp)
+                .clip(shape)
+                .background(CtrlColors.Bar)
+                .padding(horizontal = 6.dp)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items.forEachIndexed { i, item ->
+                val selected = i == selectedIndex
+                val select = Modifier.selectable(
+                    selected = selected,
+                    onClick = {
+                        if (!selected) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSelect(i)
+                    },
+                    role = Role.Tab,
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(bounded = true),
+                )
+                if (selected) {
+                    Row(
+                        Modifier
+                            .height(48.dp)
+                            .clip(shape)
+                            .background(CtrlColors.Strong)
+                            .then(select)
+                            .padding(horizontal = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(item.icon, null, Modifier.size(20.dp), tint = CtrlColors.OnStrong)
+                        Spacer(Modifier.width(8.dp))
+                        Text(item.label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = CtrlColors.OnStrong, maxLines = 1)
+                    }
+                } else {
+                    Box(Modifier.size(width = 52.dp, height = 48.dp).clip(shape).then(select), contentAlignment = Alignment.Center) {
+                        Icon(item.icon, item.label, Modifier.size(22.dp), tint = CtrlColors.Muted)
+                    }
                 }
             }
         }
