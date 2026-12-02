@@ -168,12 +168,13 @@ fun Group(
 ) {
     Column(modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp)) {
         if (title != null) {
-            CtrlLabel(title, Modifier.padding(start = 4.dp, bottom = 8.dp))
+            CtrlLabel(title, Modifier.padding(start = 16.dp, bottom = 4.dp))
         }
+        // Pulse: no box; the rows sit straight on the background, separated by thin lines.
         Surface(
             shape = CtrlShapes.Card,
-            color = CtrlColors.Surface,
-            border = CardBorder,
+            color = Color.Transparent,
+            border = null,
             modifier = Modifier.fillMaxWidth(),
         ) {
             // Rows draw a divider above themselves; the first one's is hidden.
@@ -184,7 +185,7 @@ fun Group(
                 footer,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
             )
         }
     }

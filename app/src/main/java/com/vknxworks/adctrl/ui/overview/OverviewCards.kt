@@ -1,5 +1,6 @@
 package com.vknxworks.adctrl.ui.overview
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import com.vknxworks.adctrl.ui.components.CtrlFilterChip
 import androidx.compose.foundation.clickable
@@ -65,14 +66,15 @@ import com.vknxworks.adctrl.ui.components.percent
 import com.vknxworks.adctrl.ui.theme.Gutter
 import com.vknxworks.adctrl.ui.theme.Health
 
-/** A Ctrl card with a mono label above it, like the settings groups. */
+/** A section with a label above it, like the settings groups; no box (Pulse). */
 @Composable
 fun OverviewCard(title: String?, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp)) {
         if (title != null) {
-            CtrlLabel(title, Modifier.padding(start = 4.dp, bottom = 8.dp))
+            CtrlLabel(title, Modifier.padding(start = 16.dp, bottom = 4.dp))
         }
-        Surface(shape = CtrlShapes.Card, color = CtrlColors.Surface, border = CardBorder, modifier = Modifier.fillMaxWidth()) {
+        // Pulse: no box around the content.
+        Surface(shape = CtrlShapes.Card, color = Color.Transparent, border = null, modifier = Modifier.fillMaxWidth()) {
             content()
         }
     }

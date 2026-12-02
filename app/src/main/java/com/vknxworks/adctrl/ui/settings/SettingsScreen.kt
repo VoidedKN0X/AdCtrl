@@ -1,5 +1,7 @@
 package com.vknxworks.adctrl.ui.settings
 
+import com.vknxworks.adctrl.ui.theme.PulseAccent
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -44,7 +46,7 @@ import kotlinx.coroutines.launch
 
 /**
  * App settings, in the Ctrl series order: notifications, then privacy and security (app lock).
- * Ctrl / Signal follows the device's dark or light mode, so there is no theme or dynamic colour choice.
+ * Ctrl / Pulse follows the device's dark or light mode; the only colour choice is "Colour from wallpaper".
  */
 @Composable
 fun SettingsScreen() {
@@ -82,6 +84,15 @@ private fun PrivacyAndSecurityGroup(settings: AppSettings) {
     val bioAvailable = remember { AppLock.biometricAvailable(context) }
     val lockOn = c.vault.enabled
     val notify by c.notifySettings.settings.collectAsStateWithLifecycle()
+    Group(stringResource(R.string.pulse_appearance)) {
+        GroupSwitch(
+            stringResource(R.string.pulse_wallpaper),
+            stringResource(R.string.pulse_wallpaper_subtitle),
+            checked = PulseAccent.enabled,
+            icon = Icons.Outlined.Palette,
+            onChange = { PulseAccent.set(it) },
+        )
+    }
     Group(
         stringResource(R.string.group_privacy),
         footer = stringResource(if (lockOn && notify.polling) R.string.app_lock_footer_background else R.string.app_lock_footer),

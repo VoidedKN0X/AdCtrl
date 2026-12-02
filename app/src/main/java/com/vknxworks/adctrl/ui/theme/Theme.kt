@@ -1,5 +1,6 @@
 package com.vknxworks.adctrl.ui.theme
 
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -77,15 +78,15 @@ val LocalCtrlColors = staticCompositionLocalOf { CtrlColors.Dark }
  */
 object CtrlColors {
     /** The one accent colour. */
-    val Accent = Color(0xFF34D399)
+    val Accent: Color get() = PulseAccent.fill(Color(0xFF34D399))
     /** The light end of the ring gradient and glows. */
-    val AccentBright = Color(0xFFA7F3D0)
+    val AccentBright: Color get() = if (PulseAccent.enabled) lerp(Accent, Color.White, 0.45f) else Color(0xFFA7F3D0)
     /** Text and icons on top of the accent, in both themes. */
     val OnAccent = Color(0xFF03140D)
     /** The accent as text or icons on light backgrounds (#34D399 is too pale on white). */
-    private val AccentInk = Color(0xFF0B7A5C)
+    private val AccentInk: Color get() = PulseAccent.ink(Color(0xFF0B7A5C))
 
-    val Dark = CtrlPalette(
+    val Dark get() = CtrlPalette(
         isDark = true,
         background = Color(0xFF000000),
         surface = Color(0xFF111215),
@@ -96,12 +97,12 @@ object CtrlColors {
         text = Color(0xFFF4F5F7),
         muted = Color(0xFF8E929B),
         disabled = Color(0xFF7A7E87),
-        accentText = Color(0xFF6EE7B7),
+        accentText = PulseAccent.fill(Color(0xFF6EE7B7)),
         error = Color(0xFFFB7185),
         onError = Color(0xFF000000),
         warn = Color(0xFFFBBF24),
         track = Color(0xFF1F2025),
-        trackFill = Color(0xFF6EE7B7),
+        trackFill = PulseAccent.fill(Color(0xFF6EE7B7)),
         switchOffTrack = Color(0xFF26272D),
         switchOffKnob = Color(0xFF8E929B),
         pinEmpty = Color(0xFF2E2F35),
@@ -110,11 +111,11 @@ object CtrlColors {
         onErrorContainer = Color(0xFFFFC9D2),
         strong = Color(0xFFF4F5F7),
         onStrong = Color(0xFF000000),
-        glow = Color(0xFF34D399),
+        glow = Accent,
         bar = Color(0xE61C1D22),
     )
 
-    val Light = CtrlPalette(
+    val Light get() = CtrlPalette(
         isDark = false,
         background = Color(0xFFF3F4F7),
         surface = Color(0xFFFFFFFF),
@@ -139,7 +140,7 @@ object CtrlColors {
         onErrorContainer = Color(0xFF6B1022),
         strong = Color(0xFF111216),
         onStrong = Color(0xFFFFFFFF),
-        glow = Color(0xFF34D399),
+        glow = Accent,
         bar = Color(0xEBFFFFFF),
     )
 
@@ -227,8 +228,8 @@ private fun scheme(p: CtrlPalette): ColorScheme {
     )
 }
 
-private val DarkScheme = scheme(CtrlColors.Dark)
-private val LightScheme = scheme(CtrlColors.Light)
+private val DarkScheme get() = scheme(CtrlColors.Dark)
+private val LightScheme get() = scheme(CtrlColors.Light)
 
 /** Instrument Sans: all UI text, headings and numbers. */
 val InstrumentSans = FontFamily(
@@ -309,6 +310,8 @@ val Gutter = 20.dp
  */
 @Composable
 fun AdCtrlTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val pulseContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.remember(pulseContext.resources.configuration) { PulseAccent.load(pulseContext); 0 }
     val palette = if (dark) CtrlColors.Dark else CtrlColors.Light
     CompositionLocalProvider(LocalCtrlColors provides palette) {
         MaterialTheme(colorScheme = if (dark) DarkScheme else LightScheme, typography = AppTypography, shapes = AppShapes, content = content)

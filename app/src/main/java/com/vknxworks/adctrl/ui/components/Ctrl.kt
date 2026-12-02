@@ -123,13 +123,13 @@ fun CtrlDot(color: Color, modifier: Modifier = Modifier, size: Int = 8) {
 
 // ---------- Cards ----------
 
-/** A card: surface fill, no border, 22dp corners. */
+/** A card without a box (Pulse): content straight on the background; pass [color] for a filled one. */
 @Composable
 fun CtrlCard(
     modifier: Modifier = Modifier,
     border: BorderStroke? = CardBorder,
-    color: Color = CtrlColors.Surface,
-    contentPadding: PaddingValues = PaddingValues(16.dp),
+    color: Color = Color.Transparent,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 4.dp, vertical = 12.dp),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     content: @Composable ColumnScope.() -> Unit,
 ) {
