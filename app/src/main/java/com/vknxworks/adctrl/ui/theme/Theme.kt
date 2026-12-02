@@ -231,13 +231,8 @@ private fun scheme(p: CtrlPalette): ColorScheme {
 private val DarkScheme get() = scheme(CtrlColors.Dark)
 private val LightScheme get() = scheme(CtrlColors.Light)
 
-/** Instrument Sans: all UI text, headings and numbers. */
-val InstrumentSans = FontFamily(
-    Font(R.font.instrument_sans_regular, FontWeight.Normal),
-    Font(R.font.instrument_sans_medium, FontWeight.Medium),
-    Font(R.font.instrument_sans_semibold, FontWeight.SemiBold),
-    Font(R.font.instrument_sans_bold, FontWeight.Bold),
-)
+/** The phone's own system font (Roboto, or the manufacturer's): all UI text and headings. */
+val SystemSans: FontFamily = FontFamily.Default
 
 /** Tabular figures, so numbers that change don't jump around. */
 private const val TNUM = "tnum"
@@ -250,7 +245,7 @@ val JetBrainsMono = FontFamily(
 )
 
 private fun style(size: Int, line: Int, weight: Int, tracking: Double = 0.0) = TextStyle(
-    fontFamily = InstrumentSans,
+    fontFamily = SystemSans,
     fontSize = size.sp,
     lineHeight = line.sp,
     fontWeight = FontWeight(weight),
@@ -278,19 +273,19 @@ private val AppTypography = Typography(
 /** The styles that Material's type scale has no slot for. */
 object CtrlType {
     /** Section headers: sentence case, 15sp semibold (colour set by the caller, muted by default). */
-    val Label = TextStyle(fontFamily = InstrumentSans, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+    val Label = TextStyle(fontFamily = SystemSans, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
     /** The app name above each tab's title. */
-    val Wordmark = TextStyle(fontFamily = InstrumentSans, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
+    val Wordmark = TextStyle(fontFamily = SystemSans, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
     /** Small data readouts: times, IDs, counts in lists. */
-    val Data = TextStyle(fontFamily = InstrumentSans, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal, fontFeatureSettings = TNUM)
+    val Data = TextStyle(fontFamily = SystemSans, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal, fontFeatureSettings = TNUM)
     /** Trailing status words and numbers in lists. */
-    val Status = TextStyle(fontFamily = InstrumentSans, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = TNUM)
+    val Status = TextStyle(fontFamily = SystemSans, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = TNUM)
     /** The big number inside the hero ring. */
-    val Hero = TextStyle(fontFamily = InstrumentSans, fontSize = 72.sp, lineHeight = 72.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.045).em, fontFeatureSettings = TNUM)
+    val Hero = TextStyle(fontFamily = SystemSans, fontSize = 72.sp, lineHeight = 72.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.045).em, fontFeatureSettings = TNUM)
     /** Numbers in the metric cards. */
-    val Metric = TextStyle(fontFamily = InstrumentSans, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.02).em, fontFeatureSettings = TNUM)
+    val Metric = TextStyle(fontFamily = SystemSans, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.02).em, fontFeatureSettings = TNUM)
     /** PIN pad digits. */
-    val Key = TextStyle(fontFamily = InstrumentSans, fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = TNUM)
+    val Key = TextStyle(fontFamily = SystemSans, fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = TNUM)
 }
 
 private val AppShapes = Shapes(
