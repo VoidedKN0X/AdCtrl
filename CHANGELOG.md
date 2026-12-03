@@ -4,6 +4,13 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.23.1 (2026-12-03)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Changed
+- **New app icon.** A drawn green shield with a tick on a tile that follows your phone's theme: light in light mode, dark graphite in dark mode. With themed icons turned on, it takes your system colours like the other icons. It matches the new icons across the Ctrl apps.
+
 ## v0.23.0 (2026-12-03)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published. AdCtrl is the first app with the new **Ctrl Island** design; the other Ctrl apps follow once it has been checked on a phone.
