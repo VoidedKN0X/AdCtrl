@@ -99,7 +99,7 @@ private fun PrivacyAndSecurityGroup(settings: AppSettings) {
             stringResource(R.string.island_reduce_transparency_subtitle),
             checked = PulseAccent.reduceTransparency,
             icon = Icons.Outlined.Opacity,
-            onChange = { PulseAccent.setReduceTransparency(it) },
+            onChange = { PulseAccent.changeReduceTransparency(it) },
         )
         GroupSwitch(
             stringResource(R.string.island_live_countdown),
@@ -107,7 +107,7 @@ private fun PrivacyAndSecurityGroup(settings: AppSettings) {
             checked = PulseAccent.liveCountdown,
             icon = Icons.Outlined.Timer,
             onChange = { on ->
-                PulseAccent.setLiveCountdown(on)
+                PulseAccent.changeLiveCountdown(on)
                 c.appScope.launch { LivePause.refresh(c) }
             },
         )

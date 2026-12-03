@@ -61,12 +61,12 @@ object PulseAccent {
         prefs?.edit()?.putBoolean(KEY, on)?.apply()
     }
 
-    fun setReduceTransparency(on: Boolean) {
+    fun changeReduceTransparency(on: Boolean) {
         reduceTransparency = on
         prefs?.edit()?.putBoolean(KEY_SOLID, on)?.apply()
     }
 
-    fun setLiveCountdown(on: Boolean) {
+    fun changeLiveCountdown(on: Boolean) {
         liveCountdown = on
         prefs?.edit()?.putBoolean(KEY_LIVE, on)?.apply()
     }
