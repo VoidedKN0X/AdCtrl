@@ -203,75 +203,8 @@ private fun MainScaffold() {
                 )
             }
             PulseStatusBar(CtrlColors.Glow, CtrlColors.current.isDark)
-            ProtectionIsland(covered = covered, onOpen = { selectTab(0) })
         }
     }
-}
-
-/**
- * The live island for AdCtrl: around the camera, the protection state of the active server on the left
- * ("Protected", "Paused", "Off") and on the right the share blocked or the time left in a pause.
- * Hidden while AdCtrl is locked or the state isn't known yet.
- */
-@Composable
-private fun BoxScope.ProtectionIsland(covered: Boolean, onOpen: () -> Unit) {
-    val c = LocalContext.current.container
-    val overview by c.overview.state.collectAsStateWithLifecycle()
-    val active by c.sessions.active.collectAsStateWithLifecycle()
-    val snap = overview.snapshot.takeIf { it.serverId == active?.server?.id }
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(overview.pausedUntil) {
-        now = System.currentTimeMillis()
-        while (overview.pausedUntil > now) {
-            delay(1_000)
-            now = System.currentTimeMillis()
-        }
-    }
-    val status = snap?.status
-    val state = when {
-        status == null -> ProtectionState.Unknown
-        status.protectionEnabled -> ProtectionState.On
-        overview.pausedUntil > now -> ProtectionState.Paused(overview.pausedUntil - now)
-        else -> ProtectionState.Off
-    }
-    val tint = when (state) {
-        ProtectionState.On -> Health.ok
-        is ProtectionState.Paused -> Health.warn
-        else -> Health.critical
-    }
-    val stats = snap?.stats
-    val share = if (stats != null && stats.numDnsQueries > 0) stats.numBlockedFiltering.toDouble() * 100 / stats.numDnsQueries else null
-    val label = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White, fontFeatureSettings = "tnum")
-    LiveIsland(
-        visible = !covered && state != ProtectionState.Unknown,
-        onClick = onOpen,
-        onClickLabel = stringResource(R.string.island_open_overview),
-        glow = tint,
-        leading = {
-            IslandOrb(tint) {
-                Icon(if (state == ProtectionState.On) Icons.Outlined.Shield else Icons.Outlined.GppMaybe, null, Modifier.size(12.dp), tint = Color.Black)
-            }
-            Text(
-                stringResource(
-                    when (state) {
-                        ProtectionState.On -> R.string.island_protected
-                        is ProtectionState.Paused -> R.string.state_paused
-                        else -> R.string.state_off
-                    },
-                ),
-                style = label,
-                maxLines = 1,
-            )
-        },
-        trailing = {
-            val value = when (state) {
-                ProtectionState.On -> share?.let { String.format(java.util.Locale.getDefault(), "%.1f%%", it) }
-                is ProtectionState.Paused -> formatCountdown(state.leftMs)
-                else -> null
-            }
-            if (value != null) Text(value, style = label.copy(color = tint), maxLines = 1)
-        },
-    )
 }
 
 /**

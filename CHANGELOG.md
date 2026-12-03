@@ -4,6 +4,13 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.23.2 (2026-12-03)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Changed
+- **No more pill around the camera.** The black island at the top of the screen that showed "Protected" and the share blocked is gone; it sat over the status bar icons. The protection state is still on the Overview, and the live countdown notification while protection is paused is unchanged.
+
 ## v0.23.1 (2026-12-03)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.
