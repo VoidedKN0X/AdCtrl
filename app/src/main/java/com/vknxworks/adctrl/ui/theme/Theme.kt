@@ -79,6 +79,8 @@ val LocalCtrlColors = staticCompositionLocalOf { CtrlColors.Dark }
 object CtrlColors {
     /** The one accent colour. */
     val Accent: Color get() = PulseAccent.fill(Color(0xFF34D399))
+    /** Ctrl Island's second hue: the other glow and the far end of gradients. */
+    val Accent2: Color get() = PulseAccent.second(Color(0xFF22D3EE))
     /** The light end of the ring gradient and glows. */
     val AccentBright: Color get() = if (PulseAccent.enabled) lerp(Accent, Color.White, 0.45f) else Color(0xFFA7F3D0)
     /** Text and icons on top of the accent, in both themes. */

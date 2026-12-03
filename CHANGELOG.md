@@ -4,6 +4,26 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.23.0 (2026-12-03)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published. AdCtrl is the first app with the new **Ctrl Island** design; the other Ctrl apps follow once it has been checked on a phone.
+
+### New
+
+- **A new look: Ctrl Island.** Deep black screens with soft glows in two colours, and the content in rounded glass islands: the Overview's sections, the settings groups, the protection card and the number tiles each sit in a frosted panel with a fine edge and a soft shine along the top.
+- **A live island around the camera.** A black pill around the front camera shows what protection is doing right now: "Protected" with the share of queries blocked, "Paused" with the time left, or "Off". The camera stays in the middle of the pill and nothing is drawn over it. It springs open and closed, hides while AdCtrl is locked, and tapping it opens the Overview.
+- **A new Overview hero.** The blocked share is now one big number with one decimal (for example 14.2%), with "x of y queries" under it, a chip showing whether protection is on, paused or off, and a small line of blocked queries over the chosen period. It replaces the ring.
+- **Live countdown while paused.** When you pause protection for a set time, a notification counts down to the moment it comes back on. On Android 16 it shows as a Live Update, so the time left also appears as a chip in the status bar and on the lock screen. It ends on its own when the pause runs out and disappears as soon as protection is back on. On the lock screen it doesn't show the server's name. You can turn it off under Settings → Appearance → Live countdown; it needs AdCtrl's notifications to be allowed.
+- **Reduce transparency.** A new switch under Settings → Appearance swaps the glass for solid dark panels and turns off all blur, for easier reading on any wallpaper and a little less work for the phone.
+
+### Changed
+
+- **Colour from wallpaper is now on by default.** The accent and both glow colours come from your wallpaper; turn it off under Settings → Appearance to keep AdCtrl's own green and cyan.
+- **The tab bar is frosted glass.** Lists blur softly as they scroll under the floating tab bar, and the selected tab is a tinted pill in the accent colours instead of a white one.
+- **Livelier switches.** Switches show the two accent colours, spring into place and give a light tap of vibration when you flip them.
+- **Settings rows** show their icons in the accent colour on a soft tinted tile.
+- **Sheets** have rounder top corners and a dark panel that matches the glass.
+
 ## v0.22.2 (2026-12-03)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

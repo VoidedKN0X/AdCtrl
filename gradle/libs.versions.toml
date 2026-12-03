@@ -12,6 +12,7 @@ serialization = "1.13.0"
 coroutines = "1.11.0"
 okhttp = "4.12.0"
 work = "2.10.2"
+haze = "1.7.2"
 junit = "4.13.2"
 
 [libraries]
@@ -33,6 +34,8 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
+# Background blur behind the floating tab bar (Ctrl Island glass). Apache-2.0, no Google services.
+haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 junit = { module = "junit:junit", version.ref = "junit" }
 # Build classpath only (never in the APK): pins the Kotlin Gradle plugin that AGP 9's built-in Kotlin uses.
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }

@@ -940,5 +940,17 @@
     <string name="lock_reset_prompt_failed">Displaysperre konnte nicht angezeigt werden</string>
     <string name="pulse_appearance">Darstellung</string>
     <string name="pulse_wallpaper">Farbe vom Hintergrundbild</string>
-    <string name="pulse_wallpaper_subtitle">Nutze die Farbe deines Hintergrundbilds als Akzentfarbe statt der eigenen Farbe der App</string>
+    <string name="pulse_wallpaper_subtitle">Akzent- und Leuchtfarben von deinem Hintergrundbild übernehmen</string>
+    <string name="island_protected">Geschützt</string>
+    <string name="island_open_overview">Übersicht öffnen</string>
+    <string name="island_reduce_transparency">Transparenz reduzieren</string>
+    <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
+    <string name="island_live_countdown">Live-Countdown</string>
+    <string name="island_live_countdown_subtitle">Während der Schutz pausiert ist, in der Statusleiste und auf dem Sperrbildschirm herunterzählen</string>
+    <string name="ch_live">Live-Countdown</string>
+    <string name="ch_live_desc">Zählt herunter, während der Schutz pausiert ist</string>
+    <string name="live_paused_title">Schutz pausiert</string>
+    <string name="live_paused_text">%1$s · geht wieder an, wenn die Zeit abläuft</string>
+    <string name="live_paused_public">Geht wieder an, wenn die Zeit abläuft</string>
+    <string name="live_paused_chip">Pause</string>
 </resources>

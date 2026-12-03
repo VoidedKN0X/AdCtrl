@@ -940,5 +940,17 @@
     <string name="lock_reset_prompt_failed">De schermvergrendeling kon niet getoond worden</string>
     <string name="pulse_appearance">Weergave</string>
     <string name="pulse_wallpaper">Kleur uit je achtergrond</string>
-    <string name="pulse_wallpaper_subtitle">Gebruik de kleur van je achtergrond als accentkleur in plaats van die van de app</string>
+    <string name="pulse_wallpaper_subtitle">Neem de accentkleur en gloed over van je achtergrond</string>
+    <string name="island_protected">Beschermd</string>
+    <string name="island_open_overview">Overzicht openen</string>
+    <string name="island_reduce_transparency">Minder transparantie</string>
+    <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
+    <string name="island_live_countdown">Live aftellen</string>
+    <string name="island_live_countdown_subtitle">Tel af in de statusbalk en op het vergrendelscherm terwijl de bescherming gepauzeerd is</string>
+    <string name="ch_live">Live aftellen</string>
+    <string name="ch_live_desc">Telt af terwijl de bescherming gepauzeerd is</string>
+    <string name="live_paused_title">Bescherming gepauzeerd</string>
+    <string name="live_paused_text">%1$s · gaat weer aan als de tijd om is</string>
+    <string name="live_paused_public">Gaat weer aan als de tijd om is</string>
+    <string name="live_paused_chip">Pauze</string>
 </resources>

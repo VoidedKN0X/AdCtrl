@@ -170,12 +170,12 @@ fun Group(
         if (title != null) {
             CtrlLabel(title, Modifier.padding(start = 16.dp, bottom = 4.dp))
         }
-        // Pulse: no box; the rows sit straight on the background, separated by thin lines.
+        // Ctrl Island: the rows sit in one glass island, separated by thin lines.
         Surface(
-            shape = CtrlShapes.Card,
+            shape = IslandShapes.Island,
             color = Color.Transparent,
             border = null,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().glass(),
         ) {
             // Rows draw a divider above themselves; the first one's is hidden.
             Column(Modifier.hideFirstDivider(), content = content)
@@ -212,8 +212,10 @@ fun GroupRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(CtrlColors.Raised), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(18.dp), tint = if (iconTint == CtrlColors.Muted) CtrlColors.Text else iconTint)
+            // Ctrl Island: row icons sit on a soft tile of the accent, in the light accent.
+            val tint = if (iconTint == CtrlColors.Muted) CtrlColors.AccentText else iconTint
+            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(18.dp), tint = tint)
             }
             Spacer(Modifier.width(14.dp))
         }

@@ -83,7 +83,7 @@ fun ProtectionCard(
             ProtectionState.Unknown -> R.string.state_waiting
         },
     )
-    CtrlCard(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 12.dp)) {
+    CtrlCard(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null, Modifier.size(18.dp), tint = tint)
             Spacer(Modifier.width(8.dp))

@@ -235,7 +235,7 @@ fun OverviewScreen() {
                 val heroRange = if (available.isNotEmpty()) stringResource(rangeLabel(state.range)) else whole
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = LocalBottomClearance.current + 16.dp)) {
                     snap?.stats?.let { heroStats ->
-                        item(key = "hero") { BlockedHeroCard(heroStats, heroRange) }
+                        item(key = "hero") { BlockedHeroCard(heroStats, heroRange, protection) }
                     }
                     item(key = "protection") {
                         ProtectionCard(

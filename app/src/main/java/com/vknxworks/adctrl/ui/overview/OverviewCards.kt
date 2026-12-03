@@ -51,6 +51,9 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.vknxworks.adctrl.ui.components.CardBorder
 import com.vknxworks.adctrl.ui.components.CtrlCard
+import com.vknxworks.adctrl.ui.components.IslandShapes
+import com.vknxworks.adctrl.ui.components.IslandSparkline
+import com.vknxworks.adctrl.ui.components.glass
 import com.vknxworks.adctrl.ui.components.CtrlHeroRing
 import com.vknxworks.adctrl.ui.components.CtrlLabel
 import com.vknxworks.adctrl.ui.components.CtrlProgress
@@ -73,8 +76,8 @@ fun OverviewCard(title: String?, modifier: Modifier = Modifier, content: @Compos
         if (title != null) {
             CtrlLabel(title, Modifier.padding(start = 16.dp, bottom = 4.dp))
         }
-        // Pulse: no box around the content.
-        Surface(shape = CtrlShapes.Card, color = Color.Transparent, border = null, modifier = Modifier.fillMaxWidth()) {
+        // Ctrl Island: the content sits in a glass island.
+        Surface(shape = IslandShapes.Island, color = Color.Transparent, border = null, modifier = Modifier.fillMaxWidth().glass()) {
             content()
         }
     }
@@ -161,39 +164,71 @@ fun rangeLabel(r: StatsRange): Int = when (r) {
 // ---------- Numbers ----------
 
 /**
- * The Pulse hero: the share of queries blocked by filters as one glowing ring with the number inside,
- * the period above it and "x of y queries" under it.
+ * The Ctrl Island hero: a glass island with the share of queries blocked by filters as one big number
+ * (one decimal), "x of y queries" under it, a chip with the protection state, and a sparkline of
+ * blocked queries over the period.
  */
 @Composable
-fun BlockedHeroCard(stats: Stats, rangeLabel: String?) {
+fun BlockedHeroCard(stats: Stats, rangeLabel: String?, protection: ProtectionState) {
     val total = stats.numDnsQueries
     val blocked = stats.numBlockedFiltering
-    val pct = if (total > 0) percent(blocked.toDouble() / total) else 0
-    val fraction = if (total > 0) (blocked.toDouble() / total).toFloat() else 0f
+    val share = if (total > 0) blocked.toDouble() * 100 / total else 0.0
+    val number = String.format(java.util.Locale.getDefault(), "%.1f", share)
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 10.dp).semantics(mergeDescendants = true) {},
-        horizontalAlignment = Alignment.CenterHorizontally,
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Gutter, vertical = 8.dp)
+            .glass()
+            .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 10.dp)
+            .semantics(mergeDescendants = true) {},
     ) {
-        CtrlHeroRing(fraction) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(pct.toString(), style = CtrlType.Hero, color = CtrlColors.Text)
-                Text("%", style = CtrlType.Hero.copy(fontSize = 30.sp, letterSpacing = 0.em), color = CtrlColors.Muted, modifier = Modifier.padding(bottom = 10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.hero_blocked), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, maxLines = 1)
+                if (rangeLabel != null) {
+                    Text(rangeLabel, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted.copy(alpha = 0.75f), maxLines = 1)
+                }
             }
-            Text(stringResource(R.string.hero_blocked), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, textAlign = TextAlign.Center, maxLines = 2)
+            ProtectionChip(protection)
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(number, style = CtrlType.Hero.copy(fontSize = 60.sp, lineHeight = 62.sp), color = CtrlColors.Text)
+            Text("%", style = CtrlType.Hero.copy(fontSize = 30.sp, lineHeight = 34.sp, letterSpacing = 0.em), color = CtrlColors.Muted, modifier = Modifier.padding(bottom = 8.dp, start = 2.dp))
+        }
         Text(
             stringResource(R.string.hero_blocked_of, formatCount(blocked), formatCount(total)).replace('\n', ' '),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal),
-            color = CtrlColors.Text,
-            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodyMedium,
+            color = CtrlColors.Muted,
         )
-        if (rangeLabel != null) {
-            Text(rangeLabel, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, textAlign = TextAlign.Center)
+        val points = stats.blockedFiltering.map { it.toDouble() }
+        if (points.size >= 2) {
+            Spacer(Modifier.height(12.dp))
+            IslandSparkline(points, Modifier.fillMaxWidth().height(58.dp))
+        } else {
+            Spacer(Modifier.height(8.dp))
         }
     }
 }
 
+/** The small status chip in the hero: a glowing dot and the protection state, in its health colour. */
+@Composable
+private fun ProtectionChip(state: ProtectionState) {
+    val (label, tint) = when (state) {
+        ProtectionState.On -> R.string.island_protected to Health.ok
+        is ProtectionState.Paused -> R.string.state_paused to Health.warn
+        ProtectionState.Off -> R.string.state_off to Health.critical
+        ProtectionState.Unknown -> R.string.state_waiting to Health.idle
+    }
+    Row(
+        Modifier.height(28.dp).clip(CtrlShapes.Pill).background(tint.copy(alpha = 0.14f)).padding(horizontal = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(7.dp).clip(CtrlShapes.Pill).background(tint))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(label), style = CtrlType.Status.copy(fontSize = 13.sp), color = tint, maxLines = 1)
+    }
+}
 
 /** The other numbers, two cards per row: big value, small label. */
 @Composable

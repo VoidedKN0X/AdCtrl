@@ -940,5 +940,17 @@
     <string name="lock_reset_prompt_failed">Impossible d\'afficher le verrouillage d\'écran</string>
     <string name="pulse_appearance">Apparence</string>
     <string name="pulse_wallpaper">Couleur du fond d\'écran</string>
-    <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
+    <string name="pulse_wallpaper_subtitle">Prendre les couleurs d\'accent et de lueur de votre fond d\'écran</string>
+    <string name="island_protected">Protégé</string>
+    <string name="island_open_overview">Ouvrir l\'aperçu</string>
+    <string name="island_reduce_transparency">Réduire la transparence</string>
+    <string name="island_reduce_transparency_subtitle">Des panneaux pleins au lieu du verre, sans flou</string>
+    <string name="island_live_countdown">Compte à rebours en direct</string>
+    <string name="island_live_countdown_subtitle">Pendant une pause de la protection, afficher le temps restant dans la barre d\'état et sur l\'écran de verrouillage</string>
+    <string name="ch_live">Compte à rebours en direct</string>
+    <string name="ch_live_desc">Affiche le temps restant pendant une pause de la protection</string>
+    <string name="live_paused_title">Protection en pause</string>
+    <string name="live_paused_text">%1$s · réactivée à la fin du minuteur</string>
+    <string name="live_paused_public">Réactivée à la fin du minuteur</string>
+    <string name="live_paused_chip">Pause</string>
 </resources>

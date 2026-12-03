@@ -1,6 +1,8 @@
 package com.vknxworks.adctrl.ui.settings
 
 import com.vknxworks.adctrl.ui.theme.PulseAccent
+import com.vknxworks.adctrl.data.notify.LivePause
+import androidx.compose.material.icons.outlined.Opacity
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -91,6 +93,23 @@ private fun PrivacyAndSecurityGroup(settings: AppSettings) {
             checked = PulseAccent.enabled,
             icon = Icons.Outlined.Palette,
             onChange = { PulseAccent.set(it) },
+        )
+        GroupSwitch(
+            stringResource(R.string.island_reduce_transparency),
+            stringResource(R.string.island_reduce_transparency_subtitle),
+            checked = PulseAccent.reduceTransparency,
+            icon = Icons.Outlined.Opacity,
+            onChange = { PulseAccent.setReduceTransparency(it) },
+        )
+        GroupSwitch(
+            stringResource(R.string.island_live_countdown),
+            stringResource(R.string.island_live_countdown_subtitle),
+            checked = PulseAccent.liveCountdown,
+            icon = Icons.Outlined.Timer,
+            onChange = { on ->
+                PulseAccent.setLiveCountdown(on)
+                c.appScope.launch { LivePause.refresh(c) }
+            },
         )
     }
     Group(

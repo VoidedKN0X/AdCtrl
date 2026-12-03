@@ -1015,5 +1015,17 @@
     <string name="lock_reset_prompt_failed">Couldn\'t show the screen lock prompt</string>
     <string name="pulse_appearance">Appearance</string>
     <string name="pulse_wallpaper">Colour from wallpaper</string>
-    <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
+    <string name="pulse_wallpaper_subtitle">Take the accent and glow colours from your wallpaper</string>
+    <string name="island_protected">Protected</string>
+    <string name="island_open_overview">Open the overview</string>
+    <string name="island_reduce_transparency">Reduce transparency</string>
+    <string name="island_reduce_transparency_subtitle">Solid panels instead of glass, nothing blurred</string>
+    <string name="island_live_countdown">Live countdown</string>
+    <string name="island_live_countdown_subtitle">While protection is paused, count down in the status bar and on the lock screen</string>
+    <string name="ch_live">Live countdown</string>
+    <string name="ch_live_desc">Counts down while protection is paused</string>
+    <string name="live_paused_title">Protection paused</string>
+    <string name="live_paused_text">%1$s · back on when the timer ends</string>
+    <string name="live_paused_public">Back on when the timer ends</string>
+    <string name="live_paused_chip">Paused</string>
 </resources>
