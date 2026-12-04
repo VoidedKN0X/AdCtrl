@@ -4,6 +4,13 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.24.1 (2026-12-04)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Fixed
+- **The chart on the Overview no longer stays hidden after opening the app.** The chart in the "Blocked by filters" card draws itself in from left to right, and until now it was hidden until that animation had played. When the app started, the animation could miss its start (for example while the app lock covered the screen), which left the chart invisible. Now the chart is only cut off while the animation is actually playing, and otherwise it's always drawn in full.
+
 ## v0.24.0 (2026-12-04)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

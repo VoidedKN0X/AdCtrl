@@ -253,6 +253,9 @@ private fun TonalChart(values: List<Double>, modifier: Modifier = Modifier) {
     val a = CtrlColors.Fill
     val b = CtrlColors.Second
     val tick = CtrlColors.Muted.copy(alpha = 0.45f)
+    // The chart draws itself in when it first shows. Only while that animation is running is it cut off:
+    // if the animation never gets to run (the screen is set up before it's shown at app start, or the
+    // app lock covers it), the chart is simply drawn whole instead of staying hidden.
     val reveal = remember(values.size) { Animatable(0f) }
     LaunchedEffect(values.size) { reveal.animateTo(1f, tween(1100, easing = FastOutSlowInEasing)) }
     val pulse by rememberInfiniteTransition(label = "now").animateFloat(
@@ -285,7 +288,8 @@ private fun TonalChart(values: List<Double>, modifier: Modifier = Modifier) {
             lineTo(0f, h)
             close()
         }
-        clipRect(right = size.width * reveal.value + 8.dp.toPx()) {
+        val shown = if (reveal.isRunning) reveal.value else 1f
+        clipRect(right = size.width * shown + 8.dp.toPx()) {
             drawPath(area, Brush.verticalGradient(0f to a.copy(alpha = 0.22f), 1f to Color.Transparent, endY = h))
             drawPath(line, Brush.horizontalGradient(listOf(a, b)), style = Stroke(3.5.dp.toPx(), cap = StrokeCap.Round))
         }
@@ -295,7 +299,7 @@ private fun TonalChart(values: List<Double>, modifier: Modifier = Modifier) {
             val tall = i % 6 == 0 || i == pts.lastIndex
             drawLine(tick, Offset(pts[i].x, y0), Offset(pts[i].x, y0 + if (tall) ticks else ticks * 0.55f), strokeWidth = 1.5.dp.toPx(), cap = StrokeCap.Round)
         }
-        if (reveal.value >= 1f) {
+        if (shown >= 1f) {
             val last = pts.last()
             drawCircle(b.copy(alpha = 0.35f * (1f - pulse)), 5.dp.toPx() + 9.dp.toPx() * pulse, last)
             drawCircle(b, 5.dp.toPx(), last)
