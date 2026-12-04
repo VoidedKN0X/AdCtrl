@@ -204,6 +204,7 @@
     <string name="state_waiting">Waiting</string>
     <string name="protection_label">Protection</string>
     <string name="hero_blocked">Blocked by filters</string>
+    <string name="hero_live">live</string>
     <string name="hero_blocked_of">%1$s of\n%2$s queries</string>
     <string name="overview_status_line">AdGuard Home · %1$s</string>
     <string name="overview_online">Online</string>
@@ -1015,11 +1016,11 @@
     <string name="lock_reset_prompt_failed">Couldn\'t show the screen lock prompt</string>
     <string name="pulse_appearance">Appearance</string>
     <string name="pulse_wallpaper">Colour from wallpaper</string>
-    <string name="pulse_wallpaper_subtitle">Take the accent and glow colours from your wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Take all the app's colours and tones from your wallpaper</string>
     <string name="island_protected">Protected</string>
     <string name="island_open_overview">Open the overview</string>
     <string name="island_reduce_transparency">Reduce transparency</string>
-    <string name="island_reduce_transparency_subtitle">Solid panels instead of glass, nothing blurred</string>
+    <string name="island_reduce_transparency_subtitle">Solid header and tab bar, nothing blurred</string>
     <string name="island_live_countdown">Live countdown</string>
     <string name="island_live_countdown_subtitle">While protection is paused, count down in the status bar and on the lock screen</string>
     <string name="ch_live">Live countdown</string>

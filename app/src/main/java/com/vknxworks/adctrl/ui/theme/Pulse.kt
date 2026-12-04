@@ -2,6 +2,7 @@ package com.vknxworks.adctrl.ui.theme
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.getValue
@@ -15,8 +16,8 @@ import androidx.compose.ui.graphics.Color
  *
  * - "Colour from wallpaper" (on by default in Island): the two accent hues come from the wallpaper
  *   (Material You primary and tertiary) instead of the app's own.
- * - "Reduce transparency" (off by default): glass islands and the tab bar become solid dark panels and
- *   nothing is blurred, for readability and battery.
+ * - "Reduce transparency" (off by default): the frosted header and tab bar become solid and nothing is
+ *   blurred, for readability and battery.
  * - "Live countdown" (on by default): while protection is paused for a set time, a live notification
  *   counts down in the status bar (Android 16 Live Updates).
  */
@@ -35,6 +36,8 @@ object PulseAccent {
     private var dark by mutableStateOf<Color?>(null)
     private var light by mutableStateOf<Color?>(null)
     private var dark2 by mutableStateOf<Color?>(null)
+    private var darkScheme by mutableStateOf<ColorScheme?>(null)
+    private var lightScheme by mutableStateOf<ColorScheme?>(null)
 
     fun load(context: Context) {
         val p = prefs ?: context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE).also { prefs = it }
@@ -42,10 +45,14 @@ object PulseAccent {
         reduceTransparency = p.getBoolean(KEY_SOLID, false)
         liveCountdown = p.getBoolean(KEY_LIVE, true)
         runCatching { dynamicDarkColorScheme(context) }.getOrNull()?.let {
+            darkScheme = it
             dark = it.primary
             dark2 = it.tertiary
         }
-        light = runCatching { dynamicLightColorScheme(context).primary }.getOrNull()
+        runCatching { dynamicLightColorScheme(context) }.getOrNull()?.let {
+            lightScheme = it
+            light = it.primary
+        }
     }
 
     /** Reads only the stored switches (no colours): for code that runs outside the UI, such as notifications. */
@@ -77,4 +84,10 @@ object PulseAccent {
     fun second(base: Color): Color = if (enabled) dark2 ?: base else base
     /** The accent as text or icons on light backgrounds. */
     fun ink(base: Color): Color = if (enabled) light ?: base else base
+
+    /** Ctrl Tonal's tones: the wallpaper's when that's on and available, otherwise worked out from [seed]. */
+    fun tonal(seed: Color, isDark: Boolean): Tonal {
+        val scheme = if (enabled) (if (isDark) darkScheme else lightScheme) else null
+        return if (scheme != null) Tonal.from(scheme, isDark) else Tonal.fromSeed(seed, isDark)
+    }
 }

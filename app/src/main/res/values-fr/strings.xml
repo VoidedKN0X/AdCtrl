@@ -180,6 +180,7 @@
     <string name="state_waiting">En attente</string>
     <string name="protection_label">Protection</string>
     <string name="hero_blocked">Bloquées par les filtres</string>
+    <string name="hero_live">en direct</string>
     <string name="hero_blocked_of">%1$s sur\n%2$s requêtes</string>
     <string name="overview_status_line">AdGuard Home · %1$s</string>
     <string name="overview_online">En ligne</string>
@@ -940,11 +941,11 @@
     <string name="lock_reset_prompt_failed">Impossible d\'afficher le verrouillage d\'écran</string>
     <string name="pulse_appearance">Apparence</string>
     <string name="pulse_wallpaper">Couleur du fond d\'écran</string>
-    <string name="pulse_wallpaper_subtitle">Prendre les couleurs d\'accent et de lueur de votre fond d\'écran</string>
+    <string name="pulse_wallpaper_subtitle">Prendre toutes les couleurs et nuances de l\'app de votre fond d\'écran</string>
     <string name="island_protected">Protégé</string>
     <string name="island_open_overview">Ouvrir l\'aperçu</string>
     <string name="island_reduce_transparency">Réduire la transparence</string>
-    <string name="island_reduce_transparency_subtitle">Des panneaux pleins au lieu du verre, sans flou</string>
+    <string name="island_reduce_transparency_subtitle">En-tête et barre d\'onglets pleins, sans flou</string>
     <string name="island_live_countdown">Compte à rebours en direct</string>
     <string name="island_live_countdown_subtitle">Pendant une pause de la protection, afficher le temps restant dans la barre d\'état et sur l\'écran de verrouillage</string>
     <string name="ch_live">Compte à rebours en direct</string>

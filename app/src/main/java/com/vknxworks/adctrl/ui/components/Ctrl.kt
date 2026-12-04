@@ -2,6 +2,9 @@ package com.vknxworks.adctrl.ui.components
 
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.composed
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -147,7 +150,7 @@ fun CtrlDot(color: Color, modifier: Modifier = Modifier, size: Int = 8) {
 
 // ---------- Cards ----------
 
-/** A card (Ctrl Island): a glass island by default; pass [color] for a solid fill instead. */
+/** A card (Ctrl Tonal): a solid rounded block in the surface tone; pass [color] for another fill. */
 @Composable
 fun CtrlCard(
     modifier: Modifier = Modifier,
@@ -157,8 +160,8 @@ fun CtrlCard(
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val look = if (color == Color.Transparent) Modifier.glass() else Modifier
-    Surface(shape = IslandShapes.Island, color = if (color == Color.Transparent) Color.Transparent else color, contentColor = CtrlColors.Text, border = border, modifier = modifier.then(look)) {
+    val fill = if (color == Color.Transparent) CtrlColors.Surface else color
+    Surface(shape = CtrlShapes.Card, color = fill, contentColor = CtrlColors.Text, border = border, modifier = modifier) {
         Column(Modifier.padding(contentPadding), verticalArrangement = verticalArrangement, content = content)
     }
 }
@@ -204,46 +207,31 @@ fun CtrlHeroRing(
 }
 
 /**
- * The Island glows behind a full-window element (the app root). [color] is the main hue; the second
- * hue is [CtrlColors.Accent2]. Elements that don't fill the window use [pulseBackground] instead.
+ * Kept for the app root: Ctrl Tonal has no glows, the root just shows the background tone (painted by
+ * the root itself), so this adds nothing.
  */
-fun Modifier.pulseGlow(color: Color, dark: Boolean): Modifier = composed {
-    val b = CtrlColors.Accent2
-    val bg = MaterialTheme.colorScheme.background
-    drawBehind { islandBackdrop(bg, color, b, dark, Offset.Zero, Size.Zero) }
-}
+@Suppress("UNUSED_PARAMETER")
+fun Modifier.pulseGlow(color: Color, dark: Boolean): Modifier = this
 
 /**
- * What shows behind the status bar: the screen's background with the same accent glow as [pulseGlow],
- * slightly see-through and fading out just below the clock, so the top of the screen follows the theme
- * instead of a flat black (or white) strip, and lists scroll softly under it. Put it last in the root Box.
+ * What shows behind the status bar: the background tone, slightly see-through and fading out just below
+ * the clock, so lists scroll softly under it. Put it last in the root Box.
  */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun BoxScope.PulseStatusBar(glow: Color, dark: Boolean) {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     if (top <= 0.dp) return
-    val fade = 18.dp
+    val fade = 14.dp
     val bg = MaterialTheme.colorScheme.background
-    val b = CtrlColors.Accent2
-    var window by remember { mutableStateOf(Size.Zero) }
     Box(
         Modifier
             .align(Alignment.TopCenter)
             .fillMaxWidth()
             .height(top + fade)
-            .onGloballyPositioned {
-                val s = it.findRootCoordinates().size
-                window = Size(s.width.toFloat(), s.height.toFloat())
-            }
-            .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
             .drawBehind {
-                islandBackdrop(bg.copy(alpha = 0.92f), glow, b, dark, Offset.Zero, window)
-                // Solid under the status bar, then a soft fade into the screen.
                 val solid = top.toPx() / size.height
-                drawRect(
-                    Brush.verticalGradient(0f to Color.Black, solid to Color.Black, 1f to Color.Transparent),
-                    blendMode = BlendMode.DstIn,
-                )
+                drawRect(Brush.verticalGradient(0f to bg.copy(alpha = 0.94f), solid to bg.copy(alpha = 0.94f), 1f to bg.copy(alpha = 0f)))
             },
     )
 }
@@ -252,8 +240,8 @@ fun BoxScope.PulseStatusBar(glow: Color, dark: Boolean) {
  * Hides the top divider of the first row in a card: every row draws a 1dp line above itself, and this
  * moves the content up by that line inside the card's clip, so lines only show between rows.
  */
-fun Modifier.hideFirstDivider(): Modifier = layout { measurable, constraints ->
-    val line = 1.dp.roundToPx()
+fun Modifier.hideFirstDivider(line: Dp = 1.dp): Modifier = layout { measurable, constraints ->
+    val line = line.roundToPx()
     val p = measurable.measure(constraints)
     val h = (p.height - line).coerceAtLeast(0)
     layout(p.width, h) { p.place(0, -line) }
@@ -276,8 +264,9 @@ fun CtrlProgress(fraction: Float, modifier: Modifier = Modifier, color: Color = 
 // ---------- Controls ----------
 
 /**
- * The Ctrl switch: a 52x32dp pill with a round 24dp knob. Accent track and dark knob when on,
- * grey when off. Still a switch for TalkBack.
+ * The Ctrl switch (Ctrl Tonal): a 52x32dp pill. On: the accent track with a 24dp knob carrying a tick.
+ * Off: a quiet track with a smaller 16dp knob. The knob springs across and grows, and the phone ticks
+ * (on) or clicks (off). Still a switch for TalkBack.
  */
 @Composable
 fun CtrlSwitch(
@@ -287,10 +276,11 @@ fun CtrlSwitch(
     enabled: Boolean = true,
 ) {
     val haptics = LocalHapticFeedback.current
-    val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchOff, label = "switch-track")
-    val track2 by animateColorAsState(if (checked) CtrlColors.Accent2 else CtrlColors.SwitchOff, label = "switch-track2")
-    val knob by animateColorAsState(if (checked) Color.White else CtrlColors.SwitchOffKnob, label = "switch-knob")
+    val track by animateColorAsState(if (checked) CtrlColors.Fill else CtrlColors.SwitchOff, label = "switch-track")
+    val knob by animateColorAsState(if (checked) CtrlColors.OnFill else CtrlColors.SwitchOffKnob, label = "switch-knob")
     val x by animateDpAsState(if (checked) 20.dp else 0.dp, animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium), label = "switch-x")
+    val knobSize by animateDpAsState(if (checked) 24.dp else 16.dp, animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium), label = "switch-size")
+    val tick by animateFloatAsState(if (checked) 1f else 0f, animationSpec = tween(180), label = "switch-tick")
     val toggle = if (onCheckedChange != null) {
         Modifier.toggleable(
             value = checked,
@@ -312,10 +302,16 @@ fun CtrlSwitch(
                 .alpha(if (enabled) 1f else 0.4f)
                 .size(width = 52.dp, height = 32.dp)
                 .clip(CtrlShapes.Pill)
-                .background(Brush.linearGradient(listOf(track, track2)))
+                .background(track)
                 .padding(4.dp),
         ) {
-            Box(Modifier.offset(x = x).size(24.dp).clip(CtrlShapes.Pill).background(knob))
+            Box(Modifier.offset(x = x).size(24.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(knobSize).clip(CtrlShapes.Pill).background(knob), contentAlignment = Alignment.Center) {
+                    if (tick > 0f) {
+                        Icon(Icons.Rounded.Check, null, Modifier.size(14.dp).alpha(tick), tint = track)
+                    }
+                }
+            }
         }
     }
 }
@@ -558,12 +554,14 @@ fun CtrlSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         shape = shape,
-        // A sheet is its own window, so nothing behind it can be blurred: a near-solid panel in the glass colours.
-        containerColor = if (CtrlColors.current.isDark) Color(0xFF16171B) else Color(0xFFFAFAFC),
+        // Ctrl Tonal: sheets sit one tone above the cards.
+        containerColor = CtrlColors.Raised,
         contentColor = CtrlColors.Text,
         tonalElevation = 0.dp,
-        content = content,
-    )
+    ) {
+        // Rows in a sheet draw plain dividers, even when the sheet was opened from inside a group.
+        CompositionLocalProvider(LocalSegmented provides false) { content() }
+    }
 }
 
 // ---------- Bottom navigation ----------
@@ -577,8 +575,9 @@ val LocalBottomClearance = compositionLocalOf { 0.dp }
 data class TabItem(val label: String, val icon: ImageVector)
 
 /**
- * The floating tab bar: a 60dp pill as wide as its tabs, centred, translucent with a soft shadow. The
- * selected tab is a strong pill (white in dark mode) with its icon and name; the others show only their icon.
+ * The floating tab bar (Ctrl Tonal): a slim 60dp frosted pill, a little in from the screen edges, that
+ * blurs whatever scrolls under it. Every tab shows its icon and a small name; the selected one sits on a
+ * soft pill of the accent that grows in from the centre.
  */
 @Composable
 fun CtrlBottomBar(
@@ -593,57 +592,58 @@ fun CtrlBottomBar(
     val solid = PulseAccent.reduceTransparency
     val fill = glassBarFill
     // Real blur of what scrolls underneath (Haze), unless "Reduce transparency" is on.
-    val blur = if (haze != null && !solid) {
-        Modifier.hazeEffect(haze, style = HazeStyle(backgroundColor = CtrlColors.Background, tints = listOf(HazeTint(fill)), blurRadius = 24.dp, noiseFactor = 0f))
-    } else {
-        Modifier.background(fill)
-    }
-    Box(modifier.fillMaxWidth().padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
+    val blur = if (haze != null && !solid) Modifier.hazeEffect(haze, style = frostStyle(fill)) else Modifier.background(fill)
+    Box(modifier.fillMaxWidth().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
         Row(
             Modifier
-                .shadow(24.dp, shape, ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
+                .fillMaxWidth()
+                .shadow(18.dp, shape, ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.3f))
                 .height(60.dp)
                 .clip(shape)
                 .then(blur)
                 .border(1.dp, glassEdge, shape)
                 .padding(horizontal = 6.dp)
                 .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             items.forEachIndexed { i, item ->
                 val selected = i == selectedIndex
-                val select = Modifier.selectable(
-                    selected = selected,
-                    onClick = {
-                        if (!selected) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onSelect(i)
-                    },
-                    role = Role.Tab,
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(bounded = true),
-                )
-                if (selected) {
-                    // Ctrl Island: the selected tab is a pill tinted with the two hues, its icon and name in the light accent.
-                    val ink = if (CtrlColors.current.isDark) CtrlColors.AccentBright else CtrlColors.AccentText
-                    Row(
-                        Modifier
-                            .height(48.dp)
-                            .clip(shape)
-                            .background(Brush.linearGradient(listOf(CtrlColors.Accent.copy(alpha = 0.26f), CtrlColors.Accent2.copy(alpha = 0.16f))))
-                            .then(select)
-                            .animateContentSize(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow))
-                            .padding(horizontal = 18.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(item.icon, null, Modifier.size(20.dp), tint = ink)
-                        Spacer(Modifier.width(8.dp))
-                        Text(item.label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1)
+                val pill by animateDpAsState(if (selected) 48.dp else 24.dp, animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow), label = "tab-pill")
+                val pillAlpha by animateFloatAsState(if (selected) 1f else 0f, animationSpec = tween(200), label = "tab-pill-alpha")
+                val ink by animateColorAsState(if (selected) CtrlColors.OnContainer else CtrlColors.Muted, label = "tab-ink")
+                val label by animateColorAsState(if (selected) CtrlColors.Text else CtrlColors.Muted, label = "tab-label")
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(shape)
+                        .selectable(
+                            selected = selected,
+                            onClick = {
+                                if (!selected) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSelect(i)
+                            },
+                            role = Role.Tab,
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Box(Modifier.size(width = 48.dp, height = 26.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(width = pill, height = 26.dp).alpha(pillAlpha).clip(shape).background(CtrlColors.Container))
+                        Icon(item.icon, null, Modifier.size(19.dp), tint = ink)
                     }
-                } else {
-                    Box(Modifier.size(width = 52.dp, height = 48.dp).clip(shape).then(select), contentAlignment = Alignment.Center) {
-                        Icon(item.icon, item.label, Modifier.size(22.dp), tint = CtrlColors.Muted)
-                    }
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        item.label,
+                        fontSize = 11.sp,
+                        lineHeight = 13.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        color = label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
@@ -656,4 +656,4 @@ fun CtrlBottomBar(
  * glow is the same everywhere and lines up with the root's, with no seams, while still hiding whatever
  * scrolls underneath.
  */
-fun Modifier.pulseBackground(): Modifier = islandBackground()
+fun Modifier.pulseBackground(): Modifier = composed { background(MaterialTheme.colorScheme.background) }

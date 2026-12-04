@@ -23,6 +23,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.vknxworks.adctrl.ui.theme.PulseAccent
+import com.vknxworks.adctrl.ui.components.frostStyle
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.HazeState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -198,19 +211,12 @@ fun OverviewScreen() {
         }
     }
 
+    // Ctrl Tonal: the header is frosted and the cards scroll under it (Haze), unless "Reduce transparency" is on.
+    val headerHaze = remember { HazeState() }
+    val density = LocalDensity.current
+    var headerHeight by remember { mutableStateOf(0.dp) }
+    val pullState = rememberPullToRefreshState()
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            OverviewHeader(
-                serverName = server?.name.orEmpty(),
-                online = connection.status != null && connection.error == null,
-                version = status?.version.orEmpty(),
-            )
-            val err = state.error
-            if (connection.error != null) {
-                ConnectionBanner()
-            } else if (err != null && snap != null && snap.updatedAt > 0) {
-                StaleBanner(snap.updatedAt, err, server?.host.orEmpty()) { scope.launch { c.overview.refresh(force = false) } }
-            }
             PullToRefreshBox(
                 isRefreshing = refreshing,
                 onRefresh = {
@@ -220,7 +226,15 @@ fun OverviewScreen() {
                         refreshing = false
                     }
                 },
-                modifier = Modifier.weight(1f),
+                state = pullState,
+                indicator = {
+                    PullToRefreshDefaults.Indicator(
+                        state = pullState,
+                        isRefreshing = refreshing,
+                        modifier = Modifier.align(Alignment.TopCenter).padding(top = headerHeight),
+                    )
+                },
+                modifier = Modifier.fillMaxSize(),
             ) {
                 val statsVersion = status?.version?.let { AghVersion.parse(it) }
                 val interval = snap?.statsConfig?.interval ?: 0
@@ -233,7 +247,7 @@ fun OverviewScreen() {
                     else -> pluralStringResource(R.plurals.range_last_hours, hours, hours)
                 }
                 val heroRange = if (available.isNotEmpty()) stringResource(rangeLabel(state.range)) else whole
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = LocalBottomClearance.current + 16.dp)) {
+                LazyColumn(Modifier.fillMaxSize().hazeSource(headerHaze), contentPadding = PaddingValues(top = headerHeight + 4.dp, bottom = LocalBottomClearance.current + 16.dp)) {
                     snap?.stats?.let { heroStats ->
                         item(key = "hero") { BlockedHeroCard(heroStats, heroRange, protection) }
                     }
@@ -313,6 +327,25 @@ fun OverviewScreen() {
                     }
                 }
             }
+        val frost = if (PulseAccent.reduceTransparency) Modifier.background(CtrlColors.Background) else Modifier.hazeEffect(headerHaze, style = frostStyle(CtrlColors.Background.copy(alpha = 0.55f)))
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .onSizeChanged { headerHeight = with(density) { it.height.toDp() } }
+                .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+                .then(frost)
+                .statusBarsPadding(),
+        ) {
+            OverviewHeader(
+                serverName = server?.name.orEmpty(),
+                online = connection.status != null && connection.error == null,
+            )
+            val err = state.error
+            if (connection.error != null) {
+                ConnectionBanner()
+            } else if (err != null && snap != null && snap.updatedAt > 0) {
+                StaleBanner(snap.updatedAt, err, server?.host.orEmpty()) { scope.launch { c.overview.refresh(force = false) } }
+            }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = LocalBottomClearance.current + 8.dp))
     }
@@ -354,28 +387,25 @@ fun OverviewScreen() {
  * the server's name below it and the profile picture on the right, then the AdGuard Home version.
  */
 @Composable
-private fun OverviewHeader(serverName: String, online: Boolean, version: String) {
+private fun OverviewHeader(serverName: String, online: Boolean) {
     Row(
-        Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 14.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().padding(start = Gutter, end = 16.dp, top = 12.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                stringResource(R.string.overview_status_line, stringResource(if (online) R.string.overview_online else R.string.overview_offline)),
-                style = CtrlType.Wordmark,
-                color = if (online) CtrlColors.Muted else CtrlColors.Error,
+                stringResource(R.string.tab_overview),
+                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                serverName.ifBlank { stringResource(R.string.tab_overview) },
-                style = MaterialTheme.typography.headlineMedium,
+                if (online) serverName else stringResource(R.string.overview_status_line, stringResource(R.string.overview_offline)),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (online) CtrlColors.Muted else CtrlColors.Error,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (version.isNotBlank()) {
-                Text(stringResource(R.string.agh_version, version), style = CtrlType.Data, color = CtrlColors.Muted)
-            }
         }
         Spacer(Modifier.width(4.dp))
         ProfileButton()

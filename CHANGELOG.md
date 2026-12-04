@@ -4,6 +4,23 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.24.0 (2026-12-04)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### Changed
+- **New look: Ctrl Tonal.** The glass islands and background glows are gone. Every screen is now built from deep, dark tones in one colour family (or soft light ones in light mode), with solid rounded cards one tone above the background and no sharp corners anywhere.
+- **Colours follow your wallpaper.** With "Colour from wallpaper" on (the default), all the tones come from your wallpaper: background, cards, the accent and a second colour for charts. Turn it off in Settings and the same tones are worked out from AdCtrl's own green instead.
+- **Frosted header on the Overview.** The title stays at the top and the cards scroll under it, blurred. The tab bar blurs what scrolls under it more strongly than before. "Reduce transparency" in Settings still makes both solid.
+- **Slimmer tab bar.** The floating tab bar is thinner and a little in from the screen edges. Every tab now shows its icon and a small name, and the selected one sits on a soft pill of the accent that grows in when you switch tabs.
+- **Overview hero.** The share blocked is one large, light number that counts up when it loads. Its chart draws itself in from left to right, runs from the accent into the second colour, has tick marks along the bottom and a softly pulsing dot at "now". A small "live" chip with a pulsing dot shows while protection is on.
+- **Protection card.** While protection is on, the card is a block of the accent colour with the switch on the right. When paused or off, it turns back into a normal card with a coloured icon in the state's colour.
+- **Statistics as a list.** The numbers under the range chips (queries, response time, malware, adult sites, safe search) are now one list, each with an icon in a circle and the value on the right, instead of a grid of tiles.
+- **Settings and other lists.** Grouped rows are now separate rounded blocks with a small gap between them, with large corners on the outside of the group and small ones inside. Row icons sit in a round circle.
+- **Switches.** On: the accent with a larger knob carrying a tick. Off: a quiet track with a smaller knob. The knob springs across and grows as it moves.
+- **Sheets** use a tone one step above the cards.
+- The page margin is a little narrower (16 instead of 20), so cards use more of the width.
+
 ## v0.23.2 (2026-12-03)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

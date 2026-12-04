@@ -180,6 +180,7 @@
     <string name="state_waiting">Wachten</string>
     <string name="protection_label">Bescherming</string>
     <string name="hero_blocked">Geblokkeerd door filters</string>
+    <string name="hero_live">live</string>
     <string name="hero_blocked_of">%1$s van\n%2$s query\'s</string>
     <string name="overview_status_line">AdGuard Home · %1$s</string>
     <string name="overview_online">Online</string>
@@ -940,11 +941,11 @@
     <string name="lock_reset_prompt_failed">De schermvergrendeling kon niet getoond worden</string>
     <string name="pulse_appearance">Weergave</string>
     <string name="pulse_wallpaper">Kleur uit je achtergrond</string>
-    <string name="pulse_wallpaper_subtitle">Neem de accentkleur en gloed over van je achtergrond</string>
+    <string name="pulse_wallpaper_subtitle">Neem alle kleuren en tinten van de app over van je achtergrond</string>
     <string name="island_protected">Beschermd</string>
     <string name="island_open_overview">Overzicht openen</string>
     <string name="island_reduce_transparency">Minder transparantie</string>
-    <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
+    <string name="island_reduce_transparency_subtitle">Effen kop en tabbalk, niets wazig</string>
     <string name="island_live_countdown">Live aftellen</string>
     <string name="island_live_countdown_subtitle">Tel af in de statusbalk en op het vergrendelscherm terwijl de bescherming gepauzeerd is</string>
     <string name="ch_live">Live aftellen</string>

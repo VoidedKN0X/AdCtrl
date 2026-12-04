@@ -1,5 +1,14 @@
 package com.vknxworks.adctrl.ui.components
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -158,7 +167,10 @@ fun ProfileButton() {
 
 // ---------- Grouped lists (settings, account, detail pages) ----------
 
-/** A card of related rows separated by 1dp dividers, with an optional mono label above it. */
+/**
+ * A group of related rows (Ctrl Tonal): each row is its own rounded block, 3dp apart, with large outer
+ * corners on the group and small inner ones between rows. An optional label sits above it.
+ */
 @Composable
 fun Group(
     title: String? = null,
@@ -170,15 +182,17 @@ fun Group(
         if (title != null) {
             CtrlLabel(title, Modifier.padding(start = 16.dp, bottom = 4.dp))
         }
-        // Ctrl Island: the rows sit in one glass island, separated by thin lines.
+        // The rows sit in one rounded block; each row cuts a 3dp gap with small rounded corners above
+        // itself (the first one's is hidden), so they read as separate blocks.
         Surface(
-            shape = IslandShapes.Island,
-            color = Color.Transparent,
+            shape = GroupShape,
+            color = CtrlColors.Surface,
             border = null,
-            modifier = Modifier.fillMaxWidth().glass(),
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            // Rows draw a divider above themselves; the first one's is hidden.
-            Column(Modifier.hideFirstDivider(), content = content)
+            CompositionLocalProvider(LocalSegmented provides true) {
+                Column(Modifier.hideFirstDivider(GroupGap), content = content)
+            }
         }
         if (footer != null) {
             Text(
@@ -205,17 +219,17 @@ fun GroupRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .topDivider()
-            .heightIn(min = 60.dp)
+            .then(if (LocalSegmented.current) Modifier.segmentGap() else Modifier.topDivider())
+            .heightIn(min = 64.dp)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            // Ctrl Island: row icons sit on a soft tile of the accent, in the light accent.
+            // Ctrl Tonal: row icons sit in a circle one tone up, in the accent.
             val tint = if (iconTint == CtrlColors.Muted) CtrlColors.AccentText else iconTint
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(18.dp), tint = tint)
+            Box(Modifier.size(40.dp).clip(CtrlShapes.Avatar).background(CtrlColors.Raised), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(20.dp), tint = tint)
             }
             Spacer(Modifier.width(14.dp))
         }
@@ -341,5 +355,41 @@ fun EmptyState(
             Spacer(Modifier.height(20.dp))
             action()
         }
+    }
+}
+
+// ---------- Segmented groups ----------
+
+/** The outer corners of a group and the gap and inner corners between its rows. */
+private val GroupShape = RoundedCornerShape(24.dp)
+val GroupGap = 3.dp
+private val GroupInner = 8.dp
+
+/** True inside a [Group]: its rows draw the segment gap instead of a divider line. */
+val LocalSegmented = compositionLocalOf { false }
+
+/**
+ * The gap above a row in a [Group]: a 3dp strip in the background tone, plus small rounded corners cut
+ * into this row's top and the previous row's bottom, so rows look like separate rounded blocks.
+ */
+@Composable
+fun Modifier.segmentGap(): Modifier {
+    val bg = CtrlColors.Background
+    return drawBehind {
+        val g = GroupGap.toPx()
+        val r = GroupInner.toPx()
+        val w = size.width
+        drawRect(bg, Offset.Zero, Size(w, g))
+        fun corner(x: Float, y: Float, cx: Float, cy: Float) {
+            val square = Path().apply { addRect(Rect(x, y, x + r, y + r)) }
+            val circle = Path().apply { addOval(Rect(cx - r, cy - r, cx + r, cy + r)) }
+            drawPath(Path.combine(PathOperation.Difference, square, circle), bg)
+        }
+        // This row's top corners.
+        corner(0f, g, r, g + r)
+        corner(w - r, g, w - r, g + r)
+        // The previous row's bottom corners, just above the gap.
+        corner(0f, -r, r, -r)
+        corner(w - r, -r, w - r, -r)
     }
 }

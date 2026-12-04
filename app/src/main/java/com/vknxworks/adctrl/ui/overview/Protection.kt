@@ -38,6 +38,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.vknxworks.adctrl.ui.theme.CtrlShapes
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vknxworks.adctrl.R
@@ -83,18 +92,22 @@ fun ProtectionCard(
             ProtectionState.Unknown -> R.string.state_waiting
         },
     )
-    CtrlCard(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp)) {
+    // Ctrl Tonal: a block of the accent while protected; a quiet card in the state's colour otherwise.
+    val container by animateColorAsState(if (on) CtrlColors.Container else CtrlColors.Surface, label = "protection-bg")
+    val ink by animateColorAsState(if (on) CtrlColors.OnContainer else CtrlColors.Text, label = "protection-ink")
+    CtrlCard(
+        Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp).animateContentSize(),
+        color = container,
+        contentPadding = PaddingValues(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 18.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, Modifier.size(18.dp), tint = tint)
-            Spacer(Modifier.width(8.dp))
-            CtrlLabel(stringResource(R.string.protection_label), Modifier.weight(1f))
-            Text(stateWord, style = CtrlType.Status, color = tint)
-            Spacer(Modifier.width(8.dp))
-            CtrlDot(tint)
-        }
-        Spacer(Modifier.height(14.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+            if (!on) {
+                Box(Modifier.size(40.dp).clip(CtrlShapes.Avatar).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, Modifier.size(20.dp), tint = tint)
+                }
+                Spacer(Modifier.width(14.dp))
+            }
+            Column(Modifier.weight(1f).semantics(mergeDescendants = true) { stateDescription = stateWord }) {
                 Text(
                     stringResource(
                         when (state) {
@@ -104,7 +117,8 @@ fun ProtectionCard(
                             ProtectionState.Unknown -> R.string.protection_unknown
                         },
                     ),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
+                    color = ink,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
@@ -115,7 +129,7 @@ fun ProtectionCard(
                         ProtectionState.Unknown -> stringResource(R.string.protection_unknown_body)
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = CtrlColors.Muted,
+                    color = ink.copy(alpha = 0.8f),
                 )
             }
             if (!readOnly && state != ProtectionState.Unknown) {

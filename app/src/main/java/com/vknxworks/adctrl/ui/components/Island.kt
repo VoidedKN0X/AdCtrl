@@ -87,53 +87,36 @@ object IslandShapes {
 /** The Haze state of the screen content, so the floating tab bar can blur what scrolls under it; null where nothing is blurred. */
 val LocalHaze = staticCompositionLocalOf<HazeState?> { null }
 
-/** The fill of a glass island (or the solid panel that replaces it with "Reduce transparency"). */
+/** The fill of a card (Ctrl Tonal: the surface tone, solid). */
 val glassFill: Color
-    @Composable @ReadOnlyComposable get() {
-        val dark = CtrlColors.current.isDark
-        return when {
-            PulseAccent.reduceTransparency -> if (dark) Color(0xFF141519) else Color.White
-            dark -> Color.White.copy(alpha = 0.055f)
-            else -> Color.White.copy(alpha = 0.66f)
-        }
-    }
-
-/** The fill of floating bars: a little more solid than islands, so icons stay readable over any content. */
-val glassBarFill: Color
-    @Composable @ReadOnlyComposable get() {
-        val dark = CtrlColors.current.isDark
-        return when {
-            PulseAccent.reduceTransparency -> if (dark) Color(0xFF1A1B20) else Color.White
-            dark -> Color(0xFF1C1D22).copy(alpha = 0.62f)
-            else -> Color.White.copy(alpha = 0.78f)
-        }
-    }
-
-/** The hairline around glass. */
-val glassEdge: Color
-    @Composable @ReadOnlyComposable get() = if (CtrlColors.current.isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.06f)
+    @Composable @ReadOnlyComposable get() = CtrlColors.Surface
 
 /**
- * A glass island: [glassFill], a 1dp hairline and a soft shine along the top edge, clipped to [shape].
- * Put it before padding so the content sits inside.
+ * The fill of the frosted header and tab bar: the highest tone, see-through so the blur shows, or
+ * solid with "Reduce transparency".
+ */
+val glassBarFill: Color
+    @Composable @ReadOnlyComposable get() = if (PulseAccent.reduceTransparency) CtrlColors.Bar else CtrlColors.Bar.copy(alpha = 0.42f)
+
+/** A faint top edge on frosted bars, so they read as a separate layer. */
+val glassEdge: Color
+    @Composable @ReadOnlyComposable get() = if (CtrlColors.current.isDark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.6f)
+
+/**
+ * A card (the name is from Ctrl Island): a solid rounded block in the surface tone (or [fill]),
+ * clipped to [shape]. Put it before padding so the content sits inside.
  */
 fun Modifier.glass(shape: Shape = IslandShapes.Island, fill: Color? = null): Modifier = composed {
-    val dark = CtrlColors.current.isDark
     val f = fill ?: glassFill
-    val edge = glassEdge
-    val shine = if (dark) Color.White.copy(alpha = 0.05f) else Color.White.copy(alpha = 0.8f)
-    val solid = PulseAccent.reduceTransparency
-    this
-        .clip(shape)
-        .background(f, shape)
-        .drawBehind {
-            if (!solid) {
-                val h = 28.dp.toPx().coerceAtMost(size.height)
-                drawRect(Brush.verticalGradient(0f to shine, 1f to Color.Transparent, endY = h), size = Size(size.width, h))
-            }
-        }
-        .border(1.dp, edge, shape)
+    this.clip(shape).background(f, shape)
 }
+
+/**
+ * How strongly frosted surfaces blur (Haze): the header and tab bar over the screen content.
+ */
+@Composable
+fun frostStyle(fill: Color = glassBarFill): dev.chrisbanes.haze.HazeStyle =
+    dev.chrisbanes.haze.HazeStyle(backgroundColor = CtrlColors.Background, tints = listOf(dev.chrisbanes.haze.HazeTint(fill)), blurRadius = 44.dp, noiseFactor = 0f)
 
 /** A glass island holding a column of content, 18dp inside its edges. */
 @Composable

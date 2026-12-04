@@ -180,6 +180,7 @@
     <string name="state_waiting">Warte</string>
     <string name="protection_label">Schutz</string>
     <string name="hero_blocked">Von Filtern blockiert</string>
+    <string name="hero_live">live</string>
     <string name="hero_blocked_of">%1$s von\n%2$s Anfragen</string>
     <string name="overview_status_line">AdGuard Home · %1$s</string>
     <string name="overview_online">Online</string>
@@ -940,11 +941,11 @@
     <string name="lock_reset_prompt_failed">Displaysperre konnte nicht angezeigt werden</string>
     <string name="pulse_appearance">Darstellung</string>
     <string name="pulse_wallpaper">Farbe vom Hintergrundbild</string>
-    <string name="pulse_wallpaper_subtitle">Akzent- und Leuchtfarben von deinem Hintergrundbild übernehmen</string>
+    <string name="pulse_wallpaper_subtitle">Alle Farben und Töne der App von deinem Hintergrundbild übernehmen</string>
     <string name="island_protected">Geschützt</string>
     <string name="island_open_overview">Übersicht öffnen</string>
     <string name="island_reduce_transparency">Transparenz reduzieren</string>
-    <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
+    <string name="island_reduce_transparency_subtitle">Feste Kopfzeile und Tab-Leiste, nichts verschwommen</string>
     <string name="island_live_countdown">Live-Countdown</string>
     <string name="island_live_countdown_subtitle">Während der Schutz pausiert ist, in der Statusleiste und auf dem Sperrbildschirm herunterzählen</string>
     <string name="ch_live">Live-Countdown</string>

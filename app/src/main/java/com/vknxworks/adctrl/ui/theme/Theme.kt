@@ -63,18 +63,26 @@ data class CtrlPalette(
     val glow: Color,
     /** The floating tab bar's translucent fill. */
     val bar: Color,
+    /** Ctrl Tonal: the accent as a fill (switches, the selected tab, charts) and what sits on it. */
+    val accent: Color,
+    val onAccent: Color,
+    /** A deeper block of the accent (the protection card, the selected tab's pill) and its text. */
+    val accentContainer: Color,
+    val onAccentContainer: Color,
+    /** The second hue: the far end of charts and gradients. */
+    val accent2: Color,
 )
 
 /** The palette of the current theme (dark or light, following the device). */
 val LocalCtrlColors = staticCompositionLocalOf { CtrlColors.Dark }
 
 /**
- * Ctrl / Pulse: the shared look of the Ctrl series, dark or light following the device. Black (or soft
- * white) background with one glow in the app's colour, borderless cards, a glowing ring as the hero, and
- * white (or black) pills for main actions and the selected tab. The accent is defined once here: [Accent]
- * is the fill (switches, PIN cells, the ring) with [OnAccent] on top, in both themes; [AccentBright] is the
- * light end of the ring's gradient; [AccentText] is the accent as text or icon, darker in light mode.
- * Everything else reads the current palette from [LocalCtrlColors].
+ * Ctrl Tonal: the shared look of the Ctrl series, dark or light following the device. Deep, near-black
+ * tones taken from the wallpaper (or from the app's own colour), solid rounded cards one tone up, the
+ * accent as a fill with its own text colour on top, and a frosted header and tab bar that blur what
+ * scrolls under them. The palette is built in [palette]; components read it through the composable
+ * getters ([Fill], [Container], [Surface] and so on). [Accent], [Accent2] and [AccentBright] are the
+ * older non-composable accent values, kept for code outside composition.
  */
 object CtrlColors {
     /** The one accent colour. */
@@ -88,62 +96,46 @@ object CtrlColors {
     /** The accent as text or icons on light backgrounds (#34D399 is too pale on white). */
     private val AccentInk: Color get() = PulseAccent.ink(Color(0xFF0B7A5C))
 
-    val Dark get() = CtrlPalette(
-        isDark = true,
-        background = Color(0xFF000000),
-        surface = Color(0xFF111215),
-        raised = Color(0xFF1A1B1F),
-        outline = Color(0xFF1C1D22),
-        controlOutline = Color(0xFF26272D),
-        divider = Color(0xFF1C1D22),
-        text = Color(0xFFF4F5F7),
-        muted = Color(0xFF8E929B),
-        disabled = Color(0xFF7A7E87),
-        accentText = PulseAccent.fill(Color(0xFF6EE7B7)),
-        error = Color(0xFFFB7185),
-        onError = Color(0xFF000000),
-        warn = Color(0xFFFBBF24),
-        track = Color(0xFF1F2025),
-        trackFill = PulseAccent.fill(Color(0xFF6EE7B7)),
-        switchOffTrack = Color(0xFF26272D),
-        switchOffKnob = Color(0xFF8E929B),
-        pinEmpty = Color(0xFF2E2F35),
-        info = Color(0xFF7DD3FC),
-        errorContainer = Color(0xFF2A1218),
-        onErrorContainer = Color(0xFFFFC9D2),
-        strong = Color(0xFFF4F5F7),
-        onStrong = Color(0xFF000000),
-        glow = Accent,
-        bar = Color(0xE61C1D22),
-    )
+    /** The app's own colour: the seed of every tone when wallpaper colours are off or unavailable. */
+    private val Seed = Color(0xFF34D399)
 
-    val Light get() = CtrlPalette(
-        isDark = false,
-        background = Color(0xFFF3F4F7),
-        surface = Color(0xFFFFFFFF),
-        raised = Color(0xFFE9EBEF),
-        outline = Color(0xFFE6E8EC),
-        controlOutline = Color(0xFFD9DCE2),
-        divider = Color(0xFFECEEF1),
-        text = Color(0xFF111216),
-        muted = Color(0xFF5E626C),
-        disabled = Color(0xFF747882),
-        accentText = AccentInk,
-        error = Color(0xFFD12B4A),
-        onError = Color(0xFFFFFFFF),
-        warn = Color(0xFF9A6200),
-        track = Color(0xFFE3E6EA),
-        trackFill = AccentInk,
-        switchOffTrack = Color(0xFFDADDE3),
-        switchOffKnob = Color(0xFF747882),
-        pinEmpty = Color(0xFFCDD1D8),
-        info = Color(0xFF1F63B0),
-        errorContainer = Color(0xFFFCE4E8),
-        onErrorContainer = Color(0xFF6B1022),
-        strong = Color(0xFF111216),
-        onStrong = Color(0xFFFFFFFF),
-        glow = Accent,
-        bar = Color(0xEBFFFFFF),
+    val Dark: CtrlPalette get() = palette(PulseAccent.tonal(Seed, true), true)
+
+    val Light: CtrlPalette get() = palette(PulseAccent.tonal(Seed, false), false)
+
+    /** Ctrl Tonal: every colour of a theme from its tones. */
+    private fun palette(t: Tonal, dark: Boolean) = CtrlPalette(
+        isDark = dark,
+        background = t.background,
+        surface = t.surface,
+        raised = t.raised,
+        outline = t.raised,
+        controlOutline = t.highest,
+        divider = t.raised,
+        text = t.text,
+        muted = t.muted,
+        disabled = t.muted.copy(alpha = 0.7f),
+        accentText = t.primary,
+        error = if (dark) Color(0xFFFFB4AB) else Color(0xFFBA1A1A),
+        onError = if (dark) Color(0xFF690005) else Color.White,
+        warn = if (dark) Color(0xFFFBCB6B) else Color(0xFF8A5A00),
+        track = t.raised,
+        trackFill = t.primary,
+        switchOffTrack = t.highest,
+        switchOffKnob = t.muted,
+        pinEmpty = t.highest,
+        info = if (dark) Color(0xFF9CCAFF) else Color(0xFF1F63B0),
+        errorContainer = if (dark) Color(0xFF93000A) else Color(0xFFFFDAD6),
+        onErrorContainer = if (dark) Color(0xFFFFDAD6) else Color(0xFF410002),
+        strong = t.primary,
+        onStrong = t.onPrimary,
+        glow = t.primary,
+        bar = t.highest,
+        accent = t.primary,
+        onAccent = t.onPrimary,
+        accentContainer = t.primaryContainer,
+        onAccentContainer = t.onPrimaryContainer,
+        accent2 = t.tertiary,
     )
 
     val current: CtrlPalette @Composable @ReadOnlyComposable get() = LocalCtrlColors.current
@@ -169,12 +161,17 @@ object CtrlColors {
     val OnStrong: Color @Composable @ReadOnlyComposable get() = current.onStrong
     val Glow: Color @Composable @ReadOnlyComposable get() = current.glow
     val Bar: Color @Composable @ReadOnlyComposable get() = current.bar
+    val Fill: Color @Composable @ReadOnlyComposable get() = current.accent
+    val OnFill: Color @Composable @ReadOnlyComposable get() = current.onAccent
+    val Container: Color @Composable @ReadOnlyComposable get() = current.accentContainer
+    val OnContainer: Color @Composable @ReadOnlyComposable get() = current.onAccentContainer
+    val Second: Color @Composable @ReadOnlyComposable get() = current.accent2
 }
 
 /** Corner radii of the series. */
 object CtrlShapes {
-    val Card = RoundedCornerShape(22.dp)
-    val Hero = RoundedCornerShape(30.dp)
+    val Card = RoundedCornerShape(28.dp)
+    val Hero = RoundedCornerShape(32.dp)
     /** Text fields. */
     val Control = RoundedCornerShape(16.dp)
     /** Buttons, chips, the tab bar and its selected tab. */
@@ -188,14 +185,14 @@ private fun scheme(p: CtrlPalette): ColorScheme {
     // Material's primary is used for text-like accents (text buttons, radio buttons, spinners, the time
     // picker), so it is the accent text colour; the Ctrl components fill with CtrlColors.Accent themselves.
     val primary = p.accentText
-    val onPrimary = if (p.isDark) CtrlColors.OnAccent else Color.White
+    val onPrimary = p.onAccent
     return (if (p.isDark) darkColorScheme() else lightColorScheme()).copy(
         primary = primary,
         onPrimary = onPrimary,
-        primaryContainer = CtrlColors.Accent,
-        onPrimaryContainer = CtrlColors.OnAccent,
+        primaryContainer = p.accentContainer,
+        onPrimaryContainer = p.onAccentContainer,
         // Snackbar actions sit on the inverse surface: the dark theme's inverse is light, so it needs the deep accent.
-        inversePrimary = if (p.isDark) CtrlColors.Light.accentText else CtrlColors.Accent,
+        inversePrimary = if (p.isDark) CtrlColors.Light.accentText else CtrlColors.Dark.accentText,
         secondary = p.text,
         onSecondary = p.background,
         secondaryContainer = p.raised,
@@ -216,8 +213,8 @@ private fun scheme(p: CtrlPalette): ColorScheme {
         surfaceContainerLowest = p.background,
         surfaceContainerLow = p.surface,
         surfaceContainer = p.surface,
-        surfaceContainerHigh = p.surface,
-        surfaceContainerHighest = p.raised,
+        surfaceContainerHigh = p.raised,
+        surfaceContainerHighest = p.controlOutline,
         inverseSurface = p.text,
         inverseOnSurface = p.background,
         outline = p.controlOutline,
@@ -291,19 +288,19 @@ object CtrlType {
 }
 
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(9.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(26.dp),
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(32.dp),
 )
 
-/** Horizontal page margin used everywhere. */
-val Gutter = 20.dp
+/** Horizontal page margin used everywhere (Ctrl Tonal: 16dp, so cards run wide). */
+val Gutter = 16.dp
 
 /**
- * Ctrl / Pulse follows the device: dark when the phone is in dark mode, light otherwise. There is no
- * theme choice in the app and no wallpaper (dynamic) colours.
+ * Ctrl Tonal follows the device: dark when the phone is in dark mode, light otherwise. The tones come
+ * from the wallpaper unless "Colour from wallpaper" is turned off in Settings.
  */
 @Composable
 fun AdCtrlTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {

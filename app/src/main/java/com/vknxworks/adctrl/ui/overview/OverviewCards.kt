@@ -30,6 +30,32 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.vknxworks.adctrl.ui.components.GroupRow
+import com.vknxworks.adctrl.ui.components.Group
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
@@ -76,8 +102,8 @@ fun OverviewCard(title: String?, modifier: Modifier = Modifier, content: @Compos
         if (title != null) {
             CtrlLabel(title, Modifier.padding(start = 16.dp, bottom = 4.dp))
         }
-        // Ctrl Island: the content sits in a glass island.
-        Surface(shape = IslandShapes.Island, color = Color.Transparent, border = null, modifier = Modifier.fillMaxWidth().glass()) {
+        // Ctrl Tonal: the content sits in a solid rounded card one tone above the background.
+        Surface(shape = CtrlShapes.Card, color = CtrlColors.Surface, border = null, modifier = Modifier.fillMaxWidth()) {
             content()
         }
     }
@@ -164,37 +190,44 @@ fun rangeLabel(r: StatsRange): Int = when (r) {
 // ---------- Numbers ----------
 
 /**
- * The Ctrl Island hero: a glass island with the share of queries blocked by filters as one big number
- * (one decimal), "x of y queries" under it, a chip with the protection state, and a sparkline of
- * blocked queries over the period.
+ * The Ctrl Tonal hero: a rounded card with the share of queries blocked by filters as one big, light
+ * number (one decimal), "x of y queries" under it, a small state chip, and a chart of blocked queries
+ * over the period that draws itself in, from the accent into the second hue, with tick marks along the
+ * bottom and a softly pulsing dot at "now".
  */
 @Composable
 fun BlockedHeroCard(stats: Stats, rangeLabel: String?, protection: ProtectionState) {
     val total = stats.numDnsQueries
     val blocked = stats.numBlockedFiltering
     val share = if (total > 0) blocked.toDouble() * 100 / total else 0.0
-    val number = String.format(java.util.Locale.getDefault(), "%.1f", share)
+    // The number counts up to its value when it first shows or changes.
+    val shown by animateFloatAsState(share.toFloat(), animationSpec = tween(900, easing = FastOutSlowInEasing), label = "hero-share")
+    val number = String.format(java.util.Locale.getDefault(), "%.1f", shown)
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = Gutter, vertical = 8.dp)
-            .glass()
-            .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 10.dp)
+            .padding(horizontal = Gutter, vertical = 6.dp)
+            .clip(CtrlShapes.Hero)
+            .background(CtrlColors.Surface)
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 16.dp)
             .semantics(mergeDescendants = true) {},
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.hero_blocked), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, maxLines = 1)
-                if (rangeLabel != null) {
-                    Text(rangeLabel, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted.copy(alpha = 0.75f), maxLines = 1)
-                }
-            }
+            Text(
+                listOfNotNull(stringResource(R.string.hero_blocked), rangeLabel).joinToString(" · "),
+                style = MaterialTheme.typography.bodyMedium,
+                color = CtrlColors.Muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(8.dp))
             ProtectionChip(protection)
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(number, style = CtrlType.Hero.copy(fontSize = 60.sp, lineHeight = 62.sp), color = CtrlColors.Text)
-            Text("%", style = CtrlType.Hero.copy(fontSize = 30.sp, lineHeight = 34.sp, letterSpacing = 0.em), color = CtrlColors.Muted, modifier = Modifier.padding(bottom = 8.dp, start = 2.dp))
+            Text(number, style = CtrlType.Hero.copy(fontSize = 76.sp, lineHeight = 78.sp, fontWeight = FontWeight.Light, letterSpacing = (-0.035).em), color = CtrlColors.Text)
+            Text("%", style = CtrlType.Hero.copy(fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.em), color = CtrlColors.Muted, modifier = Modifier.padding(bottom = 10.dp, start = 4.dp))
         }
         Text(
             stringResource(R.string.hero_blocked_of, formatCount(blocked), formatCount(total)).replace('\n', ' '),
@@ -203,54 +236,116 @@ fun BlockedHeroCard(stats: Stats, rangeLabel: String?, protection: ProtectionSta
         )
         val points = stats.blockedFiltering.map { it.toDouble() }
         if (points.size >= 2) {
-            Spacer(Modifier.height(12.dp))
-            IslandSparkline(points, Modifier.fillMaxWidth().height(58.dp))
+            Spacer(Modifier.height(14.dp))
+            TonalChart(points, Modifier.fillMaxWidth().height(112.dp))
         } else {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
         }
     }
 }
 
-/** The small status chip in the hero: a glowing dot and the protection state, in its health colour. */
+/**
+ * The hero's chart: a smooth line from the accent into the second hue over a soft fill, drawn in from the
+ * left; a tick for every point along the bottom (taller every sixth) and a pulsing dot on the last point.
+ */
+@Composable
+private fun TonalChart(values: List<Double>, modifier: Modifier = Modifier) {
+    val a = CtrlColors.Fill
+    val b = CtrlColors.Second
+    val tick = CtrlColors.Muted.copy(alpha = 0.45f)
+    val reveal = remember(values.size) { Animatable(0f) }
+    LaunchedEffect(values.size) { reveal.animateTo(1f, tween(1100, easing = FastOutSlowInEasing)) }
+    val pulse by rememberInfiniteTransition(label = "now").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing)),
+        label = "now-pulse",
+    )
+    Canvas(modifier) {
+        val ticks = 12.dp.toPx()
+        val h = size.height - ticks - 4.dp.toPx()
+        val max = values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
+        val min = values.minOrNull() ?: 0.0
+        val span = (max - min).takeIf { it > 0 } ?: 1.0
+        val pad = 6.dp.toPx()
+        val step = size.width / (values.size - 1)
+        val pts = values.mapIndexed { i, v -> Offset(i * step, pad + (h - pad * 2) * (1f - ((v - min) / span).toFloat())) }
+        val line = Path().apply {
+            moveTo(pts[0].x, pts[0].y)
+            for (i in 1 until pts.size) {
+                val p = pts[i - 1]
+                val q = pts[i]
+                val mx = (p.x + q.x) / 2
+                cubicTo(mx, p.y, mx, q.y, q.x, q.y)
+            }
+        }
+        val area = Path().apply {
+            addPath(line)
+            lineTo(size.width, h)
+            lineTo(0f, h)
+            close()
+        }
+        clipRect(right = size.width * reveal.value + 8.dp.toPx()) {
+            drawPath(area, Brush.verticalGradient(0f to a.copy(alpha = 0.22f), 1f to Color.Transparent, endY = h))
+            drawPath(line, Brush.horizontalGradient(listOf(a, b)), style = Stroke(3.5.dp.toPx(), cap = StrokeCap.Round))
+        }
+        // Tick marks: one per point, taller every sixth.
+        val y0 = h + 4.dp.toPx()
+        for (i in pts.indices) {
+            val tall = i % 6 == 0 || i == pts.lastIndex
+            drawLine(tick, Offset(pts[i].x, y0), Offset(pts[i].x, y0 + if (tall) ticks else ticks * 0.55f), strokeWidth = 1.5.dp.toPx(), cap = StrokeCap.Round)
+        }
+        if (reveal.value >= 1f) {
+            val last = pts.last()
+            drawCircle(b.copy(alpha = 0.35f * (1f - pulse)), 5.dp.toPx() + 9.dp.toPx() * pulse, last)
+            drawCircle(b, 5.dp.toPx(), last)
+        }
+    }
+}
+
+/** The small state chip in the hero: "live" with a pulsing halo while protected, otherwise the state in its colour. */
 @Composable
 private fun ProtectionChip(state: ProtectionState) {
     val (label, tint) = when (state) {
-        ProtectionState.On -> R.string.island_protected to Health.ok
+        ProtectionState.On -> R.string.hero_live to CtrlColors.Fill
         is ProtectionState.Paused -> R.string.state_paused to Health.warn
         ProtectionState.Off -> R.string.state_off to Health.critical
         ProtectionState.Unknown -> R.string.state_waiting to Health.idle
     }
+    val halo by rememberInfiniteTransition(label = "chip").animateFloat(
+        initialValue = 0.15f,
+        targetValue = 0.45f,
+        animationSpec = infiniteRepeatable(tween(1200), RepeatMode.Reverse),
+        label = "chip-halo",
+    )
     Row(
-        Modifier.height(28.dp).clip(CtrlShapes.Pill).background(tint.copy(alpha = 0.14f)).padding(horizontal = 11.dp),
+        Modifier.height(28.dp).clip(CtrlShapes.Pill).background(CtrlColors.Raised).padding(horizontal = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(7.dp).clip(CtrlShapes.Pill).background(tint))
+        Box(Modifier.size(15.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(15.dp).clip(CtrlShapes.Pill).background(tint.copy(alpha = if (state == ProtectionState.On) halo else 0.2f)))
+            Box(Modifier.size(7.dp).clip(CtrlShapes.Pill).background(tint))
+        }
         Spacer(Modifier.width(6.dp))
-        Text(stringResource(label), style = CtrlType.Status.copy(fontSize = 13.sp), color = tint, maxLines = 1)
+        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = 1)
     }
 }
 
-/** The other numbers, two cards per row: big value, small label. */
+/** The other numbers (Ctrl Tonal): one segmented list, an icon in a circle on the left and the value on the right. */
 @Composable
 fun StatsGrid(stats: Stats) {
     val context = LocalContext.current
-    val tiles = listOf(
-        stringResource(R.string.stat_queries) to formatCount(stats.numDnsQueries),
-        stringResource(R.string.stat_avg_time) to formatMs(context, stats.avgProcessingTime),
-        stringResource(R.string.stat_safebrowsing) to formatCount(stats.numReplacedSafebrowsing),
-        stringResource(R.string.stat_parental) to formatCount(stats.numReplacedParental),
-        stringResource(R.string.stat_safesearch) to formatCount(stats.numReplacedSafesearch),
+    val rows = listOf(
+        Triple(Icons.Outlined.Search, stringResource(R.string.stat_queries), formatCount(stats.numDnsQueries)),
+        Triple(Icons.Outlined.Bolt, stringResource(R.string.stat_avg_time), formatMs(context, stats.avgProcessingTime)),
+        Triple(Icons.Outlined.BugReport, stringResource(R.string.stat_safebrowsing), formatCount(stats.numReplacedSafebrowsing)),
+        Triple(Icons.Outlined.VisibilityOff, stringResource(R.string.stat_parental), formatCount(stats.numReplacedParental)),
+        Triple(Icons.Outlined.Shield, stringResource(R.string.stat_safesearch), formatCount(stats.numReplacedSafesearch)),
     )
-    Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        tiles.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-                row.forEach { (label, value) ->
-                    CtrlCard(Modifier.weight(1f).fillMaxHeight().semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        CtrlLabel(label)
-                        Text(value, style = CtrlType.Metric, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+    Group {
+        rows.forEach { (icon, label, value) ->
+            GroupRow(label, icon = icon) {
+                Text(value, style = CtrlType.Status.copy(fontSize = 17.sp), color = CtrlColors.Text, maxLines = 1)
             }
         }
     }
