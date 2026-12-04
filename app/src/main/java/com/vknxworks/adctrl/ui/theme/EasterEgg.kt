@@ -62,7 +62,7 @@ import kotlin.random.Random
 // burst of colour or falling green code) and then goes away by itself. It never changes any data.
 
 /** How an egg looks. */
-enum class EggKind { Confetti, Note, Matrix, Disco, Gold }
+enum class EggKind { Confetti, Note, Matrix, Disco, Gold, Creeper }
 
 /** A handle to fire an egg; get one with [rememberEgg]. */
 class Egg internal constructor() {
@@ -114,6 +114,7 @@ private fun EggOverlay(shot: EggShot) {
             EggKind.Matrix -> MatrixRain(shot.id)
             EggKind.Disco -> Disco(shot.id)
             EggKind.Gold -> Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(0x66FFD54F), Color.Transparent))))
+            EggKind.Creeper -> CreeperFace()
             EggKind.Note -> Unit
         }
         if (shot.text != null) {
@@ -203,6 +204,24 @@ private fun Modifier.offsetFraction(fx: Float, fy: Float): Modifier = this.then(
     },
 )
 
+/** A blocky green face, 8 by 8 squares, in the middle of the screen. */
+@Composable
+private fun CreeperFace() {
+    val rows = listOf("........", ".XX..XX.", ".XX..XX.", "...XX...", "..XXXX..", "..XXXX..", "..X..X..", "........")
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.padding(64.dp).fillMaxSize()) {
+            val cell = minOf(size.width, size.height) / 8f
+            val left = (size.width - cell * 8) / 2
+            val top = (size.height - cell * 8) / 2
+            for (y in 0 until 8) for (x in 0 until 8) {
+                val dark = rows[y][x] == 'X'
+                val shade = if (dark) Color(0xFF0B0F0B) else if ((x * 7 + y * 3) % 5 == 0) Color(0xFF4CAF50) else Color(0xFF66BB6A)
+                drawRect(shade, Offset(left + x * cell, top + y * cell), Size(cell + 1, cell + 1))
+            }
+        }
+    }
+}
+
 @Composable
 private fun Disco(id: Long) {
     val t = eggTime(id)
@@ -229,6 +248,34 @@ fun Modifier.secretTaps(count: Int = 7, windowMs: Long = 600, onSecret: () -> Un
                     onSecret()
                 }
             }
+        }
+    }
+}
+
+/** Runs [onSecret] when this element is held down for [ms] milliseconds, without taking its normal clicks. */
+fun Modifier.secretHold(ms: Long = 800, onSecret: () -> Unit): Modifier = composed {
+    pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false)
+            val up = kotlinx.coroutines.withTimeoutOrNull(ms) { waitForUpOrCancellation() }
+            if (up == null) onSecret()
+        }
+    }
+}
+
+/**
+ * Remembers the last few steps of something the user does (buttons pressed, keys) and runs [onMatch]
+ * when they end with [sequence].
+ */
+class SecretSequence<T>(private val sequence: List<T>, private val onMatch: () -> Unit) {
+    private val recent = ArrayDeque<T>()
+
+    fun step(value: T) {
+        recent.addLast(value)
+        while (recent.size > sequence.size) recent.removeFirst()
+        if (recent.toList() == sequence) {
+            recent.clear()
+            onMatch()
         }
     }
 }
