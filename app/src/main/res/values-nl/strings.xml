@@ -954,4 +954,7 @@
     <string name="live_paused_text">%1$s · gaat weer aan als de tijd om is</string>
     <string name="live_paused_public">Gaat weer aan als de tijd om is</string>
     <string name="live_paused_chip">Pauze</string>
+    <!-- Easter eggs -->
+    <string name="egg_ads_trick">Advertenties haten deze ene truc</string>
+    <string name="egg_404">404: advertenties niet gevonden</string>
 </resources>

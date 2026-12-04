@@ -954,4 +954,7 @@
     <string name="live_paused_text">%1$s · geht wieder an, wenn die Zeit abläuft</string>
     <string name="live_paused_public">Geht wieder an, wenn die Zeit abläuft</string>
     <string name="live_paused_chip">Pause</string>
+    <!-- Easter eggs -->
+    <string name="egg_ads_trick">Werbung hasst diesen einen Trick</string>
+    <string name="egg_404">404: Werbung nicht gefunden</string>
 </resources>

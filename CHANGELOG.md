@@ -4,6 +4,18 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.25.0 (2026-12-04)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### New
+- **Easter eggs.** Two hidden surprises, which only play a short animation and never change anything:
+  - Tap the text of the protection card seven times quickly for a burst of confetti in your colours, with "Ads hate this one trick".
+  - Open the Overview at 04:04 in the morning for a "404: ads not found" note.
+
+### Fixed
+- **The Overview opens at the top again.** When the app started, the "Blocked by filters" card with its chart loaded a moment after the rest, which could leave the screen scrolled past it so the chart seemed missing. The Overview now scrolls back to the top once that card shows up, as long as you haven't scrolled yourself.
+
 ## v0.24.1 (2026-12-04)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

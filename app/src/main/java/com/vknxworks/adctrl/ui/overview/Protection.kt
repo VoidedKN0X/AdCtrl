@@ -38,6 +38,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.vknxworks.adctrl.ui.theme.EggKind
+import com.vknxworks.adctrl.ui.theme.secretTaps
+import com.vknxworks.adctrl.ui.theme.rememberEgg
 import com.vknxworks.adctrl.ui.theme.CtrlShapes
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.stateDescription
@@ -107,7 +110,10 @@ fun ProtectionCard(
                 }
                 Spacer(Modifier.width(14.dp))
             }
-            Column(Modifier.weight(1f).semantics(mergeDescendants = true) { stateDescription = stateWord }) {
+            // Easter egg: tap the card's text 7 times quickly.
+            val egg = rememberEgg()
+            val trick = stringResource(R.string.egg_ads_trick)
+            Column(Modifier.weight(1f).secretTaps { egg.fire(trick, EggKind.Confetti) }.semantics(mergeDescendants = true) { stateDescription = stateWord }) {
                 Text(
                     stringResource(
                         when (state) {

@@ -23,6 +23,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.vknxworks.adctrl.ui.theme.EggKind
+import com.vknxworks.adctrl.ui.theme.rememberEgg
+import androidx.compose.foundation.lazy.rememberLazyListState
 import com.vknxworks.adctrl.ui.theme.PulseAccent
 import com.vknxworks.adctrl.ui.components.frostStyle
 import androidx.compose.ui.unit.sp
@@ -216,6 +219,14 @@ fun OverviewScreen() {
     val density = LocalDensity.current
     var headerHeight by remember { mutableStateOf(0.dp) }
     val pullState = rememberPullToRefreshState()
+    val listState = rememberLazyListState()
+    // Easter egg: opening the Overview at 04:04 in the morning.
+    val egg404 = rememberEgg()
+    val text404 = stringResource(R.string.egg_404)
+    LaunchedEffect(Unit) {
+        val now = java.time.LocalTime.now()
+        if (now.hour == 4 && now.minute == 4) egg404.fire(text404, EggKind.Note)
+    }
     Box(Modifier.fillMaxSize()) {
             PullToRefreshBox(
                 isRefreshing = refreshing,
@@ -247,7 +258,15 @@ fun OverviewScreen() {
                     else -> pluralStringResource(R.plurals.range_last_hours, hours, hours)
                 }
                 val heroRange = if (available.isNotEmpty()) stringResource(rangeLabel(state.range)) else whole
-                LazyColumn(Modifier.fillMaxSize().hazeSource(headerHaze), contentPadding = PaddingValues(top = headerHeight + 4.dp, bottom = LocalBottomClearance.current + 16.dp)) {
+                // The list keeps its place by item key, so when the hero card shows up after the first frame
+                // (the saved Overview is still loading at app start) it would land above the visible part and
+                // the screen would open scrolled past the chart. Open at the very top instead, once, as long
+                // as nothing has been scrolled yet.
+                val hasHero = snap?.stats != null
+                LaunchedEffect(hasHero) {
+                    if (hasHero && listState.firstVisibleItemIndex <= 1 && !listState.isScrollInProgress) listState.scrollToItem(0)
+                }
+                LazyColumn(Modifier.fillMaxSize().hazeSource(headerHaze), state = listState, contentPadding = PaddingValues(top = headerHeight + 4.dp, bottom = LocalBottomClearance.current + 16.dp)) {
                     snap?.stats?.let { heroStats ->
                         item(key = "hero") { BlockedHeroCard(heroStats, heroRange, protection) }
                     }

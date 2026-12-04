@@ -1029,4 +1029,7 @@
     <string name="live_paused_text">%1$s · back on when the timer ends</string>
     <string name="live_paused_public">Back on when the timer ends</string>
     <string name="live_paused_chip">Paused</string>
+    <!-- Easter eggs -->
+    <string name="egg_ads_trick">Ads hate this one trick</string>
+    <string name="egg_404">404: ads not found</string>
 </resources>

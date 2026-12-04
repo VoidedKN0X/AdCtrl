@@ -954,4 +954,7 @@
     <string name="live_paused_text">%1$s · réactivée à la fin du minuteur</string>
     <string name="live_paused_public">Réactivée à la fin du minuteur</string>
     <string name="live_paused_chip">Pause</string>
+    <!-- Easter eggs -->
+    <string name="egg_ads_trick">Les pubs détestent cette astuce</string>
+    <string name="egg_404">404 : pubs introuvables</string>
 </resources>
