@@ -1016,7 +1016,7 @@
     <string name="lock_reset_prompt_failed">Couldn\'t show the screen lock prompt</string>
     <string name="pulse_appearance">Appearance</string>
     <string name="pulse_wallpaper">Colour from wallpaper</string>
-    <string name="pulse_wallpaper_subtitle">Take all the app's colours and tones from your wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Take all the app\'s colours and tones from your wallpaper</string>
     <string name="island_protected">Protected</string>
     <string name="island_open_overview">Open the overview</string>
     <string name="island_reduce_transparency">Reduce transparency</string>
