@@ -27,6 +27,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **English, Dutch, French and German**, following your phone's language (or pick one for AdCtrl alone under Android's Settings › Apps › AdCtrl › Language)
 - **Safe by design**: a read-only mode, confirmation before changes, certificate pinning, optional **Hide in screenshots** and **Hide in recent apps**, and passwords encrypted with the Android Keystore (in the StrongBox security chip when the phone has one)
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-overview.png" alt="Overview" width="200">
+<img src=".github/assets/screenshots/2-queries.png" alt="Query log" width="200">
+<img src=".github/assets/screenshots/3-filters.png" alt="Filters" width="200">
+<img src=".github/assets/screenshots/5-client.png" alt="A client" width="200">
+</p>
+
 ## Requirements
 
 - Android 15 or newer, on a 64-bit ARM phone (nearly every phone from the last several years)

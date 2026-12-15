@@ -4,6 +4,20 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.25.3 (2026-12-15)
+
+Checked on a phone with a debug build against a test server before this release was published: setup with a pinned certificate, every tab, a client's page, Back, the app being closed by Android in the background, large text and display size, landscape, light theme and every language.
+
+### Fixed
+- **Switch explanations in Settings are never cut short.** With larger text or a longer translation (for example the app lock's explanation in French) they ended in "…" after three lines; they now show in full.
+
+### Changed
+- **Empty and error messages** (no clients, no queries, can't reach the server) scroll when large text or a short window doesn't fit them, instead of being cut off.
+- **Landscape:** screens keep clear of side navigation buttons and the camera cutout on phones that have them at the side.
+
+### Documentation
+- README: screenshots.
+
 ## v0.25.2 (2026-12-15)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

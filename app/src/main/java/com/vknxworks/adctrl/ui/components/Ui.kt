@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -213,6 +214,7 @@ fun GroupRow(
     iconTint: Color = CtrlColors.Muted,
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     showChevron: Boolean = false,
+    subtitleMaxLines: Int = 3,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
@@ -240,7 +242,7 @@ fun GroupRow(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3,
+                    maxLines = subtitleMaxLines,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -256,7 +258,8 @@ fun GroupRow(
 
 @Composable
 fun GroupSwitch(title: String, subtitle: String? = null, checked: Boolean, icon: ImageVector? = null, onChange: (Boolean) -> Unit) {
-    GroupRow(title, subtitle, icon, onClick = { onChange(!checked) }) {
+    // A switch's explanation is read before turning it on or off: never cut short (large text, long translations).
+    GroupRow(title, subtitle, icon, subtitleMaxLines = Int.MAX_VALUE, onClick = { onChange(!checked) }) {
         CtrlSwitch(checked, onCheckedChange = onChange)
     }
 }
@@ -333,8 +336,17 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
 ) {
+    // Scrolls when large text or a short window doesn't fit it all (it was cut off at the top and behind the tab
+    // bar); inside a parent that already scrolls (unbounded height) it has no scrolling of its own.
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
+    val minHeight = maxHeight
+    val scroll = if (constraints.hasBoundedHeight) {
+        Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).heightIn(min = minHeight)
+    } else {
+        Modifier
+    }
     Column(
-        modifier.fillMaxSize().padding(horizontal = 32.dp),
+        Modifier.fillMaxWidth().then(scroll).padding(horizontal = 32.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -355,7 +367,7 @@ fun EmptyState(
             Spacer(Modifier.height(20.dp))
             action()
         }
-    }
+    }    }
 }
 
 // ---------- Segmented groups ----------
