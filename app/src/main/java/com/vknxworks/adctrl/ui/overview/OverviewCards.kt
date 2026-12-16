@@ -331,7 +331,7 @@ private fun ProtectionChip(state: ProtectionState) {
             Box(Modifier.size(7.dp).clip(CtrlShapes.Pill).background(tint))
         }
         Spacer(Modifier.width(6.dp))
-        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = 1)
+        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -349,7 +349,7 @@ fun StatsGrid(stats: Stats) {
     Group {
         rows.forEach { (icon, label, value) ->
             GroupRow(label, icon = icon) {
-                Text(value, style = CtrlType.Status.copy(fontSize = 17.sp), color = CtrlColors.Text, maxLines = 1)
+                Text(value, style = CtrlType.Status.copy(fontSize = 17.sp), color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 17.sp, stepSize = 1.sp))
             }
         }
     }

@@ -1,6 +1,7 @@
 package com.vknxworks.adctrl.ui.lock
 
 import android.app.Activity
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.adctrl.ui.components.CtrlTextButton
 import android.content.Context
 import android.content.ContextWrapper
@@ -848,7 +849,7 @@ private fun PinPadScreen(
                             modifier = side,
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Text(confirmLabel, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                Text(confirmLabel, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 16.sp, stepSize = 1.sp))
                             }
                         }
                         onBiometric != null -> Surface(

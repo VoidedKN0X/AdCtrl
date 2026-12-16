@@ -133,7 +133,7 @@ val ControlBorder: BorderStroke? @Composable @ReadOnlyComposable get() = null
 /** The app's name, small and muted above each tab's title. */
 @Composable
 fun CtrlWordmark(modifier: Modifier = Modifier) {
-    Text(stringResource(R.string.app_name), style = CtrlType.Wordmark, color = CtrlColors.Muted, modifier = modifier, maxLines = 1)
+    Text(stringResource(R.string.app_name), style = CtrlType.Wordmark, color = CtrlColors.Muted, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** A section label: sentence case, semibold, muted. */
