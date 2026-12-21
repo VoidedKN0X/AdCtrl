@@ -8,6 +8,15 @@ AdCtrl is an Android app for [AdGuard Home](https://github.com/AdguardTeam/AdGua
 
 Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-overview.png" alt="Overview" width="200">
+<img src=".github/assets/screenshots/2-queries.png" alt="Query log" width="200">
+<img src=".github/assets/screenshots/3-filters.png" alt="Filters" width="200">
+<img src=".github/assets/screenshots/5-client.png" alt="A client" width="200">
+</p>
+
 ## Features
 
 - **Overview**: a big protection switch with pause for 30 seconds up to 8 hours (with a countdown), a **pause at a set time** (once or every day, sent by the phone in the background; AdGuard Home switches protection back on by itself), statistics for the last day to 90 days, a queries vs. blocked graph, top domains, clients and upstreams (tap a domain or a client to see its queries), and an attention list for paused protection, failing filter lists and updates
@@ -26,15 +35,6 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **App lock** with its own PIN and optional fingerprint unlock; your server passwords stay encrypted while the app is locked, and **Confirm changes** can ask for the PIN or fingerprint before anything changes on a server
 - **English, Dutch, French and German**, following your phone's language (or pick one for AdCtrl alone under Android's Settings › Apps › AdCtrl › Language)
 - **Safe by design**: a read-only mode, confirmation before changes, certificate pinning, optional **Hide in screenshots** and **Hide in recent apps**, and passwords encrypted with the Android Keystore (in the StrongBox security chip when the phone has one)
-
-## Screenshots
-
-<p>
-<img src=".github/assets/screenshots/1-overview.png" alt="Overview" width="200">
-<img src=".github/assets/screenshots/2-queries.png" alt="Query log" width="200">
-<img src=".github/assets/screenshots/3-filters.png" alt="Filters" width="200">
-<img src=".github/assets/screenshots/5-client.png" alt="A client" width="200">
-</p>
 
 ## Requirements
 
@@ -56,15 +56,6 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VoidedKN0X/AdCtrl"><img src=".github/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a> <a href="https://voidedkn0x.github.io/CtrlF-Droid/"><img src=".github/assets/badge_ctrlf-droid.png" alt="Get it from our F-Droid repo" height="80"></a>
 
 If the Obtainium button doesn't open the app, add `https://github.com/VoidedKN0X/AdCtrl` in Obtainium by hand.
-
-## Getting started
-
-1. Open AdCtrl and enter the address you open AdGuard Home's web interface on, like `https://adguard.example.com` or `192.168.1.2:3000`. Without `http://`, AdCtrl uses HTTPS. AdCtrl only ever connects to this exact address; there's no second or fallback address.
-2. Enter the username and password you sign in to AdGuard Home with.
-3. If AdGuard Home uses a self-signed certificate, compare the fingerprint AdCtrl shows with your certificate's (on the server: `openssl x509 -in cert.pem -noout -fingerprint -sha256`), then tap **Trust**.
-4. Check the version and protection state AdCtrl shows, choose whether to use **read-only mode**, and tap **Continue**.
-
-Your servers, **Upstream DNS**, **Query log and statistics**, **Settings** and **About** are on the **You** page: tap your profile picture at the top right of any tab. Add a second server, such as a secondary AdGuard Home, there under **Servers**.
 
 ## Is it safe to install?
 
@@ -95,29 +86,20 @@ Your servers, **Upstream DNS**, **Query log and statistics**, **Settings** and *
 
 What AdCtrl does and doesn't do with your data is in the [Privacy](#privacy) section.
 
+## Getting started
+
+1. Open AdCtrl and enter the address you open AdGuard Home's web interface on, like `https://adguard.example.com` or `192.168.1.2:3000`. Without `http://`, AdCtrl uses HTTPS. AdCtrl only ever connects to this exact address; there's no second or fallback address.
+2. Enter the username and password you sign in to AdGuard Home with.
+3. If AdGuard Home uses a self-signed certificate, compare the fingerprint AdCtrl shows with your certificate's (on the server: `openssl x509 -in cert.pem -noout -fingerprint -sha256`), then tap **Trust**.
+4. Check the version and protection state AdCtrl shows, choose whether to use **read-only mode**, and tap **Continue**.
+
+Your servers, **Upstream DNS**, **Query log and statistics**, **Settings** and **About** are on the **You** page: tap your profile picture at the top right of any tab. Add a second server, such as a secondary AdGuard Home, there under **Servers**.
+
 ## Recommended AdGuard Home setup
 
 - **Use HTTPS.** AdGuard Home signs you in with a username and password on every request (HTTP Basic auth), so reach it over HTTPS: turn on encryption in AdGuard Home under **Settings › Encryption settings**, or put it behind a reverse proxy such as Nginx Proxy Manager. Plain HTTP works for addresses on your own network and over Tailscale: private IPs (like `192.168.x.x`), Tailscale IPs (`100.64.0.0/10` and `fd7a:115c:a1e0::/48`), and `.lan`, `.local`, `.home.arpa`, `.internal`, Tailscale MagicDNS `.ts.net` or single-word names that point to one of those addresses. You switch it on per server, after a warning; AdCtrl refuses plain HTTP to any public address.
 - **Use a dedicated, strong password.** Give the AdGuard Home admin account a long, random password that you don't use anywhere else.
 - **Self-signed certificate?** AdCtrl shows its SHA-256 fingerprint the first time it connects. Compare it with your certificate and tap **Trust**; AdCtrl then accepts only that exact certificate for that server.
-
-## App lock
-
-Turn it on: tap your profile picture › **Settings › Privacy and security › App lock**. It's off until you turn it on.
-
-- **Its own app PIN** of at least 6 digits, separate from your phone's screen lock. Very obvious PINs such as 111111 or 123456 are refused.
-- **Unlock with fingerprint** (optional) only accepts strong biometrics, such as the fingerprint sensor, checked by the phone's secure hardware. Face unlock that only uses the camera isn't accepted. The PIN is still needed after the phone restarts and at least every 72 hours, and adding a new fingerprint to the phone turns fingerprint unlock off until you turn it on again.
-- **Your server passwords are encrypted with the PIN while AdCtrl is locked.** The key only exists in memory while the app is unlocked and is wiped the moment it locks, and nothing is sent to your servers until you unlock. The PIN itself is never stored: it's stretched with 600,000 rounds of PBKDF2 and mixed with a key held in the phone's secure hardware, so a copy of the app's files isn't enough to guess it on a computer.
-- **Wrong PINs:** after 5 tries you wait 30 seconds, doubling up to 15 minutes. Restarting the app or the phone, or changing the clock, doesn't skip the wait.
-- **Lock again:** as soon as you leave the app (the default), after 1, 5 or 15 minutes or 1 hour away, or only when the app restarts. Opening a link in your browser from the You page doesn't count as leaving, unless you stay away for more than 5 minutes.
-- **Change app PIN** asks for your current PIN first, and turning the app lock off asks for the PIN too.
-- **Forgot your PIN?** It can't be recovered, because it encrypts your passwords. The lock screen offers to remove your servers and their passwords and the statistics AdCtrl keeps on the phone, so you can add them again; nothing changes on your AdGuard Home servers. If the phone has a screen lock, you confirm with it (or a fingerprint) first, so someone who picks up your unlocked phone can't reset the lock.
-- **Confirm changes** (optional) asks for your fingerprint or app PIN before anything that changes a server, such as pausing protection, blocking a domain or editing rules. One confirmation covers the next minute.
-- **App shortcuts** open the lock screen first; **Pause protection** then still needs a duration picked on the phone (and **Confirm changes**, when it's on).
-- **Timed jobs** (a pause at a set time, and the end of one device's pause) are the only things AdCtrl changes on a server without you in front of it, and only what you set up. They don't ask **Confirm changes** when they run (setting up a pause at a set time asks it then), they never run on a read-only server, and they need the password. With the app lock on and background checks off, the pause at a set time only works while background checks are on; to end a device's pause, AdCtrl keeps a separate copy of that server's password (encrypted with its own key in the phone's secure key store, not with your PIN) only while a device pause is active, and deletes it as soon as no pause is left, when the server is removed or with "Forgot PIN?". If a device's pause still can't be ended after a few hours of retries, a notification tells you, and it is ended the next time AdCtrl is open.
-- **Background checks** for notifications have to sign in while AdCtrl is locked. While they're on, your server passwords are only encrypted with the Android Keystore, as without the app lock; turn them off to keep the passwords sealed with your PIN.
-
-**Hide in screenshots** and **Hide in recent apps** (the last two switches in the same section, also without the app lock, both off by default): the first keeps AdCtrl out of screenshots and screen recordings (and blanks its recent-apps preview), the second shows a blank card for AdCtrl in the recent-apps view while screenshots still work. With the app lock on, the recent-apps view always shows a blank card. Server setup, the lock screen and the PIN screens are always kept out of screenshots.
 
 ## Upstream DNS, query log and statistics
 
@@ -159,6 +141,24 @@ Android runs background checks at most every 15 minutes, often later. With [ntfy
 
 Allow ntfy to run unrestricted in the background (AdCtrl shows a row for it under **Battery** when it isn't). Turning push off removes AdCtrl's registration in ntfy, so the old address stops working.
 
+## App lock
+
+Turn it on: tap your profile picture › **Settings › Privacy and security › App lock**. It's off until you turn it on.
+
+- **Its own app PIN** of at least 6 digits, separate from your phone's screen lock. Very obvious PINs such as 111111 or 123456 are refused.
+- **Unlock with fingerprint** (optional) only accepts strong biometrics, such as the fingerprint sensor, checked by the phone's secure hardware. Face unlock that only uses the camera isn't accepted. The PIN is still needed after the phone restarts and at least every 72 hours, and adding a new fingerprint to the phone turns fingerprint unlock off until you turn it on again.
+- **Your server passwords are encrypted with the PIN while AdCtrl is locked.** The key only exists in memory while the app is unlocked and is wiped the moment it locks, and nothing is sent to your servers until you unlock. The PIN itself is never stored: it's stretched with 600,000 rounds of PBKDF2 and mixed with a key held in the phone's secure hardware, so a copy of the app's files isn't enough to guess it on a computer.
+- **Wrong PINs:** after 5 tries you wait 30 seconds, doubling up to 15 minutes. Restarting the app or the phone, or changing the clock, doesn't skip the wait.
+- **Lock again:** as soon as you leave the app (the default), after 1, 5 or 15 minutes or 1 hour away, or only when the app restarts. Opening a link in your browser from the You page doesn't count as leaving, unless you stay away for more than 5 minutes.
+- **Change app PIN** asks for your current PIN first, and turning the app lock off asks for the PIN too.
+- **Forgot your PIN?** It can't be recovered, because it encrypts your passwords. The lock screen offers to remove your servers and their passwords and the statistics AdCtrl keeps on the phone, so you can add them again; nothing changes on your AdGuard Home servers. If the phone has a screen lock, you confirm with it (or a fingerprint) first, so someone who picks up your unlocked phone can't reset the lock.
+- **Confirm changes** (optional) asks for your fingerprint or app PIN before anything that changes a server, such as pausing protection, blocking a domain or editing rules. One confirmation covers the next minute.
+- **App shortcuts** open the lock screen first; **Pause protection** then still needs a duration picked on the phone (and **Confirm changes**, when it's on).
+- **Timed jobs** (a pause at a set time, and the end of one device's pause) are the only things AdCtrl changes on a server without you in front of it, and only what you set up. They don't ask **Confirm changes** when they run (setting up a pause at a set time asks it then), they never run on a read-only server, and they need the password. With the app lock on and background checks off, the pause at a set time only works while background checks are on; to end a device's pause, AdCtrl keeps a separate copy of that server's password (encrypted with its own key in the phone's secure key store, not with your PIN) only while a device pause is active, and deletes it as soon as no pause is left, when the server is removed or with "Forgot PIN?". If a device's pause still can't be ended after a few hours of retries, a notification tells you, and it is ended the next time AdCtrl is open.
+- **Background checks** for notifications have to sign in while AdCtrl is locked. While they're on, your server passwords are only encrypted with the Android Keystore, as without the app lock; turn them off to keep the passwords sealed with your PIN.
+
+**Hide in screenshots** and **Hide in recent apps** (the last two switches in the same section, also without the app lock, both off by default): the first keeps AdCtrl out of screenshots and screen recordings (and blanks its recent-apps preview), the second shows a blank card for AdCtrl in the recent-apps view while screenshots still work. With the app lock on, the recent-apps view always shows a blank card. Server setup, the lock screen and the PIN screens are always kept out of screenshots.
+
 ## Privacy
 
 **Telemetry-free and Google-free.** AdCtrl has no analytics, crash reporting, usage stats, ads or tracking of any kind, and no Google libraries or services. Your query log shows what everyone on your network visits, so it never leaves your phone except to and from your own server. See [PRIVACY.md](PRIVACY.md).
@@ -173,6 +173,10 @@ Things that look like other addresses but aren't connections from your phone:
 - **Well-known blocklists** (Filters › Add a list): the addresses of these lists (on `adguardteam.github.io`) are sent to your AdGuard Home server, which downloads them; your phone doesn't.
 - **Examples** in text fields, such as `https://dns.cloudflare.com/dns-query` as a placeholder for upstream servers, are only hints and are never contacted.
 - **Links:** the Support, Report a bug, Source code and Licence rows in About, and **Install ntfy** (f-droid.org), open in your browser only when you tap them; the app itself doesn't contact GitHub or F-Droid.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/AdCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## How AdCtrl is made
 
