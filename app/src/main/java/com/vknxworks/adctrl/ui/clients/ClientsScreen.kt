@@ -225,7 +225,7 @@ fun ClientsScreen() {
                     body = stringResource(if (rows.isEmpty()) R.string.clients_empty_body else R.string.clients_none_match),
                     modifier = Modifier.padding(bottom = LocalBottomClearance.current),
                 )
-                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
+                else -> LazyColumn(Modifier.fillMaxSize(), state = androidx.compose.foundation.lazy.rememberLazyListState().also { com.vknxworks.adctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.adctrl.ui.nav.ClientsRoute, it) }, contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
                     item(key = "range") {
                         Text(
                             stringResource(R.string.clients_counts_note, range),

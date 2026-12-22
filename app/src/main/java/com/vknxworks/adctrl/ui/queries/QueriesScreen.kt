@@ -145,6 +145,7 @@ fun QueriesScreen() {
         if (server != null && state.updatedAt == 0L) c.queries.reload()
     }
     val list = rememberLazyListState()
+    com.vknxworks.adctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.adctrl.ui.nav.QueriesRoute, list)
     // Live updates stop once the list is scrolled a page or more away from the newest queries, where they
     // couldn't be seen anyway, and start again (with a refresh right away) back at the very top. A new
     // server, search or filter starts with live updates running.

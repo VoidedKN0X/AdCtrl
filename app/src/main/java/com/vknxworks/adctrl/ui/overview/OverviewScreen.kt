@@ -1,5 +1,6 @@
 package com.vknxworks.adctrl.ui.overview
 
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -127,16 +128,21 @@ fun OverviewScreen() {
     }
 
     // A one-second clock for the pause countdown; when it runs out, the status is fetched again.
+    // Only while the screen is visible: in the background nobody sees the countdown, so the phone isn't woken
+    // every second for it; back in front it starts again at the right time.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(state.pausedUntil) {
+    val clockOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(state.pausedUntil, clockOwner) {
         if (state.pausedUntil <= 0) return@LaunchedEffect
-        while (true) {
-            now = System.currentTimeMillis()
-            if (now >= state.pausedUntil) {
-                c.overview.refreshStatus()
-                break
+        clockOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            while (true) {
+                now = System.currentTimeMillis()
+                if (now >= state.pausedUntil) {
+                    c.overview.refreshStatus()
+                    break
+                }
+                delay(1_000)
             }
-            delay(1_000)
         }
     }
 
@@ -220,6 +226,7 @@ fun OverviewScreen() {
     var headerHeight by remember { mutableStateOf(0.dp) }
     val pullState = rememberPullToRefreshState()
     val listState = rememberLazyListState()
+    com.vknxworks.adctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.adctrl.ui.nav.OverviewRoute, listState)
     // Easter egg: opening the Overview at 04:04 in the morning.
     val egg404 = rememberEgg()
     val text404 = stringResource(R.string.egg_404)

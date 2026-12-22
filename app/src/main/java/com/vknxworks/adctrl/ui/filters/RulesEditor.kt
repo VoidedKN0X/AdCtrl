@@ -172,6 +172,7 @@ fun RulesEditor(
     val colors = ruleColors()
     val highlight = remember(colors, search) { RuleHighlight(colors, search) }
     val vScroll = rememberScrollState()
+    com.vknxworks.adctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.adctrl.ui.nav.FiltersRoute, vScroll)
     val density = LocalDensity.current
     val linePx = with(density) { LINE_HEIGHT.toPx() }
 

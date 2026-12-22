@@ -54,7 +54,7 @@ import com.vknxworks.adctrl.data.notify.Push
 import com.vknxworks.adctrl.data.notify.PushStatus
 import com.vknxworks.adctrl.data.notify.UnifiedPush
 import com.vknxworks.adctrl.ui.components.CtrlSecondaryButton
-import com.vknxworks.adctrl.ui.components.copySensitive
+import com.vknxworks.adctrl.ui.components.SecretClipboard
 import com.vknxworks.adctrl.ui.components.SecureScreen
 import com.vknxworks.adctrl.ui.components.Group
 import com.vknxworks.adctrl.ui.components.GroupChoice
@@ -107,9 +107,10 @@ fun NotificationsScreen() {
         c.appScope.launch { c.notifySettings.update(transform) }
     }
     fun copyEndpoint(text: String) {
-        // The push address holds the secret ntfy topic: keep it out of clipboard previews and keyboard history.
-        copySensitive(context, "AdCtrl", text)
-        Toast.makeText(context, context.getString(R.string.copied), Toast.LENGTH_SHORT).show()
+        // The push address holds the secret ntfy topic: kept out of clipboard previews and keyboard history,
+        // and taken off the clipboard again after a minute.
+        SecretClipboard.copy(context, text)
+        Toast.makeText(context, context.getString(R.string.copied_secret), Toast.LENGTH_SHORT).show()
     }
     fun openOutside(intent: Intent) {
         AppLock.expectReturn()

@@ -16,7 +16,7 @@ data class Server(
     val id: String,
     /** What the user calls it; defaults to the host name. */
     val name: String,
-    /** Base address without a path, e.g. https://adguard.example.com or http://192.168.1.2:3000. */
+    /** Base address without a path, e.g. https://adguard.example.com or http://192.168.0.2:3000. */
     val url: String,
     /** AdGuard Home web user. */
     val username: String,

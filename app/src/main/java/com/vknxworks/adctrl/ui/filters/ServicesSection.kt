@@ -94,6 +94,7 @@ fun ServicesSection(
     val groups = shown.groupBy { it.groupId }.toSortedMap(compareBy { if (it.isBlank()) "~" else it })
 
     LazyVerticalGrid(
+        state = androidx.compose.foundation.lazy.grid.rememberLazyGridState().also { com.vknxworks.adctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.adctrl.ui.nav.FiltersRoute, it) },
         columns = GridCells.Adaptive(160.dp),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Gutter, end = Gutter, bottom = LocalBottomClearance.current + 16.dp),

@@ -80,8 +80,8 @@ class RuleBuilderTest {
 
     @Test
     fun clientOnlyRules() {
-        assertEquals("||example.com^\$client=192.168.1.20", RuleBuilder.build(true, "example.com", RuleScope.HOST_AND_SUBDOMAINS, "192.168.1.20"))
-        assertEquals("@@||example.com^\$important,client=192.168.1.0/24", RuleBuilder.build(false, "example.com", RuleScope.HOST_AND_SUBDOMAINS, "192.168.1.0/24"))
+        assertEquals("||example.com^\$client=192.168.0.20", RuleBuilder.build(true, "example.com", RuleScope.HOST_AND_SUBDOMAINS, "192.168.0.20"))
+        assertEquals("@@||example.com^\$important,client=192.168.0.0/24", RuleBuilder.build(false, "example.com", RuleScope.HOST_AND_SUBDOMAINS, "192.168.0.0/24"))
         assertEquals("||example.com^\$client=fd00::1", RuleBuilder.build(true, "example.com", RuleScope.HOST_AND_SUBDOMAINS, "fd00::1"))
         // A blank client means every client.
         assertEquals("||example.com^", RuleBuilder.build(true, "example.com", RuleScope.HOST_AND_SUBDOMAINS, "  "))
@@ -90,13 +90,13 @@ class RuleBuilderTest {
     @Test
     fun clientNamesAreQuotedAndEscaped() {
         assertEquals("'Living room TV'", RuleBuilder.quoteClient("Living room TV"))
-        assertEquals("'Axel\\'s phone'", RuleBuilder.quoteClient("Axel's phone"))
+        assertEquals("'Alice\\'s phone'", RuleBuilder.quoteClient("Alice's phone"))
         assertEquals("'a\\, b'", RuleBuilder.quoteClient("a, b"))
         assertEquals("'back\\\\slash'", RuleBuilder.quoteClient("back\\slash"))
         assertEquals("'tv\$1'", RuleBuilder.quoteClient("tv\$1"))
         assertEquals(
-            "@@||example.com^\$important,client='Axel\\'s phone'",
-            RuleBuilder.build(false, "example.com", RuleScope.HOST_AND_SUBDOMAINS, "Axel's phone"),
+            "@@||example.com^\$important,client='Alice\\'s phone'",
+            RuleBuilder.build(false, "example.com", RuleScope.HOST_AND_SUBDOMAINS, "Alice's phone"),
         )
     }
 

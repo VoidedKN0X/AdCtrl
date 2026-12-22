@@ -9,11 +9,11 @@ class RuleEditTest {
 
     @Test
     fun parsesRules() {
-        val p = RuleEdit.parse("@@||Example.com^\$important,client='Axel\\'s phone'")!!
+        val p = RuleEdit.parse("@@||Example.com^\$important,client='Alice\\'s phone'")!!
         assertTrue(p.allow)
         assertEquals("||example.com^", p.pattern)
         assertTrue(p.important)
-        assertEquals("'Axel\\'s phone'", p.client)
+        assertEquals("'Alice\\'s phone'", p.client)
         assertTrue(p.otherModifiers.isEmpty())
 
         assertNull(RuleEdit.parse("! a comment"))
@@ -36,7 +36,7 @@ class RuleEditTest {
             "@@||example.com^\$important",
             "@@||example.com^",
             "@@||other.com^\$important",
-            "@@||example.com^\$important,client=192.168.1.20",
+            "@@||example.com^\$important,client=192.168.0.20",
             "@@||example.com^\$dnstype=AAAA",
             "||example.com^",
         )
@@ -47,8 +47,8 @@ class RuleEditTest {
         )
         // Blocking it for one client: only that client's allow rule.
         assertEquals(
-            listOf("@@||example.com^\$important,client=192.168.1.20"),
-            RuleEdit.opposites(rules, "||example.com^\$client=192.168.1.20"),
+            listOf("@@||example.com^\$important,client=192.168.0.20"),
+            RuleEdit.opposites(rules, "||example.com^\$client=192.168.0.20"),
         )
         // Allowing it: the block rule.
         assertEquals(listOf("||example.com^"), RuleEdit.opposites(rules, "@@||example.com^\$important"))

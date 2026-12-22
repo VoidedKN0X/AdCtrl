@@ -392,7 +392,7 @@ private fun ConnectedSummary(result: Connected, readOnly: Boolean, onReadOnly: (
     }
 }
 
-/** "DNS on 192.168.1.2, fd00::2 (port 53)" from the status. */
+/** "DNS on 192.168.0.2, fd00::2 (port 53)" from the status. */
 @Composable
 fun dnsSummary(status: ServerStatus): String {
     val addresses = status.dnsAddresses.take(3).joinToString(", ")

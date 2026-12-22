@@ -4,6 +4,22 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.25.4 (2026-12-22)
+
+Checked on a spare test phone against a stand-in AdGuard Home server with made-up data before this release was published.
+
+### Changed
+- **Tapping the tab you are already on goes back to the top** of Overview, Queries, Filters and Clients.
+- **The push address is taken off the clipboard again after a minute.** It holds your secret ntfy topic; it was already kept out of clipboard previews.
+- **Countdowns only tick while you can see them.** The pause countdown on Overview and the scheduled-pause line no longer wake the phone while AdCtrl is in the background.
+- **The keyboard is asked not to learn** what you type in the app.
+- **Turning the phone keeps the page you were on** on wide screens.
+
+### Security
+- Connections use TLS 1.2 or 1.3 only; the outdated TLS 1.0 and 1.1 are never used. Plain HTTP to a server on your own network works as before.
+- Example addresses in hints now use the reserved 192.168.0.x range.
+- Releases are now signed with APK Signature Scheme v3 as well as v2, with the same key, so they install over earlier versions as before. Every build also checks the app's permissions against a fixed list, checks its libraries for known vulnerabilities and checks that the app writes nothing to the system log.
+
 ## v0.25.3 (2026-12-15)
 
 Checked on a phone with a debug build against a test server before this release was published: setup with a pinned certificate, every tab, a client's page, Back, the app being closed by Android in the background, large text and display size, landscape, light theme and every language.
@@ -757,7 +773,7 @@ The Filters tab: lists, custom rules, blocked services, DNS rewrites and safe br
 - Every copy of a removed line goes, and nothing else in your custom rules changes. With **On all servers**, each server is checked and tidied on its own
 - If the domain is already the way you asked, nothing is changed and AdCtrl says so
 - **Check host** now offers **Block** for domains allowed by a rule too, so you can undo an unblock from there
-- **Profile picture**: shows the first letter of the server's name only when the name starts with a letter. Names like `192.168.1.2` now show AdCtrl's shield instead of "1". Name a server (for example "Primary") under **Account › Servers › Change address or sign-in** to see its letter
+- **Profile picture**: shows the first letter of the server's name only when the name starts with a letter. Names like `192.168.0.2` now show AdCtrl's shield instead of "1". Name a server (for example "Primary") under **Account › Servers › Change address or sign-in** to see its letter
 
 ## v0.5.0 (2026-10-21)
 

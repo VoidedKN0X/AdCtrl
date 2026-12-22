@@ -41,7 +41,7 @@
     <string name="add_server">Ajouter un serveur</string>
     <string name="edit_server_title">Modifier le serveur</string>
     <string name="field_address">Adresse</string>
-    <string name="field_address_hint">adguard.example.com ou 192.168.1.2:3000</string>
+    <string name="field_address_hint">adguard.example.com ou 192.168.0.2:3000</string>
     <string name="address_resolves">Se connecte à %1$s, et uniquement à cette adresse</string>
     <string name="address_only_this">Sans http://, AdCtrl utilise HTTPS. AdCtrl ne se connecte jamais qu’à l’adresse saisie ici.</string>
     <string name="address_invalid">Cela ne ressemble pas à une adresse web.</string>
@@ -710,7 +710,7 @@
     <string name="dns_settings_subtitle">Serveurs DNS upstream, de secours, d’amorçage et DNS inverse privé, mode et cache</string>
     <string name="dns_intro">Où AdGuard Home envoie les requêtes qu’il ne bloque pas. Un serveur par ligne ; les lignes commençant par # sont des commentaires.</string>
     <string name="dns_upstreams">Serveurs DNS upstream</string>
-    <string name="dns_upstreams_hint">Par ex. 9.9.9.9, tls://dns.quad9.net ou https://dns.quad9.net/dns-query. [/example.lan/]192.168.1.1 envoie un domaine vers son propre serveur.</string>
+    <string name="dns_upstreams_hint">Par ex. 9.9.9.9, tls://dns.quad9.net ou https://dns.quad9.net/dns-query. [/example.lan/]192.168.0.1 envoie un domaine vers son propre serveur.</string>
     <string name="dns_upstreams_file">AdGuard Home lit ses serveurs upstream depuis %1$s sur le serveur : cette liste n’est donc pas utilisée.</string>
     <string name="dns_upstreams_empty">Ajoutez au moins un serveur upstream.</string>
     <string name="dns_mode">Mode upstream</string>
@@ -957,4 +957,5 @@
     <!-- Easter eggs -->
     <string name="egg_ads_trick">Les pubs détestent cette astuce</string>
     <string name="egg_404">404 : pubs introuvables</string>
+    <string name="copied_secret">Copié. Il sera effacé du presse-papiers au bout d\'une minute.</string>
 </resources>

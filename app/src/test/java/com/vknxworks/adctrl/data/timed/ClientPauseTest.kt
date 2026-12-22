@@ -10,13 +10,13 @@ class ClientPauseTest {
 
     @Test
     fun aPauseIsTwoLinesAtTheEnd() {
-        val rules = ClientPause.add(base, "192.168.1.20", 1_000L, "21:00")
+        val rules = ClientPause.add(base, "192.168.0.20", 1_000L, "21:00")
         assertEquals(base, rules.take(3))
         assertEquals("! AdCtrl pause until 1000 (21:00), removed automatically", rules[3])
-        assertEquals("@@||*^\$important,client=192.168.1.20", rules[4])
-        assertEquals(1_000L, ClientPause.untilFor(rules, "192.168.1.20"))
-        assertNull(ClientPause.untilFor(rules, "192.168.1.21"))
-        assertNull(ClientPause.untilFor(base, "192.168.1.20"))
+        assertEquals("@@||*^\$important,client=192.168.0.20", rules[4])
+        assertEquals(1_000L, ClientPause.untilFor(rules, "192.168.0.20"))
+        assertNull(ClientPause.untilFor(rules, "192.168.0.21"))
+        assertNull(ClientPause.untilFor(base, "192.168.0.20"))
     }
 
     @Test

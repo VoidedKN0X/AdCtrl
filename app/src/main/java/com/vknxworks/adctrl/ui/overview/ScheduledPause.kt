@@ -1,5 +1,6 @@
 package com.vknxworks.adctrl.ui.overview
 
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -82,10 +83,14 @@ fun ScheduledPauseCard(serverId: String, serverName: String) {
     var editing by remember { mutableStateOf(false) }
 
     // The job changes the plan (next day, or done): look again now and then while this is on screen.
-    LaunchedEffect(serverId) {
-        while (true) {
-            delay(30_000)
-            sched = ScheduledPauses.get(context, serverId)
+    // Only while visible; coming back to the screen looks again right away.
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(serverId, owner) {
+        owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            while (true) {
+                sched = ScheduledPauses.get(context, serverId)
+                delay(30_000)
+            }
         }
     }
 

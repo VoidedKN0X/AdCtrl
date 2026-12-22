@@ -41,7 +41,7 @@
     <string name="add_server">Server hinzufügen</string>
     <string name="edit_server_title">Server ändern</string>
     <string name="field_address">Adresse</string>
-    <string name="field_address_hint">adguard.example.com oder 192.168.1.2:3000</string>
+    <string name="field_address_hint">adguard.example.com oder 192.168.0.2:3000</string>
     <string name="address_resolves">Verbindet mit %1$s, und nur mit dieser Adresse</string>
     <string name="address_only_this">Ohne http:// verwendet AdCtrl HTTPS. AdCtrl verbindet sich nur mit der Adresse, die du hier eingibst.</string>
     <string name="address_invalid">Das sieht nicht wie eine Webadresse aus.</string>
@@ -710,7 +710,7 @@
     <string name="dns_settings_subtitle">Upstream-, Fallback-, Bootstrap- und private Reverse-DNS-Server, Modus und Cache</string>
     <string name="dns_intro">Wohin AdGuard Home die Anfragen schickt, die es nicht blockiert. Ein Server pro Zeile; Zeilen, die mit # beginnen, sind Kommentare.</string>
     <string name="dns_upstreams">Upstream-DNS-Server</string>
-    <string name="dns_upstreams_hint">Etwa 9.9.9.9, tls://dns.quad9.net oder https://dns.quad9.net/dns-query. [/example.lan/]192.168.1.1 schickt eine Domain an einen eigenen Server.</string>
+    <string name="dns_upstreams_hint">Etwa 9.9.9.9, tls://dns.quad9.net oder https://dns.quad9.net/dns-query. [/example.lan/]192.168.0.1 schickt eine Domain an einen eigenen Server.</string>
     <string name="dns_upstreams_file">AdGuard Home liest seine Upstream-Server aus %1$s auf dem Server, daher wird diese Liste nicht verwendet.</string>
     <string name="dns_upstreams_empty">Füge mindestens einen Upstream-Server hinzu.</string>
     <string name="dns_mode">Upstream-Modus</string>
@@ -957,4 +957,5 @@
     <!-- Easter eggs -->
     <string name="egg_ads_trick">Werbung hasst diesen einen Trick</string>
     <string name="egg_404">404: Werbung nicht gefunden</string>
+    <string name="copied_secret">Kopiert. Nach einer Minute wird es aus der Zwischenablage gelöscht.</string>
 </resources>

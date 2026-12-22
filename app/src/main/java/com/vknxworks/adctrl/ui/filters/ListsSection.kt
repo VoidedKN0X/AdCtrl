@@ -86,7 +86,7 @@ fun ListsSection(
     var confirmFilteringOff by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf<Pair<FilterList, Boolean>?>(null) }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), state = androidx.compose.foundation.lazy.rememberLazyListState().also { com.vknxworks.adctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.adctrl.ui.nav.FiltersRoute, it) }, contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
         item(key = "general") {
             Group {
                 if (!readOnly) {

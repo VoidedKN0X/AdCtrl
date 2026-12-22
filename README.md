@@ -88,7 +88,7 @@ What AdCtrl does and doesn't do with your data is in the [Privacy](#privacy) sec
 
 ## Getting started
 
-1. Open AdCtrl and enter the address you open AdGuard Home's web interface on, like `https://adguard.example.com` or `192.168.1.2:3000`. Without `http://`, AdCtrl uses HTTPS. AdCtrl only ever connects to this exact address; there's no second or fallback address.
+1. Open AdCtrl and enter the address you open AdGuard Home's web interface on, like `https://adguard.example.com` or `192.168.0.2:3000`. Without `http://`, AdCtrl uses HTTPS. AdCtrl only ever connects to this exact address; there's no second or fallback address.
 2. Enter the username and password you sign in to AdGuard Home with.
 3. If AdGuard Home uses a self-signed certificate, compare the fingerprint AdCtrl shows with your certificate's (on the server: `openssl x509 -in cert.pem -noout -fingerprint -sha256`), then tap **Trust**.
 4. Check the version and protection state AdCtrl shows, choose whether to use **read-only mode**, and tap **Continue**.
@@ -105,7 +105,7 @@ Your servers, **Upstream DNS**, **Query log and statistics**, **Settings** and *
 
 Both are on the **You** page (tap your profile picture) and change the server you have selected.
 
-- **Upstream DNS:** one server per line, as in AdGuard Home's web interface (`9.9.9.9`, `tls://dns.quad9.net`, `https://dns.quad9.net/dns-query`, `[/lan/]192.168.1.1` for one domain; lines starting with `#` are comments). AdCtrl checks every line before sending it and marks the first one that doesn't look like a DNS server. **Test upstreams** asks AdGuard Home to try the servers as typed, without saving them, and shows **Works** or AdGuard Home's error for each. **Save changes** asks first, because AdGuard Home restarts its DNS server to apply them. The upstream mode and the cache (size, minimum and maximum TTL, optimistic caching) are on the same page.
+- **Upstream DNS:** one server per line, as in AdGuard Home's web interface (`9.9.9.9`, `tls://dns.quad9.net`, `https://dns.quad9.net/dns-query`, `[/lan/]192.168.0.1` for one domain; lines starting with `#` are comments). AdCtrl checks every line before sending it and marks the first one that doesn't look like a DNS server. **Test upstreams** asks AdGuard Home to try the servers as typed, without saving them, and shows **Works** or AdGuard Home's error for each. **Save changes** asks first, because AdGuard Home restarts its DNS server to apply them. The upstream mode and the cache (size, minimum and maximum TTL, optimistic caching) are on the same page.
 - **Query log and statistics:** switch either off, pick how long they're kept (6 hours to 90 days for the query log, 1 to 90 days for statistics), and anonymise client IP addresses. These apply as soon as you pick them; the domains you told AdGuard Home to ignore stay as they are. **Clear query log** and **Reset statistics** each ask before anything is removed, and can't be undone.
 - In **read-only mode** you can look at everything and run **Test upstreams**, but not change anything.
 

@@ -37,7 +37,7 @@ class SyncPlanTest {
         val s = ServerSnapshot(
             lists = listOf(list("https://a")),
             rules = listOf("||x^"),
-            rewrites = listOf(Rewrite("nas.lan", "192.168.1.5")),
+            rewrites = listOf(Rewrite("nas.lan", "192.168.0.5")),
             rewritesEnabled = true,
             clients = listOf(client("Phone", "filtering_enabled" to true)),
         )
@@ -82,10 +82,10 @@ class SyncPlanTest {
     @Test
     fun rewritesFollowTheSource() {
         val source = ServerSnapshot(
-            rewrites = listOf(Rewrite("nas.lan", "192.168.1.5", enabled = false), Rewrite("new.lan", "192.168.1.6")),
+            rewrites = listOf(Rewrite("nas.lan", "192.168.0.5", enabled = false), Rewrite("new.lan", "192.168.0.6")),
             rewritesEnabled = false,
         )
-        val target = ServerSnapshot(rewrites = listOf(Rewrite("nas.lan", "192.168.1.5"), Rewrite("old.lan", "192.168.1.7")), rewritesEnabled = true)
+        val target = ServerSnapshot(rewrites = listOf(Rewrite("nas.lan", "192.168.0.5"), Rewrite("old.lan", "192.168.0.7")), rewritesEnabled = true)
         val plan = planSync(source, target, setOf(SyncPart.REWRITES))
         assertEquals(listOf("new.lan"), plan.rewritesAdd.map { it.domain })
         assertEquals(listOf("old.lan"), plan.rewritesRemove.map { it.domain })

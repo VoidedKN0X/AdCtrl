@@ -31,7 +31,7 @@ fun ProtectionSection(
     onParental: (Boolean) -> Unit,
     onSafeSearch: (SafeSearch) -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalBottomClearance.current + 16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState().also { com.vknxworks.adctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.adctrl.ui.nav.FiltersRoute, it) }).padding(bottom = LocalBottomClearance.current + 16.dp)) {
         Group(footer = stringResource(R.string.protection_footer)) {
             if (readOnly) {
                 GroupRow(stringResource(R.string.safe_browsing), stateText(safeBrowsing), icon = Icons.Outlined.GppBad)

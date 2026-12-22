@@ -52,7 +52,7 @@
     <string name="add_server">Add server</string>
     <string name="edit_server_title">Change server</string>
     <string name="field_address">Address</string>
-    <string name="field_address_hint">adguard.example.com or 192.168.1.2:3000</string>
+    <string name="field_address_hint">adguard.example.com or 192.168.0.2:3000</string>
     <string name="address_resolves">Connects to %1$s, and only to this address</string>
     <string name="address_only_this">Without http://, AdCtrl uses HTTPS. AdCtrl only ever connects to the address you enter here.</string>
     <string name="address_invalid">That doesn\'t look like a web address.</string>
@@ -769,7 +769,7 @@
     <string name="dns_settings_subtitle">Upstream, fallback, bootstrap and private reverse DNS servers, mode and cache</string>
     <string name="dns_intro">Where AdGuard Home sends the queries it doesn\'t block. One server per line; lines starting with # are comments.</string>
     <string name="dns_upstreams">Upstream DNS servers</string>
-    <string name="dns_upstreams_hint">Like 9.9.9.9, tls://dns.quad9.net or https://dns.quad9.net/dns-query. [/example.lan/]192.168.1.1 sends one domain to its own server.</string>
+    <string name="dns_upstreams_hint">Like 9.9.9.9, tls://dns.quad9.net or https://dns.quad9.net/dns-query. [/example.lan/]192.168.0.1 sends one domain to its own server.</string>
     <string name="dns_upstreams_file">AdGuard Home reads its upstream servers from %1$s on the server, so this list isn\'t used.</string>
     <string name="dns_upstreams_empty">Add at least one upstream server.</string>
     <string name="dns_mode">Upstream mode</string>
@@ -1032,4 +1032,5 @@
     <!-- Easter eggs -->
     <string name="egg_ads_trick">Ads hate this one trick</string>
     <string name="egg_404">404: ads not found</string>
+    <string name="copied_secret">Copied. It is cleared from the clipboard after a minute.</string>
 </resources>

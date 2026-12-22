@@ -41,7 +41,7 @@
     <string name="add_server">Server toevoegen</string>
     <string name="edit_server_title">Server wijzigen</string>
     <string name="field_address">Adres</string>
-    <string name="field_address_hint">adguard.example.com of 192.168.1.2:3000</string>
+    <string name="field_address_hint">adguard.example.com of 192.168.0.2:3000</string>
     <string name="address_resolves">Verbindt met %1$s, en alleen met dit adres</string>
     <string name="address_only_this">Zonder http:// gebruikt AdCtrl HTTPS. AdCtrl verbindt alleen met het adres dat je hier invult.</string>
     <string name="address_invalid">Dat lijkt geen webadres.</string>
@@ -710,7 +710,7 @@
     <string name="dns_settings_subtitle">Upstream-, fallback-, bootstrap- en private reverse-DNS-servers, modus en cache</string>
     <string name="dns_intro">Waar AdGuard Home de query\'s naartoe stuurt die het niet blokkeert. Eén server per lijn; lijnen die met # beginnen zijn commentaar.</string>
     <string name="dns_upstreams">Upstream-DNS-servers</string>
-    <string name="dns_upstreams_hint">Zoals 9.9.9.9, tls://dns.quad9.net of https://dns.quad9.net/dns-query. [/example.lan/]192.168.1.1 stuurt één domein naar een eigen server.</string>
+    <string name="dns_upstreams_hint">Zoals 9.9.9.9, tls://dns.quad9.net of https://dns.quad9.net/dns-query. [/example.lan/]192.168.0.1 stuurt één domein naar een eigen server.</string>
     <string name="dns_upstreams_file">AdGuard Home leest zijn upstream-servers uit %1$s op de server, dus deze lijst wordt niet gebruikt.</string>
     <string name="dns_upstreams_empty">Voeg minstens één upstream-server toe.</string>
     <string name="dns_mode">Upstream-modus</string>
@@ -957,4 +957,5 @@
     <!-- Easter eggs -->
     <string name="egg_ads_trick">Advertenties haten deze ene truc</string>
     <string name="egg_404">404: advertenties niet gevonden</string>
+    <string name="copied_secret">Gekopieerd. Na een minuut wordt het van het klembord gewist.</string>
 </resources>

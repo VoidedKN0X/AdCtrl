@@ -80,7 +80,7 @@ fun RewritesSection(
     val shown = rewrites.filter { search.isBlank() || it.domain.contains(search, true) || it.answer.contains(search, true) }
         .sortedBy { it.domain.lowercase() }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), state = androidx.compose.foundation.lazy.rememberLazyListState().also { com.vknxworks.adctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.adctrl.ui.nav.FiltersRoute, it) }, contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
         if (allEnabled != null) {
             item(key = "all") {
                 Group {
@@ -214,7 +214,7 @@ private fun RewriteSheet(existing: Rewrite?, taken: Set<String>, onDismiss: () -
                 answer,
                 { answer = it.trim() },
                 label = { Text(stringResource(R.string.rewrite_answer)) },
-                placeholder = { Text("192.168.1.10") },
+                placeholder = { Text("192.168.0.10") },
                 supportingText = { Text(if (duplicate) stringResource(R.string.rewrite_duplicate) else stringResource(R.string.rewrite_answer_hint)) },
                 isError = (answer.isNotBlank() && !answerOk) || duplicate,
                 singleLine = true,

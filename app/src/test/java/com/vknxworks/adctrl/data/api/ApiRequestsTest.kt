@@ -100,9 +100,9 @@ class ApiRequestsTest {
 
     @Test
     fun setRulesBodyKeepsEveryLineInOrder() {
-        val rules = listOf("! comment", "||a.com^", "@@||b.com^\$important,client='Axel\\'s phone'", "")
+        val rules = listOf("! comment", "||a.com^", "@@||b.com^\$important,client='Alice\\'s phone'", "")
         assertEquals(
-            """{"rules":["! comment","||a.com^","@@||b.com^${'$'}important,client='Axel\\'s phone'",""]}""",
+            """{"rules":["! comment","||a.com^","@@||b.com^${'$'}important,client='Alice\\'s phone'",""]}""",
             RulesApi.setRulesBody(rules).toString(),
         )
     }

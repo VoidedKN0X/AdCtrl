@@ -12,7 +12,7 @@ class SettingsBackupTest {
         createdAt = "2026-11-21T10:00:00+01:00",
         settings = BackupSettings(theme = "DARK", hideScreenshots = true, notifyEvents = listOf("A", "B"), notifyIntervalMinutes = 30),
         servers = listOf(
-            BackupServer("Home", "http://192.168.1.1", "root", readOnly = false),
+            BackupServer("Home", "http://192.168.0.1", "root", readOnly = false),
             BackupServer("Remote", "https://server.example.org", "admin", readOnly = true),
         ),
     )

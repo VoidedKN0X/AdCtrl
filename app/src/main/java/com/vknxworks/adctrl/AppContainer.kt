@@ -88,6 +88,8 @@ class AppContainer(val context: Context) {
         .writeTimeout(30, TimeUnit.SECONDS)
         .followRedirects(false)
         .followSslRedirects(false)
+        // TLS 1.2 or newer only.
+        .connectionSpecs(com.vknxworks.adctrl.data.server.TlsPolicy.SPECS)
         .addInterceptor(allowlist.interceptor)
         .addInterceptor { chain ->
             chain.proceed(

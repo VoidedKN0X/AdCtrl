@@ -80,3 +80,36 @@ fun copySensitive(context: Context, label: String, text: String) {
     }
     context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
 }
+
+/**
+ * Copies a secret (an address that holds a token) marked as sensitive, and takes it off the clipboard again
+ * after [SecretClipboard.CLEAR_AFTER_MS], unless something else was copied since.
+ */
+object SecretClipboard {
+    const val CLEAR_AFTER_MS = 60_000L
+    private const val LABEL = "AdCtrl"
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var clearTask: Runnable? = null
+
+    fun copy(context: Context, text: String, clearAfterMs: Long = CLEAR_AFTER_MS) {
+        val app = context.applicationContext
+        copySensitive(app, LABEL, text)
+        clearTask?.let(handler::removeCallbacks)
+        val task = Runnable { clearIfOurs(app) }
+        clearTask = task
+        handler.postDelayed(task, clearAfterMs)
+    }
+
+    /**
+     * Clears the clipboard if it still holds what [copy] put there. While the app isn't on screen Android
+     * doesn't let it look at the clipboard; then it is cleared all the same (the secret is the likeliest thing on it).
+     */
+    private fun clearIfOurs(context: Context) {
+        clearTask = null
+        val cm = context.getSystemService(ClipboardManager::class.java) ?: return
+        runCatching {
+            val desc = cm.primaryClipDescription
+            if (desc == null || desc.label == LABEL) cm.clearPrimaryClip()
+        }
+    }
+}
