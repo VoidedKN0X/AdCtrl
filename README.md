@@ -11,10 +11,9 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 ## Screenshots
 
 <p>
-<img src=".github/assets/screenshots/1-overview.png" alt="Overview" width="200">
-<img src=".github/assets/screenshots/2-queries.png" alt="Query log" width="200">
-<img src=".github/assets/screenshots/3-filters.png" alt="Filters" width="200">
-<img src=".github/assets/screenshots/5-client.png" alt="A client" width="200">
+<img src=".github/assets/screenshots/1-overview.png" width="200" alt="Overview">
+<img src=".github/assets/screenshots/2-client.png" width="200" alt="Client">
+<img src=".github/assets/screenshots/3-overview-light.png" width="200" alt="Overview light">
 </p>
 
 ## Features
