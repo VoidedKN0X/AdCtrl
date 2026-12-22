@@ -2,6 +2,7 @@ package com.vknxworks.adctrl.data.dns
 
 import com.vknxworks.adctrl.data.api.AghError
 import com.vknxworks.adctrl.data.api.AghVersion
+import com.vknxworks.adctrl.data.api.BlockingMode
 import com.vknxworks.adctrl.data.api.DnsSettings
 import com.vknxworks.adctrl.data.api.RetentionConfig
 import com.vknxworks.adctrl.data.api.UpstreamMode
@@ -14,6 +15,58 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+
+/** How AdGuard Home answers: blocked names, the limit per client, and what it adds to or leaves out of queries. */
+data class DnsAnswers(
+    val blocking: BlockingMode,
+    val ipv4: String,
+    val ipv6: String,
+    /** Null when the server doesn't have this setting. */
+    val blockedTtl: Long?,
+    val rateLimit: Long,
+    val dnssec: Boolean,
+    val clientSubnet: Boolean,
+    val disableIpv6: Boolean,
+) {
+    /** The dns_config fields that differ from [before]: what wasn't changed isn't sent. */
+    fun changesFrom(before: DnsAnswers): JsonObject = buildJsonObject {
+        // The addresses only count with "custom IP", and AdGuard Home wants all three together then.
+        val custom = blocking == BlockingMode.CUSTOM_IP
+        if (blocking != before.blocking || (custom && (ipv4 != before.ipv4 || ipv6 != before.ipv6))) {
+            put("blocking_mode", blocking.api)
+            if (custom) {
+                put("blocking_ipv4", ipv4)
+                put("blocking_ipv6", ipv6)
+            }
+        }
+        if (blockedTtl != null && blockedTtl != before.blockedTtl) put("blocked_response_ttl", blockedTtl)
+        if (rateLimit != before.rateLimit) put("ratelimit", rateLimit)
+        if (dnssec != before.dnssec) put("dnssec_enabled", dnssec)
+        if (clientSubnet != before.clientSubnet) put("edns_cs_enabled", clientSubnet)
+        if (disableIpv6 != before.disableIpv6) put("disable_ipv6", disableIpv6)
+    }
+
+    companion object {
+        fun from(d: DnsSettings) = DnsAnswers(
+            blocking = BlockingMode.from(d.blockingMode),
+            ipv4 = d.blockingIpv4,
+            ipv6 = d.blockingIpv6,
+            blockedTtl = d.blockedTtl,
+            rateLimit = d.rateLimit,
+            dnssec = d.dnssec,
+            clientSubnet = d.clientSubnet,
+            disableIpv6 = d.disableIpv6,
+        )
+
+        private val IPV4 = Regex("""(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}""")
+
+        fun isIpv4(s: String): Boolean = IPV4.matches(s)
+
+        /** Close enough to catch a typing mistake; AdGuard Home checks it itself. */
+        fun isIpv6(s: String): Boolean =
+            s.count { it == ':' } in 2..7 && s.all { it == ':' || it.isDigit() || it.lowercaseChar() in 'a'..'f' } && s.split(':').all { it.length <= 4 }
+    }
+}
 
 /** The DNS settings AdCtrl edits, as typed: one server per line, comments kept. */
 data class DnsEdit(
@@ -28,6 +81,7 @@ data class DnsEdit(
     val cacheTtlMin: Long,
     val cacheTtlMax: Long,
     val cacheOptimistic: Boolean,
+    val answers: DnsAnswers,
 ) {
     companion object {
         fun from(d: DnsSettings) = DnsEdit(
@@ -42,6 +96,7 @@ data class DnsEdit(
             cacheTtlMin = d.cacheTtlMin,
             cacheTtlMax = d.cacheTtlMax,
             cacheOptimistic = d.cacheOptimistic,
+            answers = DnsAnswers.from(d),
         )
     }
 }
@@ -60,7 +115,7 @@ class DnsRepository(private val sessions: Sessions) {
     suspend fun load(): DnsSettings = client().get("dns_info", DnsSettings.serializer())
 
     /** POST /control/dns_config with only the fields AdCtrl edits; everything else stays as it is. */
-    suspend fun apply(e: DnsEdit) {
+    suspend fun apply(e: DnsEdit, before: DnsSettings) {
         val v = version()
         val body = buildJsonObject {
             // An empty list is only possible when the server reads its upstreams from a file: leave it as it is.
@@ -80,6 +135,7 @@ class DnsRepository(private val sessions: Sessions) {
             put("cache_ttl_min", e.cacheTtlMin)
             put("cache_ttl_max", e.cacheTtlMax)
             put("cache_optimistic", e.cacheOptimistic)
+            e.answers.changesFrom(DnsAnswers.from(before)).forEach { (k, v) -> put(k, v) }
         }
         client().post("dns_config", body)
     }

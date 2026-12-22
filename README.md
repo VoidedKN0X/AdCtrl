@@ -22,7 +22,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Overview**: a big protection switch with pause for 30 seconds up to 8 hours (with a countdown), a **pause at a set time** (once or every day, sent by the phone in the background; AdGuard Home switches protection back on by itself), statistics for the last day to 90 days, a queries vs. blocked graph, top domains, clients and upstreams (tap a domain or a client to see its queries), and an attention list for paused protection, failing filter lists and updates
 - **Queries**: the live query log with search and filters, the matched rule and list for every answer, and **Block this domain** / **Allow this domain** (also **for this client only**) on any query, for one subdomain, the whole domain or one client: the exact rule is shown before saving, your own opposite rule is offered for removal, and **Undo** puts your rules back
 - **Filters**: blocklists and allowlists (with 45 well-known lists to pick from), a custom rules editor with highlighting, search, mistake hints and a look at the changes before saving, blocked services with a pause schedule, DNS rewrites, and safe browsing, parental control and safe search
-- **Upstream DNS**: view and edit the upstream, fallback, bootstrap and private reverse DNS servers, the upstream mode (load balancing, parallel requests or fastest IP address) and the DNS cache, with **Test upstreams** showing which servers work before you apply anything
+- **DNS settings**: view and edit the upstream, fallback, bootstrap and private reverse DNS servers, the upstream mode (load balancing, parallel requests or fastest IP address) and the DNS cache, with **Test upstreams** showing which servers work before you apply anything; and how AdGuard Home answers: what blocked names get, the rate limit, DNSSEC, EDNS client subnet and leaving out IPv6 addresses
 - **Query log and statistics**: turn them on or off, choose how long they're kept, anonymise client IPs, and clear the query log or reset the statistics (each after a confirmation)
 - **DHCP**, only when AdGuard Home's own DHCP server is switched on on that server (otherwise the entry isn't shown): the address range, the leases it handed out and the static leases, with add, change and remove, and "make static" from a lease
 - **Encryption status**: whether encryption is on, the HTTPS, DNS-over-TLS and DNS-over-QUIC ports, and the certificate with who it's for, who issued it, AdGuard Home's own checks and **how many days are left** before it expires
@@ -93,7 +93,7 @@ What AdCtrl does and doesn't do with your data is in the [Privacy](#privacy) sec
 3. If AdGuard Home uses a self-signed certificate, compare the fingerprint AdCtrl shows with your certificate's (on the server: `openssl x509 -in cert.pem -noout -fingerprint -sha256`), then tap **Trust**.
 4. Check the version and protection state AdCtrl shows, choose whether to use **read-only mode**, and tap **Continue**.
 
-Your servers, **Upstream DNS**, **Query log and statistics**, **Settings** and **About** are on the **You** page: tap your profile picture at the top right of any tab. Add a second server, such as a secondary AdGuard Home, there under **Servers**.
+Your servers, **DNS settings**, **Query log and statistics**, **Settings** and **About** are on the **You** page: tap your profile picture at the top right of any tab. Add a second server, such as a secondary AdGuard Home, there under **Servers**.
 
 ## Recommended AdGuard Home setup
 
@@ -101,7 +101,7 @@ Your servers, **Upstream DNS**, **Query log and statistics**, **Settings** and *
 - **Use a dedicated, strong password.** Give the AdGuard Home admin account a long, random password that you don't use anywhere else.
 - **Self-signed certificate?** AdCtrl shows its SHA-256 fingerprint the first time it connects. Compare it with your certificate and tap **Trust**; AdCtrl then accepts only that exact certificate for that server.
 
-## Upstream DNS, query log and statistics
+## DNS settings, query log and statistics
 
 Both are on the **You** page (tap your profile picture) and change the server you have selected.
 

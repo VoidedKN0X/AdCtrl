@@ -765,8 +765,8 @@
     <string name="battery_ntfy_restricted_body">Android can cut ntfy\'s connection while the phone sleeps, so pushes arrive late. Tap to open ntfy\'s app info and set Battery to Unrestricted.</string>
 
     <!-- Upstream DNS -->
-    <string name="dns_settings">Upstream DNS</string>
-    <string name="dns_settings_subtitle">Upstream, fallback, bootstrap and private reverse DNS servers, mode and cache</string>
+    <string name="dns_settings">DNS settings</string>
+    <string name="dns_settings_subtitle">Upstream, fallback, bootstrap and private reverse DNS servers, cache, and how blocked names are answered</string>
     <string name="dns_intro">Where AdGuard Home sends the queries it doesn\'t block. One server per line; lines starting with # are comments.</string>
     <string name="dns_upstreams">Upstream DNS servers</string>
     <string name="dns_upstreams_hint">Like 9.9.9.9, tls://dns.quad9.net or https://dns.quad9.net/dns-query. [/example.lan/]192.168.0.1 sends one domain to its own server.</string>
@@ -1033,4 +1033,30 @@
     <string name="egg_ads_trick">Ads hate this one trick</string>
     <string name="egg_404">404: ads not found</string>
     <string name="copied_secret">Copied. It is cleared from the clipboard after a minute.</string>
+    <string name="dns_answers">Answers</string>
+    <string name="dns_blocking">Blocked names get</string>
+    <string name="dns_blocking_default">Default</string>
+    <string name="dns_blocking_default_sub">Address 0.0.0.0 for blocklist rules, the address in the rule for hosts-style rules</string>
+    <string name="dns_blocking_refused">Refused</string>
+    <string name="dns_blocking_refused_sub">The answer REFUSED; some devices then ask another DNS server</string>
+    <string name="dns_blocking_nxdomain">Doesn\'t exist</string>
+    <string name="dns_blocking_nxdomain_sub">The answer NXDOMAIN, as if the name doesn\'t exist</string>
+    <string name="dns_blocking_null">Null address</string>
+    <string name="dns_blocking_null_sub">Always 0.0.0.0 or ::</string>
+    <string name="dns_blocking_custom">Your own address</string>
+    <string name="dns_blocking_custom_sub">The addresses you fill in here</string>
+    <string name="dns_blocking_ipv4">IPv4 address</string>
+    <string name="dns_blocking_ipv6">IPv6 address</string>
+    <string name="dns_blocking_ipv4_bad">Enter an IPv4 address, like 192.168.0.10.</string>
+    <string name="dns_blocking_ipv6_bad">Enter an IPv6 address, like fd00::10.</string>
+    <string name="dns_blocked_ttl">TTL of blocked answers (seconds)</string>
+    <string name="dns_blocked_ttl_hint">How long devices remember that a name is blocked.</string>
+    <string name="dns_rate">Rate limit (queries per second)</string>
+    <string name="dns_rate_hint">For each client; what comes above it gets no answer. 0 is no limit.</string>
+    <string name="dns_dnssec">DNSSEC</string>
+    <string name="dns_dnssec_sub">Ask upstream servers to check signatures, and show it in the query log</string>
+    <string name="dns_ecs">EDNS client subnet</string>
+    <string name="dns_ecs_sub">Tell upstream servers part of the client\'s address, for a nearer download server; less private</string>
+    <string name="dns_no_ipv6">Don\'t resolve IPv6 addresses</string>
+    <string name="dns_no_ipv6_sub">Leave IPv6 addresses out of every answer</string>
 </resources>

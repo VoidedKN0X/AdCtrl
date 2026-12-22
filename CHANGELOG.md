@@ -4,6 +4,13 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.26.0 (2026-12-22)
+
+Checked on a phone before this release was published: the DNS settings page against a stand-in for AdGuard Home (the answer mode, own addresses, DNSSEC, the question before saving, and that only what was changed is sent), in four languages, light and dark, with large text and in landscape. Not checked against a real AdGuard Home.
+
+### Added
+- **How AdGuard Home answers** (Settings › DNS settings, the page that was called Upstream DNS): what a blocked name gets (default, refused, doesn't exist, null address or your own address), the TTL of blocked answers, the rate limit per client, DNSSEC, EDNS client subnet, and leaving out IPv6 addresses. Only what you change is sent, after the usual question, and read-only mode only lets you look.
+
 ## v0.25.5 (2026-12-22)
 
 Checked on a spare test phone against a stand-in AdGuard Home server with made-up data before this release was published.

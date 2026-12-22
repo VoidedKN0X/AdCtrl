@@ -31,7 +31,31 @@ data class DnsSettings(
     @SerialName("cache_optimistic") val cacheOptimistic: Boolean = false,
     /** Only reported by 0.107.64 and newer; older versions turn the cache on with a size above 0. */
     @SerialName("cache_enabled") val cacheEnabled: Boolean? = null,
+    /** "default", "refused", "nxdomain", "null_ip" or "custom_ip". */
+    @SerialName("blocking_mode") val blockingMode: String = "default",
+    @SerialName("blocking_ipv4") val blockingIpv4: String = "",
+    @SerialName("blocking_ipv6") val blockingIpv6: String = "",
+    /** Seconds; missing on servers that don't have the setting. */
+    @SerialName("blocked_response_ttl") val blockedTtl: Long? = null,
+    /** Queries a second per client; 0 is no limit. */
+    @SerialName("ratelimit") val rateLimit: Long = 0,
+    @SerialName("dnssec_enabled") val dnssec: Boolean = false,
+    @SerialName("edns_cs_enabled") val clientSubnet: Boolean = false,
+    @SerialName("disable_ipv6") val disableIpv6: Boolean = false,
 )
+
+/** What a blocked name is answered with. [api] is what dns_config takes. */
+enum class BlockingMode(val api: String) {
+    DEFAULT("default"),
+    REFUSED("refused"),
+    NXDOMAIN("nxdomain"),
+    NULL_IP("null_ip"),
+    CUSTOM_IP("custom_ip");
+
+    companion object {
+        fun from(api: String): BlockingMode = entries.firstOrNull { it.api == api } ?: DEFAULT
+    }
+}
 
 /** How AdGuard Home picks among several upstream servers. [api] is what dns_config takes. */
 enum class UpstreamMode(val api: String) {

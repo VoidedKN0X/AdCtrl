@@ -44,6 +44,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.adctrl.R
+import androidx.compose.material.icons.outlined.Lan
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.Block
+import com.vknxworks.adctrl.data.dns.DnsAnswers
+import com.vknxworks.adctrl.data.api.BlockingMode
 import com.vknxworks.adctrl.container
 import com.vknxworks.adctrl.data.api.AghError
 import com.vknxworks.adctrl.data.api.AghVersion
@@ -82,6 +88,9 @@ private data class DnsForm(
     val ttlMin: String,
     val ttlMax: String,
     val optimistic: Boolean,
+    val answers: DnsAnswers,
+    val blockedTtl: String,
+    val rateLimit: String,
 ) {
     companion object {
         fun from(d: DnsSettings): DnsForm {
@@ -98,6 +107,9 @@ private data class DnsForm(
                 ttlMin = e.cacheTtlMin.toString(),
                 ttlMax = e.cacheTtlMax.toString(),
                 optimistic = e.cacheOptimistic,
+                answers = e.answers,
+                blockedTtl = e.answers.blockedTtl?.toString().orEmpty(),
+                rateLimit = e.answers.rateLimit.toString(),
             )
         }
     }
@@ -119,10 +131,14 @@ private data class FormCheck(
     val ttlMinBad: Boolean = false,
     val ttlMaxBad: Boolean = false,
     val ttlOrder: Boolean = false,
+    val ipv4Bad: Boolean = false,
+    val ipv6Bad: Boolean = false,
+    val blockedTtlBad: Boolean = false,
+    val rateBad: Boolean = false,
 ) {
     /** The server lists are fine, so they can be tested. */
     val serversOk: Boolean get() = upstreamsBad == null && !upstreamsEmpty && bootstrapBad == null && fallbackBad == null && privateBad == null
-    val ok: Boolean get() = serversOk && !sizeBad && !sizeZero && !ttlMinBad && !ttlMaxBad && !ttlOrder
+    val ok: Boolean get() = serversOk && !sizeBad && !sizeZero && !ttlMinBad && !ttlMaxBad && !ttlOrder && !ipv4Bad && !ipv6Bad && !blockedTtlBad && !rateBad
 }
 
 /** [fromFile]: the server reads its upstreams from a file, so the list may be empty. */
@@ -141,6 +157,10 @@ private fun validate(f: DnsForm, version: AghVersion, fromFile: Boolean): FormCh
         ttlMinBad = min == null,
         ttlMaxBad = max == null,
         ttlOrder = min != null && max != null && max > 0 && min > max,
+        ipv4Bad = f.answers.blocking == BlockingMode.CUSTOM_IP && !DnsAnswers.isIpv4(f.answers.ipv4),
+        ipv6Bad = f.answers.blocking == BlockingMode.CUSTOM_IP && !DnsAnswers.isIpv6(f.answers.ipv6),
+        blockedTtlBad = f.answers.blockedTtl != null && uint(f.blockedTtl) == null,
+        rateBad = uint(f.rateLimit) == null,
     )
 }
 
@@ -156,6 +176,7 @@ private fun DnsForm.toEdit() = DnsEdit(
     cacheTtlMin = uint(ttlMin) ?: 0,
     cacheTtlMax = uint(ttlMax) ?: 0,
     cacheOptimistic = optimistic,
+    answers = answers.copy(blockedTtl = if (answers.blockedTtl == null) null else uint(blockedTtl) ?: answers.blockedTtl, rateLimit = uint(rateLimit) ?: answers.rateLimit),
 )
 
 /**
@@ -233,10 +254,11 @@ fun DnsSettingsScreen() {
 
     fun save() {
         val edit = f?.toEdit() ?: return
+        val before = loaded ?: return
         busy = true
         scope.launch {
             try {
-                c.dns.apply(edit)
+                c.dns.apply(edit, before)
                 val d = c.dns.load()
                 loaded = d
                 form = DnsForm.from(d)
@@ -374,6 +396,62 @@ fun DnsSettingsScreen() {
                         }
                     }
 
+                    // --- Answers ---
+                    Group(stringResource(R.string.dns_answers)) {
+                        GroupChoice(
+                            stringResource(R.string.dns_blocking),
+                            BlockingMode.entries.map { it to stringResource(blockingLabel(it)) },
+                            f.answers.blocking,
+                            icon = Icons.Outlined.Block,
+                        ) { m -> form = f.copy(answers = f.answers.copy(blocking = m)) }
+                        Text(
+                            stringResource(blockingSub(f.answers.blocking)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 50.dp, end = 16.dp, bottom = 12.dp),
+                        )
+                        if (f.answers.blocking == BlockingMode.CUSTOM_IP) {
+                            AddressField(stringResource(R.string.dns_blocking_ipv4), f.answers.ipv4, if (chk.ipv4Bad) stringResource(R.string.dns_blocking_ipv4_bad) else null) {
+                                form = f.copy(answers = f.answers.copy(ipv4 = it))
+                            }
+                            AddressField(stringResource(R.string.dns_blocking_ipv6), f.answers.ipv6, if (chk.ipv6Bad) stringResource(R.string.dns_blocking_ipv6_bad) else null) {
+                                form = f.copy(answers = f.answers.copy(ipv6 = it))
+                            }
+                        }
+                        if (f.answers.blockedTtl != null) {
+                            NumberField(
+                                stringResource(R.string.dns_blocked_ttl),
+                                f.blockedTtl,
+                                if (chk.blockedTtlBad) stringResource(R.string.dns_number_bad) else null,
+                                stringResource(R.string.dns_blocked_ttl_hint),
+                            ) { form = f.copy(blockedTtl = it) }
+                        }
+                        NumberField(
+                            stringResource(R.string.dns_rate),
+                            f.rateLimit,
+                            if (chk.rateBad) stringResource(R.string.dns_number_bad) else null,
+                            stringResource(R.string.dns_rate_hint),
+                        ) { form = f.copy(rateLimit = it) }
+                        GroupSwitch(
+                            stringResource(R.string.dns_dnssec),
+                            stringResource(R.string.dns_dnssec_sub),
+                            checked = f.answers.dnssec,
+                            icon = Icons.Outlined.VerifiedUser,
+                        ) { on -> form = f.copy(answers = f.answers.copy(dnssec = on)) }
+                        GroupSwitch(
+                            stringResource(R.string.dns_ecs),
+                            stringResource(R.string.dns_ecs_sub),
+                            checked = f.answers.clientSubnet,
+                            icon = Icons.Outlined.Public,
+                        ) { on -> form = f.copy(answers = f.answers.copy(clientSubnet = on)) }
+                        GroupSwitch(
+                            stringResource(R.string.dns_no_ipv6),
+                            stringResource(R.string.dns_no_ipv6_sub),
+                            checked = f.answers.disableIpv6,
+                            icon = Icons.Outlined.Lan,
+                        ) { on -> form = f.copy(answers = f.answers.copy(disableIpv6 = on)) }
+                    }
+
                     // --- Test ---
                     Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         CtrlSecondaryButton(onClick = ::test, enabled = !testing && !busy && chk.serversOk) {
@@ -467,6 +545,21 @@ private fun ServerList(
 }
 
 @Composable
+private fun AddressField(label: String, value: String, error: String?, onChange: (String) -> Unit) {
+    CtrlTextField(
+        value = value,
+        onValueChange = { v -> onChange(v.trim().take(45)) },
+        label = { Text(label) },
+        supportingText = error?.let { { Text(it) } },
+        isError = error != null,
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMono),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+    )
+}
+
+@Composable
 private fun NumberField(label: String, value: String, error: String?, hint: String?, onChange: (String) -> Unit) {
     CtrlTextField(
         value = value,
@@ -483,6 +576,22 @@ private fun NumberField(label: String, value: String, error: String?, hint: Stri
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, autoCorrectEnabled = false),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
     )
+}
+
+private fun blockingLabel(m: BlockingMode) = when (m) {
+    BlockingMode.DEFAULT -> R.string.dns_blocking_default
+    BlockingMode.REFUSED -> R.string.dns_blocking_refused
+    BlockingMode.NXDOMAIN -> R.string.dns_blocking_nxdomain
+    BlockingMode.NULL_IP -> R.string.dns_blocking_null
+    BlockingMode.CUSTOM_IP -> R.string.dns_blocking_custom
+}
+
+private fun blockingSub(m: BlockingMode) = when (m) {
+    BlockingMode.DEFAULT -> R.string.dns_blocking_default_sub
+    BlockingMode.REFUSED -> R.string.dns_blocking_refused_sub
+    BlockingMode.NXDOMAIN -> R.string.dns_blocking_nxdomain_sub
+    BlockingMode.NULL_IP -> R.string.dns_blocking_null_sub
+    BlockingMode.CUSTOM_IP -> R.string.dns_blocking_custom_sub
 }
 
 private fun modeLabel(m: UpstreamMode) = when (m) {
