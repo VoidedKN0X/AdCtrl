@@ -48,11 +48,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.infiniteRepeatable
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Animatable
@@ -217,7 +215,8 @@ fun BlockedHeroCard(stats: Stats, rangeLabel: String?, protection: ProtectionSta
                 listOfNotNull(stringResource(R.string.hero_blocked), rangeLabel).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = CtrlColors.Muted,
-                maxLines = 1,
+                // More lines at large text or in a longer language rather than a cut caption.
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
@@ -258,13 +257,9 @@ private fun TonalChart(values: List<Double>, modifier: Modifier = Modifier) {
     // app lock covers it), the chart is simply drawn whole instead of staying hidden.
     val reveal = remember(values.size) { Animatable(0f) }
     LaunchedEffect(values.size) { reveal.animateTo(1f, tween(1100, easing = FastOutSlowInEasing)) }
-    val pulse by rememberInfiniteTransition(label = "now").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing)),
-        label = "now-pulse",
-    )
-    Canvas(modifier) {
+    val pulse = rememberBriefPulse(periodMs = 1600)
+    Box(modifier) {
+    Canvas(Modifier.matchParentSize()) {
         val ticks = 12.dp.toPx()
         val h = size.height - ticks - 4.dp.toPx()
         val max = values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
@@ -299,12 +294,48 @@ private fun TonalChart(values: List<Double>, modifier: Modifier = Modifier) {
             val tall = i % 6 == 0 || i == pts.lastIndex
             drawLine(tick, Offset(pts[i].x, y0), Offset(pts[i].x, y0 + if (tall) ticks else ticks * 0.55f), strokeWidth = 1.5.dp.toPx(), cap = StrokeCap.Round)
         }
-        if (shown >= 1f) {
-            val last = pts.last()
-            drawCircle(b.copy(alpha = 0.35f * (1f - pulse)), 5.dp.toPx() + 9.dp.toPx() * pulse, last)
-            drawCircle(b, 5.dp.toPx(), last)
+        if (shown >= 1f) drawCircle(b, 5.dp.toPx(), pts.last())
+    }
+    // The pulsing ring at "now" is its own small layer: while it pulses only this layer is drawn again, never
+    // the chart, and at rest nothing is drawn again at all.
+    if (!reveal.isRunning) Canvas(Modifier.matchParentSize().graphicsLayer()) {
+        val p = pulse.value
+        if (p <= 0f) return@Canvas
+        val ticks = 12.dp.toPx()
+        val h = size.height - ticks - 4.dp.toPx()
+        val max = values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
+        val min = values.minOrNull() ?: 0.0
+        val span = (max - min).takeIf { it > 0 } ?: 1.0
+        val pad = 6.dp.toPx()
+        val last = Offset(size.width, pad + (h - pad * 2) * (1f - ((values.last() - min) / span).toFloat()))
+        drawCircle(b.copy(alpha = 0.35f * (1f - p)), 5.dp.toPx() + 9.dp.toPx() * p, last)
+    }
+    }
+}
+
+/**
+ * A pulse from 0 to 1 every [periodMs] that runs for [seconds] each time the screen appears or the app comes
+ * back, then rests at 0. A pulse that never stops would redraw (and re-blur what lies over it) sixty times a
+ * second for as long as the page is open, which costs battery for nothing new to see. Read its value while
+ * drawing, not while composing.
+ */
+@Composable
+private fun rememberBriefPulse(periodMs: Int, seconds: Int = 5): Animatable<Float, androidx.compose.animation.core.AnimationVector1D> {
+    val anim = remember { Animatable(0f) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(owner) {
+        owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            try {
+                repeat((seconds * 1000 / periodMs).coerceAtLeast(1)) {
+                    anim.snapTo(0f)
+                    anim.animateTo(1f, tween(periodMs, easing = LinearEasing))
+                }
+            } finally {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { anim.snapTo(0f) }
+            }
         }
     }
+    return anim
 }
 
 /** The small state chip in the hero: "live" with a pulsing halo while protected, otherwise the state in its colour. */
@@ -316,18 +347,19 @@ private fun ProtectionChip(state: ProtectionState) {
         ProtectionState.Off -> R.string.state_off to Health.critical
         ProtectionState.Unknown -> R.string.state_waiting to Health.idle
     }
-    val halo by rememberInfiniteTransition(label = "chip").animateFloat(
-        initialValue = 0.15f,
-        targetValue = 0.45f,
-        animationSpec = infiniteRepeatable(tween(1200), RepeatMode.Reverse),
-        label = "chip-halo",
-    )
+    // Breathes for a few seconds when the page appears, then rests (see rememberBriefPulse); drawn in its own layer.
+    val halo = rememberBriefPulse(periodMs = 2400)
     Row(
         Modifier.height(28.dp).clip(CtrlShapes.Pill).background(CtrlColors.Raised).padding(horizontal = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(15.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(15.dp).clip(CtrlShapes.Pill).background(tint.copy(alpha = if (state == ProtectionState.On) halo else 0.2f)))
+            Canvas(Modifier.size(15.dp).graphicsLayer()) {
+                // 0.15 at rest, up to 0.45 and back once per period.
+                val x = halo.value
+                val alpha = if (state == ProtectionState.On) 0.15f + 0.30f * (1f - kotlin.math.abs(2f * x - 1f)).let { if (x <= 0f) 0f else it } else 0.2f
+                drawCircle(tint.copy(alpha = alpha))
+            }
             Box(Modifier.size(7.dp).clip(CtrlShapes.Pill).background(tint))
         }
         Spacer(Modifier.width(6.dp))

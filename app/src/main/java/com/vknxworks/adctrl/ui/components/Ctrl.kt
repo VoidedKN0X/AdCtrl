@@ -606,6 +606,8 @@ fun CtrlBottomBar(
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val tabScale = if (fontScale > 1.3f) 1.3f / fontScale else 1f
             items.forEachIndexed { i, item ->
                 val selected = i == selectedIndex
                 val pill by animateDpAsState(if (selected) 48.dp else 24.dp, animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow), label = "tab-pill")
@@ -637,8 +639,10 @@ fun CtrlBottomBar(
                     Spacer(Modifier.height(2.dp))
                     Text(
                         item.label,
-                        fontSize = 11.sp,
-                        lineHeight = 13.sp,
+                        // Tab names grow with the text size only up to 1.3x: the four tabs share one row, and a
+                        // bigger name would be cut ("Requêt…") while the page itself already shows it large.
+                        fontSize = (11f * tabScale).sp,
+                        lineHeight = (13f * tabScale).sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                         color = label,
                         maxLines = 1,

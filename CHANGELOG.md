@@ -4,6 +4,15 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.25.5 (2026-12-22)
+
+Checked on a spare test phone against a stand-in AdGuard Home server with made-up data before this release was published.
+
+### Fixed
+- **Overview no longer keeps the phone busy.** The pulsing dot at the end of the chart and the "live" light pulsed for as long as Overview was open, and every pulse redrew the chart and the blurred bars above it. They now pulse for a few seconds when Overview appears or you come back to the app, then rest, and are drawn on their own so the chart is not redrawn for them. This was the reason AdCtrl used a lot of battery while Overview was on screen.
+- **The caption of the big number is no longer cut** in longer languages or at large text ("Von Filtern blockiert · Letzter …"): it takes more lines.
+- **Tab names are no longer cut** at very large text ("Requêt…"): they grow with the text size up to 1.3 times, so all four fit beside each other.
+
 ## v0.25.4 (2026-12-22)
 
 Checked on a spare test phone against a stand-in AdGuard Home server with made-up data before this release was published.
