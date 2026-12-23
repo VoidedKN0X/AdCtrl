@@ -11,6 +11,7 @@ class AdCtrlApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.finishReset()
         Notifier.createChannels(this)
         LivePause.follow(container)
     }

@@ -630,10 +630,14 @@
     <string name="lock_too_many">Too many tries. Try again in %1$d s</string>
     <string name="lock_forgot">Forgot PIN?</string>
     <string name="lock_forgot_title">Forgot your PIN?</string>
-    <string name="lock_forgot_body">The PIN can\'t be recovered, because it encrypts your saved passwords. AdCtrl will remove every server with its password, and the statistics kept on this phone. Nothing changes on your AdGuard Home servers. If your phone has a screen lock, you\'ll confirm with it first.</string>
-    <string name="lock_forgot_confirm">Remove servers and reset</string>
+    <string name="lock_forgot_body">The PIN can\'t be recovered. The app lock can only go together with everything it protects. On this phone, AdCtrl erases:\n\n• every server with its password\n• the statistics kept on this phone\n• notification settings and the push address\n• AdCtrl\'s other settings\n\nNothing changes on your AdGuard Home servers. AdCtrl can\'t end a device\'s pause that is still running any more: end it in AdGuard Home. AdCtrl closes when it\'s done; open it again to start over. If your phone has a screen lock, you\'ll confirm with it first.</string>
+    <string name="lock_forgot_confirm">Erase everything</string>
+    <string name="lock_erase_continue">Continue</string>
+    <string name="lock_erase_sure_title">Erase it for good?</string>
+    <string name="lock_erase_sure_body">This can\'t be undone. AdCtrl closes and starts as if it was just installed.</string>
+    <string name="lock_erase_failed">The app lock is still on: something couldn\'t be deleted. Try again, or clear AdCtrl\'s storage in Android\'s settings.</string>
     <string name="lock_choose_pin">Choose an app PIN</string>
-    <string name="lock_enable_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, the only way back in is to add your servers again.</string>
+    <string name="lock_enable_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, everything AdCtrl keeps on this phone has to be erased.</string>
     <string name="lock_change_pin">Change app PIN</string>
     <string name="lock_change_intro">At least %1$d digits, different from your phone\'s PIN.</string>
     <string name="lock_change_pin_subtitle">At least %1$d digits, separate from your phone\'s PIN</string>

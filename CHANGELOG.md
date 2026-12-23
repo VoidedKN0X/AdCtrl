@@ -4,6 +4,13 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.26.1 (2026-12-23)
+
+Checked on a phone before this release was published: a test build of this version with a made-up AdGuard Home, not a real one. After the update from 0.26.0 with an app lock, the sign-in was still there and the numbers loaded. "Forgot PIN?", with the app stopped right after confirming, left none of the app's files behind. Not tried on a phone: confirming the reset with the phone's screen lock, and giving up a real push address at ntfy.
+
+### Changed
+- **"Forgot PIN?" erases everything AdCtrl keeps on the phone:** every server with its password, statistics, the push address and settings. Until now the push address and settings stayed behind. The page lists what goes and asks twice. The reset is written down first, and one that was cut off is finished at the next start. With push on, the push address is also given up at ntfy.
+
 ## v0.26.0 (2026-12-22)
 
 Checked on a phone before this release was published: the DNS settings page against a stand-in for AdGuard Home (the answer mode, own addresses, DNSSEC, the question before saving, and that only what was changed is sent), in four languages, light and dark, with large text and in landscape. Not checked against a real AdGuard Home.

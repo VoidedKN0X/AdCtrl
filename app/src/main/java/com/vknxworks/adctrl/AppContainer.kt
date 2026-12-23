@@ -5,6 +5,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.vknxworks.adctrl.data.api.WriteGuard
+import com.vknxworks.adctrl.data.lock.LockReset
 import com.vknxworks.adctrl.data.lock.LockVault
 import com.vknxworks.adctrl.data.notify.CheckStore
 import com.vknxworks.adctrl.data.notify.Notifier
@@ -127,20 +128,27 @@ class AppContainer(val context: Context) {
         settings.update { it.copy(lockChanges = false) }
     }
 
-    /** "Forgot PIN?": the sealed passwords can't be read any more, so remove every server and start over. */
-    suspend fun forgetEverything() {
-        withContext(Dispatchers.IO) {
-            serverStore.servers.value.forEach { overview.forget(it.id) }
-            serverStore.removeAll()
-            com.vknxworks.adctrl.data.timed.PauseSecrets.clearAll(context)
-            CheckStore.forgetAll(context)
-        }
-        Notifier.cancelAll(context)
-        sessions.forgetSecrets()
-        vault.disable()
-        AppLock.markUnlocked()
-        locked.value = false
-        settings.update { it.copy(lockChanges = false) }
+    /**
+     * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so everything the app
+     * keeps in its own storage is erased with it (Android does that in one go and closes the app). Nothing outside
+     * that storage is touched.
+     * It is written down before anything goes and finished at the next start when it is cut off ([LockReset]).
+     */
+    fun resetLock() {
+        appScope.launch { runReset() }
+    }
+
+    /** At the start, before anything is shown: finishes a reset that was cut off. */
+    fun finishReset() {
+        if (vault.unfinishedReset != null) appScope.launch { runReset() }
+    }
+
+    private suspend fun runReset() {
+        // The push address stops working before it's forgotten here.
+        vault.startReset(LockReset.ERASE)
+        runCatching { com.vknxworks.adctrl.data.notify.Push.unregister(context) }
+        val ok = LockReset.run(vault, LockReset.ERASE, eraseAll = { LockReset.eraseApp(context) }) { error("AdCtrl erases everything") }
+        if (!ok) LockReset.tellFailed(context)
     }
 
     /** Locked: wipe the key and every decrypted password from memory; requests wait until unlocked. */

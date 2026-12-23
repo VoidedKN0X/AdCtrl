@@ -1,5 +1,8 @@
 package com.vknxworks.adctrl.ui.components
 
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,7 +35,7 @@ fun ConfirmDialog(
         text = {
             // No other app's floating window over a destructive confirmation.
             ShieldDialogWindow(sensitiveData = lockDialog)
-            Text(body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(body, Modifier.verticalScroll(rememberScrollState()), color = MaterialTheme.colorScheme.onSurfaceVariant)
         },
         confirmButton = {
             CtrlTextButton(onClick = onConfirm) {
