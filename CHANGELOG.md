@@ -4,6 +4,21 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.26.2 (2026-12-24)
+
+Checked before this release was published, on a Samsung Galaxy S9 with a made-up AdGuard Home. A build like the released one, updated from 0.26.1 with the app lock on: the PIN and the login were kept, also after a restart, and a wrong PIN was refused; the "Search the query log" shortcut opened behind the lock, with the cursor in the search field. A test build with made-up failures of the secure keys and a made-up fingerprint: with the PIN's key failing, nothing on the phone changed, and the PIN worked again once the key did; the fingerprint opened the lock and a new PIN was chosen; with the fingerprint failing too, the reset kept the server, and AdCtrl asked for its password again, which then worked. Not tried with AdCtrl: a phone that really lost its key, a real fingerprint, the reset with a real screen lock, a real AdGuard Home, a device's pause with the secure storage failing, and the new pages in Dutch, German and French.
+
+### Fixed
+- **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. AdCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again. Without a fingerprint, the phone's screen lock lets you reset the lock and keep your servers and settings. If the secure storage only didn't answer, it says that instead of counting a wrong try.
+- **A saved password that can't be opened is never thrown away.** It stays exactly as it was saved until you type it again, and nothing is sent to AdGuard Home without it.
+- The "Search the query log" shortcut puts the cursor in the search field.
+- A device's pause only starts when the phone can also end it.
+
+### Security
+- New keys for the PIN and your password are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
+- What the Overview keeps on the phone to open faster is never saved unencrypted any more. Without a key it isn't saved.
+- The PIN's key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+
 ## v0.26.1 (2026-12-23)
 
 Checked on a phone before this release was published: a test build of this version with a made-up AdGuard Home, not a real one. After the update from 0.26.0 with an app lock, the sign-in was still there and the numbers loaded. "Forgot PIN?", with the app stopped right after confirming, left none of the app's files behind. Not tried on a phone: confirming the reset with the phone's screen lock, and giving up a real push address at ntfy.
