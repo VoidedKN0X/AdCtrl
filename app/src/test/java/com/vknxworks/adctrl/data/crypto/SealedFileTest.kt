@@ -103,14 +103,19 @@ class SealedFileTest {
     }
 
     @Test
-    fun cacheWithoutAKeyWritesOrdinaryFilesAsBefore() {
+    fun cacheWithoutAKeySavesNothing() {
         val keyDir = tempDir()
-        val cache = SealedCache(DataKeyStore(keyDir, FakeWrapper(broken = true)))
-        val file = File(tempDir(), "a.json")
-        cache.write(file, json)
-        assertArrayEquals(json, file.readBytes())
-        assertArrayEquals(json, cache.read(file))
+        val dir = tempDir()
+        val file = File(dir, "a.json")
+        val broken = SealedCache(DataKeyStore(keyDir, FakeWrapper(broken = true)) { })
+        broken.write(file, json)
+        assertEquals(0, dir.list()!!.size)
         assertFalse(File(keyDir, DataKeyStore.FILE).exists())
+        // What was saved before stays as it was, sealed.
+        SealedCache(DataKeyStore(keyDir, FakeWrapper())).write(file, json)
+        val sealed = file.readBytes()
+        broken.write(file, "other".toByteArray())
+        assertArrayEquals(sealed, file.readBytes())
     }
 
     @Test

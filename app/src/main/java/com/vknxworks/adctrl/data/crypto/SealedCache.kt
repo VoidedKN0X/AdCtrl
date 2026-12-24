@@ -9,8 +9,7 @@ import java.io.File
  * - [read] takes sealed and ordinary files alike. A sealed file that can't be opened (the key is gone or the
  *   file is damaged) counts as "nothing saved": it is deleted and the app makes it again. When the phone's secure
  *   storage only didn't answer, the file stays;
- * - [write] seals when there is a data key (one is made the first time) and writes an ordinary file, as before
- *   encryption, when there is none;
+ * - [write] seals (the data key is made the first time) and saves nothing when there is no key;
  * - [sealAll] turns the ordinary files left by an older version into sealed ones, each through
  *   [SealedFile.sealInPlace], so a file is always either the old one or the sealed one.
  *
@@ -39,12 +38,14 @@ class SealedCache(private val keys: DataKeyStore) {
         return plain
     }
 
-    /** Saves [plain] in [file], sealed when there is a data key. Throws when the file can't be written. */
+    /**
+     * Saves [plain] in [file], sealed. Without a data key nothing is saved: never an ordinary file instead. Throws when the
+     * file can't be written.
+     */
     @Synchronized
     fun write(file: File, plain: ByteArray) {
-        val key = keys.get()
-        val sealed = if (key == null) null else SealedFile.sealChecked(key, plain)
-        SealedFile.writeAtomic(file, File(file.path + TMP), sealed ?: plain)
+        val key = keys.get() ?: return
+        SealedFile.writeAtomic(file, File(file.path + TMP), SealedFile.sealChecked(key, plain) ?: return)
     }
 
     /**
