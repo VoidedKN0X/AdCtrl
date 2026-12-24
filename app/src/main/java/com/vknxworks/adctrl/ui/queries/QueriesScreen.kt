@@ -129,10 +129,11 @@ fun QueriesScreen() {
     LaunchedEffect(shortcut, covered) {
         val action = shortcut ?: return@LaunchedEffect
         if (covered || action == ShortcutAction.PAUSE) return@LaunchedEffect
+        if (action == ShortcutAction.SEARCH) delay(300)
+        // Taken only after the wait: taking it starts this effect again, which would end the wait before the cursor is set.
         c.pendingShortcut.value = null
         when (action) {
             ShortcutAction.SEARCH -> {
-                delay(300)
                 runCatching { searchFocus.requestFocus() }
             }
             ShortcutAction.BLOCKED -> c.queries.setSearch(c.queries.state.value.search.copy(filter = QueryFilter.BLOCKED))
