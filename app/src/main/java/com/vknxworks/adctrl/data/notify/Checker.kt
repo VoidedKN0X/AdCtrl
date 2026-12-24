@@ -153,7 +153,7 @@ class Checker(private val context: Context) {
         if (settings.on(NotifyEvent.UNREACHABLE) && count >= 2) {
             active = keep + key
             if (key !in prev.active) {
-                val signIn = e is AghError.Unauthorized
+                val signIn = e is AghError.Unauthorized || e is AghError.LoginLost
                 post += Alert(
                     key, NotifyEvent.UNREACHABLE, Severity.WARNING,
                     s(if (signIn) R.string.nt_signin_title else R.string.nt_unreachable_title, server.name),

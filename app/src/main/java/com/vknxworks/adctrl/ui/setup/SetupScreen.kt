@@ -178,7 +178,11 @@ fun SetupScreen(editId: String? = null, onDone: () -> Unit, onCancel: (() -> Uni
 
     fun save() {
         val result = connected ?: return
-        c.sessions.add(result.server.copy(readOnly = readOnly), result.secrets)
+        if (runCatching { c.sessions.add(result.server.copy(readOnly = readOnly), result.secrets) }.isFailure) {
+            connected = null
+            error = context.getString(R.string.setup_not_saved)
+            return
+        }
         c.allowlist.endSetup()
         onDone()
     }
@@ -212,6 +216,11 @@ fun SetupScreen(editId: String? = null, onDone: () -> Unit, onCancel: (() -> Uni
                         Spacer(Modifier.height(20.dp))
                         Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.headlineLarge)
                         Spacer(Modifier.height(8.dp))
+                        // An empty list because the saved one can't be read is not the same as no servers.
+                        if (c.serverStore.damaged) {
+                            Text(stringResource(R.string.servers_damaged), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                            Spacer(Modifier.height(8.dp))
+                        }
                         Text(stringResource(R.string.setup_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

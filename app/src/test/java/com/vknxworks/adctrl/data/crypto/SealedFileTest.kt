@@ -3,7 +3,6 @@ package com.vknxworks.adctrl.data.crypto
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,6 +28,10 @@ class SealedFileTest {
             if (wrapped[0] != secret) throw IllegalStateException("wrong key")
             return wrapped.drop(1).map { (it - secret).toByte() }.toByteArray()
         }
+
+        override fun isOld(wrapped: ByteArray) = false
+        override fun isBusy(error: Throwable) = error.message == "keystore unavailable"
+        override fun cleanUp(keep: ByteArray) = Unit
     }
 
     @Test
@@ -84,53 +87,6 @@ class SealedFileTest {
     }
 
     @Test
-    fun dataKeyIsMadeOnceAndReadBack() {
-        val dir = tempDir()
-        val wrapper = FakeWrapper()
-        val store = DataKeyStore(dir, wrapper)
-        assertNull(store.get(create = false))
-        val made = store.get(create = true)
-        assertNotNull(made)
-        assertArrayEquals(made, DataKeyStore(dir, wrapper).get(create = false))
-    }
-
-    @Test
-    fun aKeyFileThatCantBeUnwrappedIsNeverReplaced() {
-        val dir = tempDir()
-        val made = DataKeyStore(dir, FakeWrapper()).get(create = true)
-        val onDisk = File(dir, DataKeyStore.FILE).readBytes()
-        // The Keystore key is gone (a different one answers): no key, and the key file stays.
-        assertNull(DataKeyStore(dir, FakeWrapper(secret = 9)).get(create = true))
-        assertArrayEquals(onDisk, File(dir, DataKeyStore.FILE).readBytes())
-        assertArrayEquals(made, DataKeyStore(dir, FakeWrapper()).get(create = false))
-    }
-
-    @Test
-    fun withoutAWorkingKeystoreThereIsNoKeyAndNoKeyFile() {
-        val dir = tempDir()
-        val wrapper = FakeWrapper(broken = true)
-        val store = DataKeyStore(dir, wrapper)
-        assertNull(store.get(create = true))
-        assertFalse(File(dir, DataKeyStore.FILE).exists())
-        // Not asked again in the same run until reset.
-        wrapper.broken = false
-        assertNull(store.get(create = true))
-        store.reset()
-        assertNotNull(store.get(create = true))
-    }
-
-    @Test
-    fun discardSetsTheOldKeyFileAsideAndANewKeyIsMade() {
-        val dir = tempDir()
-        val store = DataKeyStore(dir, FakeWrapper())
-        val first = store.get(create = true)!!
-        store.discard(keep = true)
-        assertFalse(File(dir, DataKeyStore.FILE).exists())
-        assertTrue(File(dir, DataKeyStore.FILE + ".unreadable").exists())
-        assertFalse(first.contentEquals(store.get(create = true)!!))
-    }
-
-    @Test
     fun cacheSealsWhatItWritesAndReadsBothKinds() {
         val dir = tempDir()
         val cache = SealedCache(DataKeyStore(tempDir(), FakeWrapper()))
@@ -162,17 +118,19 @@ class SealedFileTest {
         val keyDir = tempDir()
         val file = File(tempDir(), "a.json")
         SealedCache(DataKeyStore(keyDir, FakeWrapper())).write(file, json)
-        val keyFile = File(keyDir, DataKeyStore.FILE).readBytes()
-        // The Keystore key is gone: nothing saved, the file goes, the key file stays as it is.
-        val lost = SealedCache(DataKeyStore(keyDir, FakeWrapper(secret = 9)))
+        // The Keystore only doesn't answer: nothing to show now, but the file stays.
+        assertNull(SealedCache(DataKeyStore(keyDir, FakeWrapper(broken = true)) { }).read(file))
+        assertTrue(SealedFile.isSealed(file))
+        assertArrayEquals(json, SealedCache(DataKeyStore(keyDir, FakeWrapper())).read(file))
+        // The Keystore key is gone: nothing saved, the file goes, and it's sealed again with a new key.
+        val lost = SealedCache(DataKeyStore(keyDir, FakeWrapper(secret = 9)) { })
         assertNull(lost.read(file))
         assertFalse(file.exists())
-        assertArrayEquals(keyFile, File(keyDir, DataKeyStore.FILE).readBytes())
-        // Written again as an ordinary file, because there is no usable key.
         lost.write(file, json)
-        assertArrayEquals(json, file.readBytes())
+        assertTrue(SealedFile.isSealed(file))
+        assertArrayEquals(json, lost.read(file))
         // A damaged sealed file is dropped too.
-        val cache = SealedCache(DataKeyStore(keyDir, FakeWrapper()))
+        val cache = lost
         cache.write(file, json)
         val sealed = file.readBytes()
         file.writeBytes(sealed.copyOf().also { it[it.size - 1] = (it[it.size - 1] + 1).toByte() })

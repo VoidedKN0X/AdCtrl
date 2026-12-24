@@ -12,6 +12,7 @@ fun errorMessage(context: Context, e: Throwable, host: String): String {
         is AghError.UntrustedCertificate -> context.getString(R.string.error_untrusted_cert, host)
         is AghError.PinMismatch -> context.getString(R.string.error_pin_mismatch, host)
         is AghError.Unauthorized -> context.getString(R.string.error_bad_login)
+        is AghError.LoginLost -> context.getString(if (e.busy) R.string.error_login_busy else R.string.error_login_lost, host)
         is AghError.Forbidden -> context.getString(R.string.error_forbidden)
         is AghError.NotAdGuard -> context.getString(R.string.error_not_adguard, host)
         is AghError.Redirect -> if (e.location.isNullOrBlank()) context.getString(R.string.error_redirect, host)

@@ -27,6 +27,12 @@ sealed class AghError(val detail: String? = null, cause: Throwable? = null) : IO
     /** 401: wrong username or password, or sign-ins are temporarily blocked after failed attempts. */
     class Unauthorized : AghError(null)
 
+    /**
+     * The saved password can't be opened on this phone (any more); nothing was sent. [busy]: the phone's secure
+     * storage didn't answer, so trying again can help.
+     */
+    class LoginLost(val busy: Boolean) : AghError(null)
+
     /** 403: signed in, but AdGuard Home refused this request. */
     class Forbidden(detail: String?) : AghError(detail)
 

@@ -6,6 +6,7 @@ import com.vknxworks.adctrl.data.api.AghVersion
 import com.vknxworks.adctrl.data.api.ServerStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -106,7 +107,7 @@ class Sessions(
     fun backgroundClient(server: Server): AghClient = AghClient(
         server,
         baseHttp,
-        secrets = { store.secrets(server.id) },
+        secrets = { store.secrets(server.id, wait = true) },
         isReadOnly = { true },
     )
 
@@ -119,7 +120,7 @@ class Sessions(
     fun timedClient(server: Server): AghClient = AghClient(
         server,
         baseHttp,
-        secrets = { store.secrets(server.id) },
+        secrets = { store.secrets(server.id, wait = true) },
         isReadOnly = { store.servers.value.firstOrNull { it.id == server.id }?.readOnly ?: true },
         confirmWrites = false,
     )
@@ -141,7 +142,7 @@ class Sessions(
     fun sealedNow(id: String): Boolean = store.sealedNow(id)
 
     private fun cachedSecrets(id: String): ServerSecrets =
-        secretCache[id] ?: store.secrets(id).also { if (it.password.isNotEmpty() && !locked.value) secretCache[id] = it }
+        secretCache[id] ?: store.secrets(id, wait = true).also { if (it.password.isNotEmpty() && !locked.value) secretCache[id] = it }
 
     /** The app locked: drop every decrypted password from memory. */
     fun forgetSecrets() = secretCache.clear()
@@ -156,22 +157,31 @@ class Sessions(
         }
         _connection.value = _connection.value.copy(loading = true)
         statusJob = scope.launch {
-            try {
-                val status = current.client.status()
-                val version = AghVersion.parse(status.version)
-                if (status.version != current.server.version) {
-                    store.update(current.server.id) { it.copy(version = status.version) }
-                }
-                _connection.value = Connection(
-                    status = status,
-                    version = version,
-                    loading = false,
-                    error = if (version.supported) null else AghError.TooOld(status.version),
-                )
-            } catch (e: AghError) {
-                _connection.value = _connection.value.copy(loading = false, error = e)
+            // The secure storage is sometimes busy right after the phone starts: asked again by itself for a while.
+            for (wait in listOf(2_000L, 10_000L, 60_000L, 0L)) {
+                val error = loadStatus(current) ?: break
+                if (wait == 0L || (error as? AghError.LoginLost)?.busy != true) break
+                delay(wait)
             }
         }
+    }
+
+    private suspend fun loadStatus(current: ActiveServer): AghError? = try {
+        val status = current.client.status()
+        val version = AghVersion.parse(status.version)
+        if (status.version != current.server.version) {
+            store.update(current.server.id) { it.copy(version = status.version) }
+        }
+        _connection.value = Connection(
+            status = status,
+            version = version,
+            loading = false,
+            error = if (version.supported) null else AghError.TooOld(status.version),
+        )
+        null
+    } catch (e: AghError) {
+        _connection.value = _connection.value.copy(loading = false, error = e)
+        e
     }
 
     /** A screen fetched the active server's status itself: share it, so the connection card stays current. */
@@ -188,6 +198,7 @@ class Sessions(
         _connection.value = _connection.value.copy(loading = false, error = e)
     }
 
+    /** Throws when the password can't be saved; nothing changed then. */
     fun add(server: Server, secrets: ServerSecrets): Server {
         val saved = if (server.id.isBlank()) server.copy(id = UUID.randomUUID().toString()) else server
         store.saveSecrets(saved.id, secrets)

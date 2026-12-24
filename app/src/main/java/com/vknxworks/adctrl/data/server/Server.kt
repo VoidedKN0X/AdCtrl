@@ -46,7 +46,13 @@ data class Server(
 }
 
 /** The password for one server. Persisted encrypted by [ServerStore]. */
-data class ServerSecrets(val password: String = "") {
+data class ServerSecrets(
+    val password: String = "",
+    /** There is a saved password, but it can't be opened on this phone now; [password] is empty. */
+    val unreadable: Boolean = false,
+    /** That is only because the phone's secure storage didn't answer, so it may open soon. */
+    val busy: Boolean = false,
+) {
     /** Never prints the password, should this object end up in a log or error message. */
     override fun toString(): String = "ServerSecrets(redacted)"
 }

@@ -146,7 +146,9 @@ class AghClient(
         if (write && isReadOnly()) throw AghError.ReadOnly()
         awaitUnlocked()
         if (write && confirmWrites && !WriteGuard.check()) throw AghError.Cancelled()
-        val auth = Credentials.basic(server.username, secrets().password, Charsets.UTF_8)
+        val saved = secrets()
+        if (saved.unreadable) throw AghError.LoginLost(saved.busy)
+        val auth = Credentials.basic(server.username, saved.password, Charsets.UTF_8)
         return withContext(Dispatchers.IO) {
             val requestBody = when {
                 method == "GET" -> null

@@ -114,8 +114,8 @@ class TimedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             when (kind) {
                 KIND_PAUSE -> pause(serverId, if (sealed) null else c.sessions.timedClient(server))
                 else -> {
-                    // Sealed by the app lock: sign in with the copy kept for this job only (see PauseSecrets).
-                    val api = if (!sealed) {
+                    // Sealed by the app lock, or it can't be opened any more: sign in with the copy kept for this job only (see PauseSecrets).
+                    val api = if (!sealed && !c.serverStore.secrets(serverId, wait = true).unreadable) {
                         c.sessions.timedClient(server)
                     } else {
                         PauseSecrets.read(applicationContext, serverId)?.let { c.sessions.pauseEndClient(server, it) }
@@ -129,7 +129,8 @@ class TimedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             if (kind == KIND_PAUSE) pauseFailed(serverId, "failed", retry = true) else resumeRetryOrGiveUp(server)
         } catch (e: Exception) {
             if (kind == KIND_PAUSE) {
-                pauseFailed(serverId, "failed", retry = false)
+                // The phone's secure storage only didn't answer: again a little later.
+                pauseFailed(serverId, "failed", retry = e is AghError.LoginLost && e.busy)
             } else {
                 PauseStuck.notify(applicationContext, server)
                 Result.failure()

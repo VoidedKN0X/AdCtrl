@@ -162,7 +162,9 @@ fun ClientPauseGroup(client: String, readOnly: Boolean, onMessage: (String) -> U
                         withContext(Dispatchers.IO) {
                             // The job must be able to sign in even when AdCtrl is locked then and the normal
                             // password is sealed by the app lock: keep a copy for that job only.
-                            PauseSecrets.save(context, id, c.serverStore.secrets(id).password)
+                            val saved = PauseSecrets.save(context, id, c.serverStore.secrets(id, wait = true).password)
+                            // Nobody could end the pause then, so it doesn't start either.
+                            if (!saved && c.sealing()) throw AghError.LoginLost(busy = true)
                         }
                         // For the pause that ends first (another device's may end before this one).
                         val next = ClientPause.nextEnd(updated) ?: end

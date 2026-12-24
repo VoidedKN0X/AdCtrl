@@ -45,7 +45,7 @@ fun ConnectionBanner(modifier: Modifier = Modifier) {
     val server = active?.server ?: return
     val error = connection.error ?: return
 
-    val needsSetup = error is AghError.PinMismatch || error is AghError.Unauthorized ||
+    val needsSetup = error is AghError.PinMismatch || error is AghError.Unauthorized || (error is AghError.LoginLost && !error.busy) ||
         error is AghError.UntrustedCertificate || error is AghError.Redirect || error is AghError.CleartextRefused
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -73,7 +73,7 @@ fun ConnectionBanner(modifier: Modifier = Modifier) {
                             stringResource(
                                 when (error) {
                                     is AghError.PinMismatch, is AghError.UntrustedCertificate -> R.string.check_again
-                                    is AghError.Unauthorized -> R.string.sign_in_again
+                                    is AghError.Unauthorized, is AghError.LoginLost -> R.string.sign_in_again
                                     else -> R.string.edit_server
                                 },
                             ),
