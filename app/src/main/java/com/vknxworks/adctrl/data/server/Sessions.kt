@@ -212,11 +212,8 @@ class Sessions(
 
     fun switchTo(id: String) = store.setActive(id)
 
-    /** Throws when that can't be saved; nothing changed then. */
-    fun remove(id: String) {
-        store.remove(id)
-        secretCache.remove(id)
-    }
+    /** See [ServerStore.remove]. */
+    fun remove(id: String): Boolean = store.remove(id).also { secretCache.remove(id) }
 
     fun setReadOnly(id: String, readOnly: Boolean) = store.update(id) { it.copy(readOnly = readOnly) }
 

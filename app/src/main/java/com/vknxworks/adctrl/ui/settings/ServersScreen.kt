@@ -131,9 +131,10 @@ fun ServersScreen() {
                 CtrlTextButton(onClick = {
                     removing = null
                     c.appScope.launch(Dispatchers.Main) {
-                        val gone = withContext(Dispatchers.IO) { runCatching { c.sessions.remove(server.id) }.isSuccess }
-                        if (gone) c.forgetServer(server.id)
-                        else Toast.makeText(context, context.getString(R.string.remove_not_saved, server.name), Toast.LENGTH_LONG).show()
+                        val all = withContext(Dispatchers.IO) { runCatching { c.sessions.remove(server.id) }.getOrNull() }
+                        if (all != null) c.forgetServer(server.id)
+                        val say = when (all) { null -> R.string.remove_not_saved; false -> R.string.remove_aside_left; true -> null }
+                        say?.let { Toast.makeText(context, context.getString(it, server.name), Toast.LENGTH_LONG).show() }
                     }
                 }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
             },
