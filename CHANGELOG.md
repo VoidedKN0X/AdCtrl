@@ -4,6 +4,15 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.26.3 (2026-12-25)
+
+Not checked on a phone yet.
+
+### Fixed
+- **A change is sent once.** When AdGuard Home had taken a request and the connection broke before its answer, AdCtrl's network library sent the request again by itself, so a rewrite could be added twice or an update started again. Now every change goes out once.
+- **No answer is no longer shown as "Can't reach the server".** When a change went out and no answer came, AdCtrl says that it isn't known whether it was done, also when you change several servers at once.
+- A scheduled pause and the end of a client's pause are still tried again later when no answer came: doing those twice changes nothing.
+
 ## v0.26.2 (2026-12-24)
 
 Checked before this release was published, on a Samsung Galaxy S9 with a made-up AdGuard Home. A build like the released one, updated from 0.26.1 with the app lock on: the PIN and the login were kept, also after a restart, and a wrong PIN was refused; the "Search the query log" shortcut opened behind the lock, with the cursor in the search field. A test build with made-up failures of the secure keys and a made-up fingerprint: with the PIN's key failing, nothing on the phone changed, and the PIN worked again once the key did; the fingerprint opened the lock and a new PIN was chosen; with the fingerprint failing too, the reset kept the server, and AdCtrl asked for its password again, which then worked. Not tried with AdCtrl: a phone that really lost its key, a real fingerprint, the reset with a real screen lock, a real AdGuard Home, a device's pause with the secure storage failing, and the new pages in Dutch, German and French.

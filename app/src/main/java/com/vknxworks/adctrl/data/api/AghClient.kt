@@ -150,23 +150,23 @@ class AghClient(
         if (saved.unreadable) throw AghError.LoginLost(saved.busy)
         val auth = Credentials.basic(server.username, saved.password, Charsets.UTF_8)
         return withContext(Dispatchers.IO) {
-            val requestBody = when {
+            // Everything but a GET goes out once: the library would send it again when the connection ends before the answer.
+            val once = when {
                 method == "GET" -> null
-                body == null -> ByteArray(0).toRequestBody(null)
-                else -> AghJson.encodeToString(JsonElement.serializer(), body).toByteArray(Charsets.UTF_8).toRequestBody(JSON_TYPE)
+                body == null -> Once()
+                else -> Once(AghJson.encodeToString(JsonElement.serializer(), body).toByteArray(Charsets.UTF_8).toRequestBody(JSON_TYPE))
             }
             val request = Request.Builder()
                 .url(url(path, query))
-                .method(method, requestBody)
+                .method(method, once)
                 .header("Authorization", auth)
                 .header("Accept", "application/json")
                 .build()
-            val response = try {
-                http.newCall(request).execute()
+            try {
+                http.newCall(request).execute().use { parse(it) }
             } catch (e: IOException) {
-                throw AghError.fromIo(e)
+                throw if (write && once?.sent == true && (e !is AghError || e is AghError.Unreachable)) AghError.NoAnswer(e) else AghError.fromIo(e)
             }
-            response.use { parse(it) }
         }
     }
 

@@ -191,7 +191,7 @@ fun OverviewScreen() {
             when {
                 failed.size == 1 && !all -> report(failed.first().second)
                 failed.isNotEmpty() -> snackbar.showSnackbar(
-                    context.getString(R.string.protection_failed_some, failed.joinToString(", ") { it.first.name }),
+                    com.vknxworks.adctrl.ui.components.failedOnSome(context, R.string.protection_failed_some, failed),
                 )
                 all -> snackbar.showSnackbar(context.getString(if (pause == null) R.string.resumed_all else R.string.paused_all))
             }

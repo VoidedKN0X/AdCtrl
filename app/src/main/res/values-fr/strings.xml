@@ -97,6 +97,7 @@
     <string name="setup_not_saved">La connexion fonctionne, mais le stockage sécurisé du téléphone n\'a pas pu l\'enregistrer. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
     <string name="servers_damaged">La liste des serveurs enregistrée sur ce téléphone est illisible : elle est endommagée ou a été écrite par une version plus récente de AdCtrl. Elle reste enregistrée si vous ajoutez des serveurs ici. Si vous avez installé une ancienne version, mettez d\'abord AdCtrl à jour.</string>
     <string name="error_unreachable">Impossible de joindre %1$s. Vérifiez l’adresse et que votre téléphone est sur un réseau qui peut l’atteindre.</string>
+    <string name="error_no_answer">%1$s n’a pas répondu, on ne sait donc pas si cela a été fait. Actualisez et regardez d’abord.</string>
     <string name="error_untrusted_cert">Le certificat de %1$s n’est pas reconnu.</string>
     <string name="error_pin_mismatch">%1$s présente un certificat différent de celui auquel vous avez fait confiance. AdCtrl a interrompu la connexion pour protéger votre mot de passe.</string>
     <string name="error_bad_login">Nom d’utilisateur ou mot de passe incorrect. Après plusieurs mots de passe erronés (5 par défaut), AdGuard Home bloque les connexions depuis votre adresse pendant un moment (15 minutes par défaut), même avec le bon mot de passe.</string>

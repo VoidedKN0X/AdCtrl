@@ -215,7 +215,7 @@ private fun pluralStringResource(id: Int, count: Int): String = androidx.compose
 fun ruleResultMessage(context: Context, result: RuleResult, block: Boolean, domain: String): String {
     val failed = result.failed
     if (result.done.isEmpty() && failed.isNotEmpty()) return errorMessage(context, failed.first().second, failed.first().first.host)
-    if (failed.isNotEmpty()) return context.getString(R.string.rule_failed_some, failed.joinToString(", ") { it.first.name })
+    if (failed.isNotEmpty()) return com.vknxworks.adctrl.ui.components.failedOnSome(context, R.string.rule_failed_some, failed)
     return when (result.outcome) {
         RuleOutcome.REMOVED -> context.getString(if (block) R.string.rule_result_removed_allow else R.string.rule_result_removed_block, domain)
         RuleOutcome.REMOVED_AND_ADDED -> context.getString(if (block) R.string.rule_result_both_block else R.string.rule_result_both_unblock, domain)

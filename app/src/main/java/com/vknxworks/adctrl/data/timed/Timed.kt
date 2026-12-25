@@ -125,18 +125,23 @@ class TimedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: AghError.Unreachable) {
+        } catch (e: AghError) {
+            // No answer: a pause until the same time, or rules that are read first, can safely be sent again later.
+            if (e !is AghError.Unreachable && e !is AghError.NoAnswer) return failed(kind, server, e)
             if (kind == KIND_PAUSE) pauseFailed(serverId, "failed", retry = true) else resumeRetryOrGiveUp(server)
         } catch (e: Exception) {
-            if (kind == KIND_PAUSE) {
-                // The phone's secure storage only didn't answer: again a little later.
-                pauseFailed(serverId, "failed", retry = e is AghError.LoginLost && e.busy)
-            } else {
-                PauseStuck.notify(applicationContext, server)
-                Result.failure()
-            }
+            failed(kind, server, e)
         }
     }
+
+    private fun failed(kind: String, server: com.vknxworks.adctrl.data.server.Server, e: Exception): Result =
+        if (kind == KIND_PAUSE) {
+            // The phone's secure storage only didn't answer: again a little later.
+            pauseFailed(server.id, "failed", retry = e is AghError.LoginLost && e.busy)
+        } else {
+            PauseStuck.notify(applicationContext, server)
+            Result.failure()
+        }
 
     /** Ending a client pause didn't work this time: try again later, and after the last try say so in a notification. */
     private fun resumeRetryOrGiveUp(server: com.vknxworks.adctrl.data.server.Server): Result {

@@ -18,6 +18,9 @@ sealed class AghError(val detail: String? = null, cause: Throwable? = null) : IO
     /** No route, DNS failure, refused or timed out. */
     class Unreachable(cause: Throwable?) : AghError(null, cause)
 
+    /** A change went out and no answer came: it isn't known whether the server carried it out. */
+    class NoAnswer(cause: Throwable?) : AghError(null, cause)
+
     /** The certificate isn't trusted by the phone and hasn't been pinned. */
     class UntrustedCertificate(cause: Throwable?) : AghError(null, cause)
 

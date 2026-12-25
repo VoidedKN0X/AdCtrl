@@ -97,6 +97,7 @@
     <string name="setup_not_saved">Die Anmeldung funktioniert, aber der sichere Speicher des Telefons konnte sie nicht speichern. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Telefon neu.</string>
     <string name="servers_damaged">Die auf diesem Telefon gespeicherte Serverliste kann nicht gelesen werden: Sie ist beschädigt oder stammt von einer neueren Version von AdCtrl. Sie bleibt gespeichert, wenn du hier Server hinzufügst. Falls du eine ältere Version installiert hast, aktualisiere zuerst AdCtrl.</string>
     <string name="error_unreachable">%1$s ist nicht erreichbar. Prüfe die Adresse und ob dein Handy in einem Netzwerk ist, das ihn erreichen kann.</string>
+    <string name="error_no_answer">%1$s hat nicht geantwortet. Ob das ausgeführt wurde, ist nicht bekannt. Aktualisiere und sieh zuerst nach.</string>
     <string name="error_untrusted_cert">Dem Zertifikat von %1$s wird nicht vertraut.</string>
     <string name="error_pin_mismatch">%1$s zeigt ein anderes Zertifikat als das, dem du vertraut hast. AdCtrl hat die Verbindung abgebrochen, um dein Passwort zu schützen.</string>
     <string name="error_bad_login">Falscher Benutzername oder falsches Passwort. Nach mehreren falschen Passwörtern (standardmäßig 5) sperrt AdGuard Home Anmeldungen von deiner Adresse eine Weile (standardmäßig 15 Minuten), auch mit dem richtigen Passwort.</string>
