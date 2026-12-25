@@ -105,6 +105,8 @@ class TimedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         val serverId = inputData.getString(KEY_SERVER) ?: return Result.success()
         val kind = inputData.getString(KEY_KIND) ?: return Result.success()
         val server = c.sessions.servers.value.firstOrNull { it.id == serverId }
+        // The list can't be read now: that doesn't mean that the server is gone, so nothing of it is forgotten.
+        if (server == null && c.serverStore.damaged) return Result.retry()
         if (server == null) {
             ScheduledPauses.clear(applicationContext, serverId)
             return Result.success()

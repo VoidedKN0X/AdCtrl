@@ -78,6 +78,8 @@ class MainActivity : ComponentActivity() {
                     Box(if (covered) Modifier.fillMaxSize().clearAndSetSemantics { } else Modifier.fillMaxSize()) { AppRoot() }
                     // The app lock: lock screen, PIN screens and "Confirm changes".
                     AppLockOverlay()
+                    // Not over the lock or a PIN screen.
+                    if (!covered) com.vknxworks.adctrl.ui.components.SettingsNotice(c.settings.safe)
                 }
             }
         }

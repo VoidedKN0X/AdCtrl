@@ -1,5 +1,6 @@
 package com.vknxworks.adctrl.ui.settings
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import com.vknxworks.adctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.adctrl.ui.components.CtrlTextButton
@@ -41,6 +42,9 @@ import com.vknxworks.adctrl.ui.nav.AddServerRoute
 import com.vknxworks.adctrl.ui.nav.EditServerRoute
 import com.vknxworks.adctrl.ui.nav.LocalNavigator
 import com.vknxworks.adctrl.ui.theme.Health
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** One line about a server: user, version and how the connection is secured. */
 @Composable
@@ -59,7 +63,8 @@ fun serverSummary(server: Server): String = listOfNotNull(
 /** All saved servers: switch between them, change one, set read-only mode, or remove one. */
 @Composable
 fun ServersScreen() {
-    val c = LocalContext.current.container
+    val context = LocalContext.current
+    val c = context.container
     val nav = LocalNavigator.current
     val servers by c.sessions.servers.collectAsStateWithLifecycle()
     val active by c.sessions.active.collectAsStateWithLifecycle()
@@ -125,8 +130,11 @@ fun ServersScreen() {
             confirmButton = {
                 CtrlTextButton(onClick = {
                     removing = null
-                    c.sessions.remove(server.id)
-                    c.forgetServer(server.id)
+                    c.appScope.launch(Dispatchers.Main) {
+                        val gone = withContext(Dispatchers.IO) { runCatching { c.sessions.remove(server.id) }.isSuccess }
+                        if (gone) c.forgetServer(server.id)
+                        else Toast.makeText(context, context.getString(R.string.remove_not_saved, server.name), Toast.LENGTH_LONG).show()
+                    }
                 }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { CtrlTextButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },

@@ -102,6 +102,7 @@
     <string name="remove_server">Remove server</string>
     <string name="remove_server_title">Remove %1$s?</string>
     <string name="remove_server_body">AdCtrl forgets this server and deletes its saved password from the phone. Nothing changes on the server itself.</string>
+    <string name="remove_not_saved">%1$s couldn\'t be removed: this phone couldn\'t save that. Nothing was changed. Check whether the storage is full.</string>
     <string name="read_only_mode">Read-only mode</string>
     <string name="read_only_mode_subtitle">Hide every action that changes something on this server, and refuse to send one</string>
 
@@ -1083,4 +1084,13 @@
     <string name="dns_ecs_sub">Tell upstream servers part of the client\'s address, for a nearer download server; less private</string>
     <string name="dns_no_ipv6">Don\'t resolve IPv6 addresses</string>
     <string name="dns_no_ipv6_sub">Leave IPv6 addresses out of every answer</string>
+    <string name="settings_unreadable">Your settings can\'t be read</string>
+    <string name="settings_unreadable_body">The file with your settings is damaged or empty. Nothing was changed. Until it can be read, the standard settings count, with everything that hides or protects something turned on, and changes to settings aren\'t saved.</string>
+    <string name="settings_unreadable_try_again">Try again</string>
+    <string name="settings_unreadable_start_over">Start over</string>
+    <string name="settings_unreadable_still">The settings still can\'t be read.</string>
+    <string name="settings_unreadable_sure">Start over with the standard settings?</string>
+    <string name="settings_unreadable_sure_body">Your own settings have to be made again. Options such as \"Hide in screenshots\" will be off. The damaged file is kept.</string>
+    <string name="settings_unreadable_back">Back</string>
+    <string name="settings_unreadable_failed">That didn\'t work.</string>
 </resources>

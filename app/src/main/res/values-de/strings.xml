@@ -87,6 +87,7 @@
     <string name="remove_server">Server entfernen</string>
     <string name="remove_server_title">%1$s entfernen?</string>
     <string name="remove_server_body">AdCtrl vergisst diesen Server und löscht sein gespeichertes Passwort vom Handy. Am Server selbst ändert sich nichts.</string>
+    <string name="remove_not_saved">%1$s konnte nicht entfernt werden: Dieses Telefon konnte das nicht speichern. Es wurde nichts geändert. Prüfe, ob der Speicher voll ist.</string>
     <string name="read_only_mode">Nur-Lesen-Modus</string>
     <string name="read_only_mode_subtitle">Alle Aktionen ausblenden, die etwas an diesem Server ändern, und keine davon senden</string>
     <string name="connection_problem">Verbindungsproblem</string>
@@ -1008,4 +1009,13 @@
     <string name="dns_ecs_sub">Upstream-Servern einen Teil der Client-Adresse mitteilen, für einen näheren Download-Server; weniger privat</string>
     <string name="dns_no_ipv6">Keine IPv6-Adressen auflösen</string>
     <string name="dns_no_ipv6_sub">IPv6-Adressen in jeder Antwort weglassen</string>
+    <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
+    <string name="settings_unreadable_body">Die Datei mit deinen Einstellungen ist beschädigt oder leer. Es wurde nichts geändert. Solange sie nicht gelesen werden kann, gelten die Standardeinstellungen, wobei alles eingeschaltet ist, was etwas verbirgt oder schützt, und Änderungen an Einstellungen werden nicht gespeichert.</string>
+    <string name="settings_unreadable_try_again">Erneut versuchen</string>
+    <string name="settings_unreadable_start_over">Neu beginnen</string>
+    <string name="settings_unreadable_still">Die Einstellungen können immer noch nicht gelesen werden.</string>
+    <string name="settings_unreadable_sure">Mit den Standardeinstellungen neu beginnen?</string>
+    <string name="settings_unreadable_sure_body">Deine eigenen Einstellungen musst du neu vornehmen. Optionen wie „In Screenshots verbergen“ sind dann aus. Die beschädigte Datei wird aufbewahrt.</string>
+    <string name="settings_unreadable_back">Zurück</string>
+    <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
 </resources>

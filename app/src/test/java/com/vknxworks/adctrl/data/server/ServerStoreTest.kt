@@ -1,6 +1,9 @@
 package com.vknxworks.adctrl.data.server
 
 import android.content.SharedPreferences
+import com.vknxworks.adctrl.data.lock.TwicePrefs
+import java.io.File
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -100,9 +103,106 @@ class ServerStoreTest {
         assertEquals("x$list", map.entries.single { it.key.startsWith("servers_unreadable_") }.value)
         assertEquals("old:t1", map["secret_a_password"])
     }
+
+    // On the phone: two files. Android reads a broken one as an empty one, without a word.
+    private val dir = java.nio.file.Files.createTempDirectory("servers").toFile()
+    private val xml = File(dir, "shared_prefs/servers.xml").apply { parentFile!!.mkdirs() }
+    private val copy = File(dir, "no_backup/servers.copy")
+
+    @After fun clean() { dir.deleteRecursively() }
+
+    private fun start() = ServerStore(TwicePrefs(FakePrefs(map), xml, copy, null) { it.run() }, box, lock) { seal }
+    private fun damage() { map.clear(); xml.writeText("\u0000\u0000") }
+
+    @Test fun theServersComeBackFromTheCopy() {
+        assertEquals("Home", start().servers.value.single().name)
+        damage()
+        val s = start()
+        assertFalse(s.damaged)
+        assertEquals("Home", s.servers.value.single().name)
+        assertEquals("t1", s.secrets("a").password)
+    }
+
+    @Test fun withBothDamagedItIsNotNoServers() {
+        start()
+        val whole = copy.readText()
+        damage()
+        copy.writeText("x")
+        val s = start()
+        assertTrue(s.damaged && s.unread)
+        assertEquals(emptyList<Server>(), s.servers.value)
+        s.applySealing(false)
+        s.setActive(null)
+        assertEquals("not written over", "x", copy.readText())
+        assertFalse(s.readAgain())
+        copy.writeText(whole)
+        assertTrue(s.readAgain())
+        assertFalse(s.damaged)
+        assertEquals("a", s.activeId.value)
+        assertEquals("t1", start().secrets("a").password)
+    }
+
+    @Test fun aNewServerAfterThatPutsTheOldFilesAside() {
+        start()
+        damage()
+        copy.writeText("x")
+        val s = start()
+        s.saveSecrets("b", ServerSecrets(password = "other"))
+        s.save(Server(id = "b", name = "New", url = "https://other.example.org", username = "admin"))
+        s.setActive("b")
+        assertFalse(s.damaged)
+        assertEquals(listOf("New"), start().servers.value.map { it.name })
+        assertEquals("other", start().secrets("b").password)
+        assertTrue(copy.parentFile!!.listFiles()!!.any { ".unreadable-" in it.name && it.readText() == "x" })
+    }
+
+    /** They came back while the new one was being added: both are there. */
+    @Test fun aNewServerNeverHidesServersThatAreBack() {
+        start()
+        val whole = copy.readText()
+        damage()
+        copy.writeText("x")
+        val s = start()
+        copy.writeText(whole)
+        s.saveSecrets("b", ServerSecrets(password = "other"))
+        s.save(Server(id = "b", name = "New", url = "https://other.example.org", username = "admin"))
+        assertEquals(listOf("Home", "New"), start().servers.value.map { it.name })
+        assertEquals("t1", start().secrets("a").password)
+    }
+
+    @Test fun forgettingTakesEverythingAlong() {
+        start()
+        damage()
+        val s = start()
+        s.removeAll()
+        assertEquals(emptyList<Server>(), start().servers.value)
+        assertEquals(listOf("servers.copy"), copy.parentFile!!.list()!!.toList())
+    }
+
+    /** A full phone: it is still there, now and at the next start, and isn't deleted by a later save either. */
+    @Test fun removingThatCouldNotBeSavedChangesNothing() {
+        start()
+        val prefs = FakePrefs(map)
+        val s = ServerStore(TwicePrefs(prefs, xml, copy, null) { it.run() }, box, lock) { seal }
+        val inTheWay = File(copy.path + ".tmp/x").apply { parentFile!!.mkdirs(); writeText("x") }
+        prefs.full = true
+        assertTrue(runCatching { s.remove("a") }.isFailure)
+        assertEquals("t1", s.secrets("a").password)
+        prefs.full = false
+        inTheWay.parentFile!!.deleteRecursively()
+        s.setActive("a")
+        for (it in listOf(s, start())) {
+            assertEquals("a", it.servers.value.single().id)
+            assertEquals("t1", it.secrets("a").password)
+        }
+        s.remove("a")
+        assertTrue(start().servers.value.isEmpty())
+        assertEquals("", start().secrets("a").password)
+    }
 }
 
 private class FakePrefs(private val map: MutableMap<String, Any?>) : SharedPreferences {
+    var full = false
     override fun getAll() = map.toMap()
     override fun getString(k: String, d: String?) = map[k] as String? ?: d
     @Suppress("UNCHECKED_CAST")
@@ -125,7 +225,7 @@ private class FakePrefs(private val map: MutableMap<String, Any?>) : SharedPrefe
         override fun putBoolean(k: String, v: Boolean) = put(k, v)
         override fun remove(k: String) = apply { next.remove(k) }
         override fun clear() = apply { next.clear() }
-        override fun commit(): Boolean { map.clear(); map.putAll(next); return true }
+        override fun commit(): Boolean { if (!full) { map.clear(); map.putAll(next) }; return !full }
         override fun apply() { commit() }
     }
 }

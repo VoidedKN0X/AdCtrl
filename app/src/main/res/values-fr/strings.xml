@@ -87,6 +87,7 @@
     <string name="remove_server">Supprimer le serveur</string>
     <string name="remove_server_title">Supprimer %1$s ?</string>
     <string name="remove_server_body">AdCtrl oublie ce serveur et supprime son mot de passe enregistré du téléphone. Rien ne change sur le serveur lui-même.</string>
+    <string name="remove_not_saved">%1$s n\'a pas pu être supprimé : ce téléphone n\'a pas pu l\'enregistrer. Rien n\'a été modifié. Vérifiez si le stockage est plein.</string>
     <string name="read_only_mode">Mode lecture seule</string>
     <string name="read_only_mode_subtitle">Masquer toute action qui modifie quelque chose sur ce serveur, et refuser d’en envoyer une</string>
     <string name="connection_problem">Problème de connexion</string>
@@ -1008,4 +1009,13 @@
     <string name="dns_ecs_sub">Transmettre une partie de l’adresse du client aux serveurs en amont, pour un serveur de téléchargement plus proche ; moins privé</string>
     <string name="dns_no_ipv6">Ne pas résoudre les adresses IPv6</string>
     <string name="dns_no_ipv6_sub">Omettre les adresses IPv6 de toutes les réponses</string>
+    <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
+    <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés.</string>
+    <string name="settings_unreadable_try_again">Réessayer</string>
+    <string name="settings_unreadable_start_over">Recommencer</string>
+    <string name="settings_unreadable_still">Les réglages ne peuvent toujours pas être lus.</string>
+    <string name="settings_unreadable_sure">Recommencer avec les réglages par défaut ?</string>
+    <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé.</string>
+    <string name="settings_unreadable_back">Retour</string>
+    <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
 </resources>

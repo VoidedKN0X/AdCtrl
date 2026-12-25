@@ -29,8 +29,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -54,7 +53,7 @@ class AppContainer(val context: Context) {
     val settings = SettingsRepository(context, appScope)
 
     /** Background checks and what they notify about. */
-    val notifySettings = NotifySettingsRepository(context, appScope)
+    val notifySettings = NotifySettingsRepository(context, settings.safe, appScope)
 
     /** The app lock's PIN, fingerprint key and the key that seals the saved passwords while locked. */
     val vault = LockVault(context, "adctrl")
@@ -136,7 +135,8 @@ class AppContainer(val context: Context) {
         withContext(Dispatchers.Default) { serverStore.applySealing(false) }
         vault.disable()
         locked.value = false
-        settings.update { it.copy(lockChanges = false) }
+        // The lock is off already, and without it this switch does nothing.
+        runCatching { settings.update { it.copy(lockChanges = false) } }
     }
 
     /**
@@ -156,7 +156,8 @@ class AppContainer(val context: Context) {
 
     private suspend fun runReset() {
         // The push address stops working before it's forgotten here.
-        vault.startReset(LockReset.ERASE)
+        // Can't be written down (a full phone): nothing is touched, and the lock stays on.
+        if (runCatching { vault.startReset(LockReset.ERASE) }.isFailure) return LockReset.tellFailed(context)
         runCatching { com.vknxworks.adctrl.data.notify.Push.unregister(context) }
         val ok = LockReset.run(vault, LockReset.ERASE, eraseAll = { LockReset.eraseApp(context) }) { error("AdCtrl erases everything") }
         if (!ok) LockReset.tellFailed(context)
@@ -210,21 +211,29 @@ class AppContainer(val context: Context) {
         // Background checks follow their settings; turning them on or off unseals or seals the
         // passwords again (only possible while unlocked, where the settings are).
         appScope.launch {
-            val first = notifySettings.current()
+            // While they can't be read this waits: the planned checks and the push address stay, and do nothing meanwhile.
+            val first = notifySettings.saved.first()
             NotifyWorker.schedule(context, first)
             // Push through ntfy: register again at every start (same address), register when turned on, drop
             // it when turned off. It follows its own switch only, so pausing background checks keeps the address.
             Push.start(context, first.push)
             launch {
-                notifySettings.settings.drop(1).map { it.push }.distinctUntilChanged().collect { on ->
+                var was = first.push
+                notifySettings.saved.map { it.push }.collect { on ->
+                    if (on == was) return@collect
+                    was = on
                     when {
                         on -> Push.register(context)
                         Push.status.value !is PushStatus.Off -> Push.unregister(context)
                     }
                 }
             }
-            notifySettings.settings.drop(1).map { it.polling to it.intervalMinutes }.distinctUntilChanged().collect { (polling, _) ->
-                NotifyWorker.schedule(context, notifySettings.current())
+            var planned = first.polling to first.intervalMinutes
+            notifySettings.saved.collect { s ->
+                if (s.polling to s.intervalMinutes == planned) return@collect
+                planned = s.polling to s.intervalMinutes
+                val polling = s.polling
+                NotifyWorker.schedule(context, s)
                 // What fails now is done at the next unlock.
                 if (vault.isOpen) withContext(Dispatchers.Default) { runCatching { serverStore.applySealing(vault.enabled && !polling) } }
             }
