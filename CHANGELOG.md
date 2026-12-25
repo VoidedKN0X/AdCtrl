@@ -14,6 +14,7 @@ Not checked on a phone yet.
 - A scheduled pause and the end of a client's pause are still tried again later when no answer came: doing those twice changes nothing.
 - **Removing a server only counts when it is gone from this phone.** On a full phone it could come back later, with its password. Now AdCtrl says that it couldn't be removed. Removing the last server also deletes damaged files that were kept aside, because its login may be in there.
 - **A damaged file can no longer turn the app lock off.** Android reads such a file as empty, and AdCtrl then took it for "no PIN was ever set". The lock now has a second copy. If neither can be read, AdCtrl stays locked and offers the reset with the phone's own screen lock.
+- **Turning the app lock off only counts once that's saved.** If it can't be saved, for example on a full phone, the lock stays on with the same PIN and says so. Before, its keys could be gone while the lock was still there, and no PIN would have opened it.
 - **Settings that can't be read are no longer taken for the standard ones.** AdCtrl says so, keeps the file, and lets you try again or start over. Until then "Confirm changes", "Hide in screenshots" and "Hide in recent apps" count as on, and the background checks pause.
 - **The list of servers and their logins is kept twice.** When neither copy can be read, AdCtrl says so and can look again, and adding a server puts the damaged files aside instead of writing over them.
 - A pause planned for a set time is no longer forgotten when the list of servers can't be read at that moment.
