@@ -890,6 +890,7 @@
     <string name="sx_import_setup">Instellingen importeren uit een bestand</string>
     <string name="sx_exported">Instellingen geëxporteerd</string>
     <string name="sx_export_failed">Het bestand schrijven is niet gelukt</string>
+    <string name="sx_export_unreadable">Niets opgeslagen: je instellingen zijn nu niet te lezen</string>
     <string name="sx_imported">Instellingen geïmporteerd</string>
     <string name="sx_imported_servers">Instellingen geïmporteerd. Servers toegevoegd: %1$d. Vul voor elk het wachtwoord in onder Servers.</string>
     <string name="sx_import_failed">De instellingen importeren is niet gelukt</string>

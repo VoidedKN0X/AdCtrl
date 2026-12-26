@@ -959,6 +959,7 @@
     <string name="sx_import_setup">Import settings from a file</string>
     <string name="sx_exported">Settings exported</string>
     <string name="sx_export_failed">Couldn\'t write the file</string>
+    <string name="sx_export_unreadable">Nothing saved: your settings can\'t be read now</string>
     <string name="sx_imported">Settings imported</string>
     <string name="sx_imported_servers">Settings imported. Servers added: %1$d. Enter each one\'s password under Servers.</string>
     <string name="sx_import_failed">Couldn\'t import the settings</string>

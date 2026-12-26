@@ -163,7 +163,7 @@ class AghClient(
                 .header("Accept", "application/json")
                 .build()
             try {
-                http.newCall(request).execute().use { parse(it) }
+                (if (once != null) http.forChanges() else http).newCall(request).execute().use { parse(it) }
             } catch (e: IOException) {
                 throw if (write && once?.sent == true && (e !is AghError || e is AghError.Unreachable)) AghError.NoAnswer(e) else AghError.fromIo(e)
             }

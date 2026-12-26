@@ -890,6 +890,7 @@
     <string name="sx_import_setup">Einstellungen aus einer Datei importieren</string>
     <string name="sx_exported">Einstellungen exportiert</string>
     <string name="sx_export_failed">Datei konnte nicht geschrieben werden</string>
+    <string name="sx_export_unreadable">Nichts gespeichert: Einstellungen gerade nicht lesbar</string>
     <string name="sx_imported">Einstellungen importiert</string>
     <string name="sx_imported_servers">Einstellungen importiert. Hinzugefügte Server: %1$d. Gib das Passwort für jeden unter „Server“ ein.</string>
     <string name="sx_import_failed">Einstellungen konnten nicht importiert werden</string>

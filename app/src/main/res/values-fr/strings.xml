@@ -890,6 +890,7 @@
     <string name="sx_import_setup">Importer les paramètres depuis un fichier</string>
     <string name="sx_exported">Paramètres exportés</string>
     <string name="sx_export_failed">Impossible d’écrire le fichier</string>
+    <string name="sx_export_unreadable">Rien d’enregistré : paramètres illisibles pour l’instant</string>
     <string name="sx_imported">Paramètres importés</string>
     <string name="sx_imported_servers">Paramètres importés. Serveurs ajoutés : %1$d. Saisissez le mot de passe de chacun dans Serveurs.</string>
     <string name="sx_import_failed">Impossible d’importer les paramètres</string>

@@ -198,13 +198,14 @@ fun BackupGroup() {
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val ok = runCatching {
-                val text = SettingsBackups.encode(currentBackup(c) ?: throw IOException("can't be read"))
+            val backup = runCatching { currentBackup(c) }.getOrNull()
+            val ok = backup != null && runCatching {
+                val text = SettingsBackups.encode(backup)
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: throw IOException("no stream")
                 }
             }.isSuccess
-            Toast.makeText(context, if (ok) R.string.sx_exported else R.string.sx_export_failed, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, if (ok) R.string.sx_exported else if (backup == null) R.string.sx_export_unreadable else R.string.sx_export_failed, Toast.LENGTH_LONG).show()
         }
     }
 
