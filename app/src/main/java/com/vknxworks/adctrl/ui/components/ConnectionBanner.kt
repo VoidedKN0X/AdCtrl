@@ -81,7 +81,7 @@ fun ConnectionBanner(modifier: Modifier = Modifier) {
                     }
                 }
                 // Also after updating an old AdGuard Home: Retry checks the version again.
-                CtrlTextButton(onClick = c.sessions::refreshStatus) { Text(stringResource(R.string.retry)) }
+                CtrlTextButton(onClick = { c.sessions.tryAgain(); c.sessions.refreshStatus() }) { Text(stringResource(R.string.retry)) }
             }
         }
     }

@@ -203,6 +203,7 @@ fun ClientsScreen() {
             isRefreshing = refreshing,
             onRefresh = {
                 refreshing = true
+                c.sessions.tryAgain()
                 scope.launch {
                     c.clients.load()
                     c.overview.refresh()

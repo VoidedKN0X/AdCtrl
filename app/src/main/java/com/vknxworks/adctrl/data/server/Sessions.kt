@@ -3,6 +3,7 @@ package com.vknxworks.adctrl.data.server
 import com.vknxworks.adctrl.data.api.AghClient
 import com.vknxworks.adctrl.data.api.AghError
 import com.vknxworks.adctrl.data.api.AghVersion
+import com.vknxworks.adctrl.data.api.SignInGate
 import com.vknxworks.adctrl.data.api.ServerStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -42,11 +43,19 @@ class Sessions(
     private val scope: CoroutineScope,
     /** The app lock is locked: the passwords are sealed, and requests wait until it's unlocked. */
     private val locked: StateFlow<Boolean>,
+    /** The servers that refused the sign-in, kept for the checks in the background. */
+    refused: MutableSet<String>,
 ) {
     /** Decrypted passwords, kept in memory only while unlocked (see [forgetSecrets]). */
     private val secretCache = ConcurrentHashMap<String, ServerSecrets>()
 
     val servers: StateFlow<List<Server>> = store.servers
+
+    /** After a refused sign-in nothing is sent with it by itself any more. */
+    private val gate = SignInGate(refused)
+
+    /** You tapped Retry, pulled down to refresh, saved the sign-in or opened the app: it may be tried once more. */
+    fun tryAgain() = gate.again()
 
     /** Bumped when the password changes without other server settings changing, so the client is rebuilt. */
     private val revision = MutableStateFlow(0)
@@ -97,6 +106,7 @@ class Sessions(
         // switched on must not keep writing.
         isReadOnly = { store.servers.value.firstOrNull { it.id == server.id }?.readOnly ?: server.readOnly },
         awaitUnlocked = { locked.first { !it } },
+        gate = gate,
     )
 
     /**
@@ -109,6 +119,8 @@ class Sessions(
         baseHttp,
         secrets = { store.secrets(server.id, wait = true) },
         isReadOnly = { true },
+        gate = gate,
+        byItself = true,
     )
 
     /**
@@ -123,6 +135,8 @@ class Sessions(
         secrets = { store.secrets(server.id, wait = true) },
         isReadOnly = { store.servers.value.firstOrNull { it.id == server.id }?.readOnly ?: true },
         confirmWrites = false,
+        gate = gate,
+        byItself = true,
     )
 
     /**
@@ -136,6 +150,8 @@ class Sessions(
         secrets = { ServerSecrets(password = password) },
         isReadOnly = { store.servers.value.firstOrNull { it.id == server.id }?.readOnly ?: true },
         confirmWrites = false,
+        gate = gate,
+        byItself = true,
     )
 
     /** The server's password is sealed with the app lock right now, so nothing can sign in without the PIN. */
@@ -203,6 +219,7 @@ class Sessions(
         val saved = if (server.id.isBlank()) server.copy(id = UUID.randomUUID().toString()) else server
         store.saveSecrets(saved.id, secrets)
         secretCache.remove(saved.id)
+        tryAgain()
         store.save(saved)
         store.setActive(saved.id)
         // Editing a server can leave its settings unchanged but its password new: rebuild the client either way.

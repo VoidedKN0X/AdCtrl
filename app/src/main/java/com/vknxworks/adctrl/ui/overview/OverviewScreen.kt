@@ -239,6 +239,7 @@ fun OverviewScreen() {
                 isRefreshing = refreshing,
                 onRefresh = {
                     refreshing = true
+                    c.sessions.tryAgain()
                     scope.launch {
                         c.overview.refresh(force = true)
                         refreshing = false
@@ -370,7 +371,7 @@ fun OverviewScreen() {
             if (connection.error != null) {
                 ConnectionBanner()
             } else if (err != null && snap != null && snap.updatedAt > 0) {
-                StaleBanner(snap.updatedAt, err, server?.host.orEmpty()) { scope.launch { c.overview.refresh(force = false) } }
+                StaleBanner(snap.updatedAt, err, server?.host.orEmpty()) { c.sessions.tryAgain(); scope.launch { c.overview.refresh(force = false) } }
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = LocalBottomClearance.current + 8.dp))

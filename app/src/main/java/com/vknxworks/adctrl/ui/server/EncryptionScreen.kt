@@ -177,7 +177,7 @@ fun EncryptionScreen() {
                 icon = Icons.Outlined.ErrorOutline,
                 title = stringResource(R.string.enc_load_failed),
                 body = loadError?.let { errorMessage(context, it, server?.host.orEmpty()) }.orEmpty(),
-                action = { CtrlTextButton(onClick = ::load) { Text(stringResource(R.string.retry)) } },
+                action = { CtrlTextButton(onClick = { c.sessions.tryAgain(); load() }) { Text(stringResource(R.string.retry)) } },
             )
         }
     }

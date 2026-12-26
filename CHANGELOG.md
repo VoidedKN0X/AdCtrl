@@ -4,6 +4,22 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.26.5 (2026-12-26)
+
+CHECKED_LINE
+
+### Changed
+- **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
+
+### Fixed
+- **A refused sign-in isn't sent again and again any more.** AdGuard Home blocks an address after a few wrong passwords (5 by default), and then the right one doesn't work for a while either. When the saved password was no longer right, AdCtrl sent it with every part of every page and with every refresh. Now one request goes first, and after a refusal nothing more is sent by itself, also not by the checks in the background. AdCtrl tries once more when you tap Retry, pull down to refresh, save the sign-in again or open the app.
+- When the phone's secure storage doesn't answer for a moment while you turn the lock off, the lock stays on. Before, a saved password could be left behind that could never be opened again. This was found by reading the code, never seen.
+- Turning the lock off is refused when the app locks at that same moment.
+- Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
+- The PIN keys no longer move when a longer message comes or goes.
+- The message when "Forgot PIN?" couldn't delete everything is short enough to be read whole.
+- After a wrong PIN, some of the keys you had pressed lost their background.
+
 ## v0.26.4 (2026-12-26)
 
 Checked before this release was published, with test builds shrunk like the released ones and a made-up AdGuard Home on a computer that closes a connection after one second without a request; no crash was logged. **On a Samsung Galaxy S9:** after updating from 0.26.3 with the app lock on, the PIN and the server were kept. "Clear DNS cache", tapped three seconds after the last request, reached the server once. When the server refused it, or took it without an answer, it also went out once, and AdCtrl said the first, or that it isn't known. A pause of the protection arrived once. The settings were exported; when they were damaged with a test command while the file page was open, AdCtrl said that nothing was saved because they can't be read, and an empty file stayed in the picked place. The overview, the queries, the filters and the clients were opened, and the lock was turned off and on again with a restart after each. **On an Android emulator:** the same without the pause. There, two of six changes sent this way with 0.26.3 never arrived, and 0.26.3 said that it couldn't write the file. Also the first page in Dutch, German and French, and the pages with large text and in the light theme. **Not tried:** several servers at once, a real server and the fingerprint.

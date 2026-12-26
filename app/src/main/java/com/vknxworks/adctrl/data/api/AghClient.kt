@@ -78,6 +78,10 @@ class AghClient(
      * there to ask.
      */
     private val confirmWrites: Boolean = true,
+    /** Stops a refused sign-in from being sent again and again. None while a server is being set up: there you tap for each try. */
+    private val gate: SignInGate? = null,
+    /** Runs by itself, with nobody waiting for it: asks nothing while the sign-in is known to be refused. */
+    private val byItself: Boolean = false,
 ) {
     /** A client for a server being set up, with the password just typed in. */
     constructor(server: Server, base: OkHttpClient, secrets: ServerSecrets) : this(server, base, { secrets })
@@ -149,7 +153,12 @@ class AghClient(
         val saved = secrets()
         if (saved.unreadable) throw AghError.LoginLost(saved.busy)
         val auth = Credentials.basic(server.username, saved.password, Charsets.UTF_8)
-        return withContext(Dispatchers.IO) {
+        if (gate == null) return send(method, path, query, body, write, auth)
+        return gate.pass(server.id, server.url, server.username, saved.password, byItself) { send(method, path, query, body, write, auth) }
+    }
+
+    private suspend fun send(method: String, path: String, query: List<Pair<String, String>>, body: JsonElement?, write: Boolean, auth: String): JsonElement =
+        withContext(Dispatchers.IO) {
             // Everything but a GET goes out once: the library would send it again when the connection ends before the answer.
             val once = when {
                 method == "GET" -> null
@@ -168,7 +177,6 @@ class AghClient(
                 throw if (write && once?.sent == true && (e !is AghError || e is AghError.Unreachable)) AghError.NoAnswer(e) else AghError.fromIo(e)
             }
         }
-    }
 
     private fun parse(r: Response): JsonElement {
         val text = try {

@@ -243,6 +243,7 @@ fun QueriesScreen() {
                 isRefreshing = refreshing,
                 onRefresh = {
                     refreshing = true
+                    c.sessions.tryAgain()
                     scope.launch {
                         c.queries.reload()
                         refreshing = false

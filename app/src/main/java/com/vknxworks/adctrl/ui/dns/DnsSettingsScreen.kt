@@ -495,7 +495,7 @@ fun DnsSettingsScreen() {
                     icon = Icons.Outlined.ErrorOutline,
                     title = stringResource(R.string.dns_load_failed),
                     body = loadError?.let { errorMessage(context, it, host()) }.orEmpty(),
-                    action = { CtrlTextButton(onClick = ::load) { Text(stringResource(R.string.retry)) } },
+                    action = { CtrlTextButton(onClick = { c.sessions.tryAgain(); load() }) { Text(stringResource(R.string.retry)) } },
                 )
             }
         }

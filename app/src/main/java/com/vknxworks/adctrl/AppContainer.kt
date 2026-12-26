@@ -21,6 +21,7 @@ import com.vknxworks.adctrl.data.overview.OverviewRepository
 import com.vknxworks.adctrl.data.queries.QueriesRepository
 import com.vknxworks.adctrl.data.rules.UserRules
 import com.vknxworks.adctrl.data.server.HostAllowlist
+import com.vknxworks.adctrl.data.server.RefusedServers
 import com.vknxworks.adctrl.data.server.ServerStore
 import com.vknxworks.adctrl.data.server.Sessions
 import com.vknxworks.adctrl.data.settings.SettingsRepository
@@ -101,7 +102,7 @@ class AppContainer(val context: Context) {
         }
         .build()
 
-    val sessions = Sessions(serverStore, http, appScope, locked)
+    val sessions = Sessions(serverStore, http, appScope, locked, RefusedServers(context))
     val overview = OverviewRepository(context, sessions, appScope)
     val queries = QueriesRepository(sessions, appScope)
     val userRules = UserRules(sessions)
@@ -133,13 +134,9 @@ class AppContainer(val context: Context) {
 
     /** Turns the app lock off (after the PIN was confirmed): passwords go back to Keystore-only encryption. */
     suspend fun disableLock() {
-        try {
+        // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
+        vault.turnOff(sealAgain = { withContext(NonCancellable + Dispatchers.Default) { runCatching { serverStore.applySealing(sealing()) } } }) {
             withContext(Dispatchers.Default) { serverStore.applySealing(false) }
-            vault.disable()
-        } catch (e: Exception) {
-            // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
-            withContext(NonCancellable + Dispatchers.Default) { runCatching { serverStore.applySealing(sealing()) } }
-            throw e
         }
         locked.value = false
         // The lock is off already, and without it this switch does nothing.

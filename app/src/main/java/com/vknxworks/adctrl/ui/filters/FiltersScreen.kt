@@ -119,6 +119,7 @@ fun FiltersScreen() {
                 isRefreshing = refreshing,
                 onRefresh = {
                     refreshing = true
+                    c.sessions.tryAgain()
                     scope.launch {
                         load(section)
                         refreshing = false

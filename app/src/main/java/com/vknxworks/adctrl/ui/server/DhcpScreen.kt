@@ -212,7 +212,7 @@ fun DhcpScreen() {
                     title = stringResource(R.string.dhcp_load_failed),
                     // 501: this AdGuard Home runs on a system where its DHCP server doesn't exist.
                     body = loadError?.let { e -> if (e is AghError.Server && e.code == 501) stringResource(R.string.dhcp_unsupported) else errorMessage(context, e, host()) }.orEmpty(),
-                    action = { CtrlTextButton(onClick = ::load) { Text(stringResource(R.string.retry)) } },
+                    action = { CtrlTextButton(onClick = { c.sessions.tryAgain(); load() }) { Text(stringResource(R.string.retry)) } },
                 )
             }
         }
