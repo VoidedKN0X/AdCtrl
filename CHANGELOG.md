@@ -6,11 +6,11 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.26.4 (2026-12-26)
 
-CHECKED_LINE
+Checked before this release was published, with test builds shrunk like the released ones and a made-up AdGuard Home on a computer that closes a connection after one second without a request; no crash was logged. **On a Samsung Galaxy S9:** after updating from 0.26.3 with the app lock on, the PIN and the server were kept. "Clear DNS cache", tapped three seconds after the last request, reached the server once. When the server refused it, or took it without an answer, it also went out once, and AdCtrl said the first, or that it isn't known. A pause of the protection arrived once. The settings were exported; when they were damaged with a test command while the file page was open, AdCtrl said that nothing was saved because they can't be read, and an empty file stayed in the picked place. The overview, the queries, the filters and the clients were opened, and the lock was turned off and on again with a restart after each. **On an Android emulator:** the same. There, two of six changes sent this way with 0.26.3 never arrived, and 0.26.3 said that it couldn't write the file. Also the first page in Dutch, German and French, and the pages with large text and in the light theme. **Not tried:** several servers at once, a real server and the fingerprint.
 
 ### Fixed
 - **A change no longer fails because the server closed an idle connection.** Many servers close a connection after a few seconds without a request. The next change could then be sent on it and never arrive, and AdCtrl showed an error although AdGuard Home was there. Every change now gets a new connection, and still goes out once.
-- When your settings can't be read, exporting them says that. Before, it said the file couldn't be written.
+- When your settings become unreadable while you pick a file to export them to, AdCtrl says that. Before, it said the file couldn't be written.
 
 ## v0.26.3 (2026-12-26)
 
