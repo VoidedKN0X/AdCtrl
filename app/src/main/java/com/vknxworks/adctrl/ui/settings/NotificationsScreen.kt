@@ -175,6 +175,8 @@ fun NotificationsScreen() {
                     icon = Icons.Outlined.Refresh,
                     onClick = {
                         access.askIfPossible()
+                        // You asked: a refused sign-in may be tried once more.
+                        c.sessions.tryAgain()
                         NotifyWorker.runNow(context)
                         Toast.makeText(context, context.getString(R.string.check_started), Toast.LENGTH_SHORT).show()
                     },

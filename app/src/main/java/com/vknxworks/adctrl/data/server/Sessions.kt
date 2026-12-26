@@ -54,7 +54,7 @@ class Sessions(
     /** After a refused sign-in nothing is sent with it by itself any more. */
     private val gate = SignInGate(refused)
 
-    /** You tapped Retry, pulled down to refresh, saved the sign-in or opened the app: it may be tried once more. */
+    /** You tapped Retry or Check now, pulled down to refresh, saved the sign-in or opened the app: it may be tried once more. */
     fun tryAgain() = gate.again()
 
     /** Bumped when the password changes without other server settings changing, so the client is rebuilt. */
