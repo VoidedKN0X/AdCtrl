@@ -192,6 +192,7 @@ class AghClient(
             throw AghError.fromIo(e)
         }
         when {
+            r.code in REFUSALS && isAnotherOnes(text, r.header("WWW-Authenticate") != null) -> throw AghError.NotAdGuard()
             r.code == 401 -> throw AghError.Unauthorized()
             // Every sign-in may read the status, so this is about the sign-in or the address.
             status && (r.code == 403 || r.code == 429) -> throw AghError.SignInRefused(detailOf(text))
@@ -214,3 +215,12 @@ class AghClient(
     private fun detailOf(text: String): String? =
         text.trim().takeIf { it.isNotEmpty() && !it.startsWith("<") }?.take(300)
 }
+
+/** Answers that would say something about the sign-in. */
+private val REFUSALS = setOf(401, 403, 429)
+
+/**
+ * Whether a refusal comes from a proxy or VPN in between. AdGuard Home refuses with nothing or a line of plain text; a web
+ * page, JSON or a question for another sign-in isn't its own. Then the saved sign-in isn't what is wrong, and the checks go on.
+ */
+internal fun isAnotherOnes(text: String, asksForSignIn: Boolean): Boolean = asksForSignIn || text.trimStart().let { it.startsWith("<") || it.startsWith("{") }
