@@ -12,7 +12,8 @@ CHECKED_LINE
 - **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
 
 ### Fixed
-- **A refused sign-in isn't sent again and again any more.** AdGuard Home blocks an address after a few wrong passwords (5 by default), and then the right one doesn't work for a while either. When the saved password was no longer right, AdCtrl sent it with every part of every page and with every refresh. Now one request goes first, and after a refusal nothing more is sent by itself, also not by the checks in the background. AdCtrl tries once more when you tap Retry, pull down to refresh, save the sign-in again or open the app.
+- **A refused sign-in isn't sent again and again any more.** AdGuard Home blocks an address after a few wrong passwords (5 by default), and then the right one doesn't work for a while either. When the saved password was no longer right, AdCtrl sent it with every part of every page and with every refresh. Now the status is asked first, once, and after a refusal nothing more is sent by itself, also not by the checks in the background. AdCtrl tries once more when you tap Retry, pull down to refresh, save the sign-in again or open the app.
+- When AdGuard Home refuses even the status (with 403 or 429: a wrong password in older versions, or your address blocked for a while), AdCtrl says that. Before, it only named the error.
 - When the phone's secure storage doesn't answer for a moment while you turn the lock off, the lock stays on. Before, a saved password could be left behind that could never be opened again. This was found by reading the code, never seen.
 - Turning the lock off is refused when the app locks at that same moment.
 - Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.

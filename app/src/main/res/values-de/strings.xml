@@ -103,6 +103,7 @@
     <string name="error_untrusted_cert">Dem Zertifikat von %1$s wird nicht vertraut.</string>
     <string name="error_pin_mismatch">%1$s zeigt ein anderes Zertifikat als das, dem du vertraut hast. AdCtrl hat die Verbindung abgebrochen, um dein Passwort zu schützen.</string>
     <string name="error_bad_login">Falscher Benutzername oder falsches Passwort. Nach mehreren falschen Passwörtern (standardmäßig 5) sperrt AdGuard Home Anmeldungen von deiner Adresse eine Weile (standardmäßig 15 Minuten), auch mit dem richtigen Passwort.</string>
+    <string name="error_sign_in_refused">AdGuard Home lehnt diese Anmeldung ab. Der Benutzername oder das Passwort ist falsch, oder deine Adresse ist nach mehreren falschen Versuchen eine Weile gesperrt (standardmäßig 15 Minuten). AdCtrl versucht es nicht weiter: Warte und versuche es dann erneut.</string>
     <string name="error_forbidden">AdGuard Home hat diese Anfrage abgelehnt.</string>
     <string name="error_not_adguard">%1$s hat geantwortet, aber nicht wie AdGuard Home. Prüfe Adresse und Port: Es ist der, auf dem du die Weboberfläche von AdGuard Home öffnest.</string>
     <string name="error_redirect">%1$s hat mit einer Weiterleitung geantwortet. AdCtrl folgt nie Weiterleitungen, gib also die Adresse ein, unter der AdGuard Home tatsächlich läuft (oft die https://-Adresse).</string>

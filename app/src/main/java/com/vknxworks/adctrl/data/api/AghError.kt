@@ -30,6 +30,9 @@ sealed class AghError(val detail: String? = null, cause: Throwable? = null) : IO
     /** 401: wrong username or password, or sign-ins are temporarily blocked after failed attempts. */
     class Unauthorized : AghError(null)
 
+    /** 403 or 429 to the status itself: the sign-in is wrong (older versions say it that way), or the address is blocked for a while. */
+    class SignInRefused(detail: String?) : AghError(detail)
+
     /**
      * The saved password can't be opened on this phone (any more); nothing was sent. [busy]: the phone's secure
      * storage didn't answer, so trying again can help.

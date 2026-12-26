@@ -22,6 +22,7 @@ fun errorMessage(context: Context, e: Throwable, host: String): String {
         is AghError.UntrustedCertificate -> context.getString(R.string.error_untrusted_cert, host)
         is AghError.PinMismatch -> context.getString(R.string.error_pin_mismatch, host)
         is AghError.Unauthorized -> context.getString(R.string.error_bad_login)
+        is AghError.SignInRefused -> context.getString(R.string.error_sign_in_refused)
         is AghError.LoginLost -> context.getString(if (e.busy) R.string.error_login_busy else R.string.error_login_lost, host)
         is AghError.Forbidden -> context.getString(R.string.error_forbidden)
         is AghError.NotAdGuard -> context.getString(R.string.error_not_adguard, host)
@@ -38,7 +39,7 @@ fun errorMessage(context: Context, e: Throwable, host: String): String {
     }
     // AdGuard Home's own wording helps for refused and failed requests; network errors' detail is noise.
     val detail = when (e) {
-        is AghError.Forbidden, is AghError.Server -> e.detail
+        is AghError.Forbidden, is AghError.SignInRefused, is AghError.Server -> e.detail
         else -> null
     }
     return if (detail.isNullOrBlank()) base else context.getString(R.string.error_with_detail, base, detail)

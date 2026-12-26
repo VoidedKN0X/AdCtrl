@@ -40,6 +40,9 @@ val AghJson = Json {
  */
 private val JSON_TYPE = "application/json".toMediaType()
 
+/** Every sign-in may read this. */
+private const val STATUS = "status"
+
 /**
  * OkHttp client for one server: normal certificate checks, or only the pinned certificate when the
  * user confirmed a self-signed one (never "trust all"). Plain-HTTP servers only resolve to private
@@ -150,11 +153,13 @@ class AghClient(
         if (write && isReadOnly()) throw AghError.ReadOnly()
         awaitUnlocked()
         if (write && confirmWrites && !WriteGuard.check()) throw AghError.Cancelled()
+        val round = gate?.round
         val saved = secrets()
         if (saved.unreadable) throw AghError.LoginLost(saved.busy)
         val auth = Credentials.basic(server.username, saved.password, Charsets.UTF_8)
-        if (gate == null) return send(method, path, query, body, write, auth)
-        return gate.pass(server.id, server.url, server.username, saved.password, byItself) { send(method, path, query, body, write, auth) }
+        if (gate == null || round == null) return send(method, path, query, body, write, auth)
+        val signIn = SignInGate.SignIn(server.id, server.url, server.username, saved.password, byItself)
+        return gate.pass(round, signIn, isStatus(path), { send("GET", STATUS, emptyList(), null, false, auth) }) { send(method, path, query, body, write, auth) }
     }
 
     private suspend fun send(method: String, path: String, query: List<Pair<String, String>>, body: JsonElement?, write: Boolean, auth: String): JsonElement =
@@ -172,13 +177,15 @@ class AghClient(
                 .header("Accept", "application/json")
                 .build()
             try {
-                (if (once != null) http.forChanges() else http).newCall(request).execute().use { parse(it) }
+                (if (once != null) http.forChanges() else http).newCall(request).execute().use { parse(it, isStatus(path)) }
             } catch (e: IOException) {
                 throw if (write && once?.sent == true && (e !is AghError || e is AghError.Unreachable)) AghError.NoAnswer(e) else AghError.fromIo(e)
             }
         }
 
-    private fun parse(r: Response): JsonElement {
+    private fun isStatus(path: String) = path.trim('/') == STATUS
+
+    private fun parse(r: Response, status: Boolean): JsonElement {
         val text = try {
             r.body?.string().orEmpty()
         } catch (e: IOException) {
@@ -186,6 +193,8 @@ class AghClient(
         }
         when {
             r.code == 401 -> throw AghError.Unauthorized()
+            // Every sign-in may read the status, so this is about the sign-in or the address.
+            status && (r.code == 403 || r.code == 429) -> throw AghError.SignInRefused(detailOf(text))
             r.code == 403 -> throw AghError.Forbidden(detailOf(text))
             r.code in 300..399 -> throw AghError.Redirect(r.header("Location")?.let { loc -> runCatching { r.request.url.resolve(loc)?.host }.getOrNull() })
             !r.isSuccessful -> throw AghError.Server(r.code, detailOf(text))
