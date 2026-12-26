@@ -4,9 +4,9 @@ What changed in each AdCtrl release. Every release on the [Releases page](https:
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v0.26.3 (2026-12-25)
+## v0.26.3 (2026-12-26)
 
-Not checked on a phone yet.
+Checked before this release was published, on a Samsung Galaxy S9, with a test copy shrunk like the released one and a made-up AdGuard Home that takes a change and never answers. "Clear DNS cache" went out six times in 0.26.2, which then said the server couldn't be reached. In 0.26.3 it went out once, with the new message. Also by tapping: typing the PIN after updating from 0.26.2, turning the app lock off and on again, "Try again" and "Start over" when the settings can't be read, "Try again" when the list of servers can't be read, removing one server and then the last one, and "Forgot PIN?" to the end, after which the servers were gone, the lock was off and a new server stayed after a restart. The damaged files were made with test commands. Not seen on a phone: other changes than this one without an answer, several servers at once, a pause, a full phone, a lock with both copies damaged, the background checks, a fingerprint, and a real AdGuard Home. Those parts were only read or tested automatically.
 
 ### Fixed
 - **A change is sent once.** When AdGuard Home had taken a request and the connection broke before its answer, AdCtrl's network library sent the request again by itself, so a rewrite could be added twice or an update started again. Now every change goes out once.
