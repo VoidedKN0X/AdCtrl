@@ -199,6 +199,7 @@ fun BackupGroup() {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val backup = runCatching { currentBackup(c) }.getOrNull()
+            if (backup == null) withContext(Dispatchers.IO) { com.vknxworks.adctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             val ok = backup != null && runCatching {
                 val text = SettingsBackups.encode(backup)
                 withContext(Dispatchers.IO) {
