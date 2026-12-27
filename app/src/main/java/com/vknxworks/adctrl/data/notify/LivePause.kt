@@ -83,7 +83,7 @@ object LivePause {
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(public)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            // Exists from Android 16's first minor release on (API 36.1); on 36.0 calling it ended the app.
+            // Exists from Android 16's first minor release on (API 36.1); calling it on 36.0 fails, and no countdown came.
             if (Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1) builder.setRequestPromotedOngoing(true)
             builder.setShortCriticalText(context.getString(R.string.live_paused_chip))
         }
