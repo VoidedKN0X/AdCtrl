@@ -30,8 +30,8 @@ class SignInGate(private val refused: MutableSet<String> = ConcurrentHashMap.new
     /** What is known since the last [again]. A request belongs to the round in which it read the password. */
     class Round internal constructor() {
         private val states = ConcurrentHashMap<String, Any>()
-        /** A sign-in was refused in it. */
-        @Volatile internal var hadRefusal = false
+        /** When a sign-in was last refused in it. */
+        @Volatile internal var refusedAt: Long? = null
         internal fun <T : Any> state(key: String, new: () -> T): T {
             @Suppress("UNCHECKED_CAST")
             return states.getOrPut(key, new) as T
@@ -49,10 +49,16 @@ class SignInGate(private val refused: MutableSet<String> = ConcurrentHashMap.new
     }
 
     /**
-     * You opened the app. The server's status is asked as soon as the app starts, a moment before this: that request already
-     * is the one more try, so only an earlier refusal starts anew.
+     * You opened the app. The server's status is asked as soon as the app starts, before this: that request already is the one
+     * more try, whether it is still under way or was refused a moment ago. Only an earlier refusal starts anew.
      */
-    fun opened() = synchronized(this) { if (round.hadRefusal) again() else refused.clear() }
+    fun opened(): Unit = synchronized(this) {
+        val at = round.refusedAt
+        when {
+            at == null -> refused.clear()
+            now() - at >= JUST_NOW_NANOS -> again()
+        }
+    }
 
     /** One sign-in at one server. [byItself]: a check or a job that nobody is waiting for. */
     class SignIn(val id: String, val url: String, val username: String, val password: String, val byItself: Boolean = false)
@@ -94,8 +100,10 @@ class SignInGate(private val refused: MutableSet<String> = ConcurrentHashMap.new
         when {
             e is AghError.Unauthorized || e is AghError.SignInRefused -> {
                 state.refusal = e
-                inRound.hadRefusal = true
-                inCurrent(inRound) { refused.add(id) }
+                inCurrent(inRound) {
+                    inRound.refusedAt = now()
+                    refused.add(id)
+                }
             }
             isOtherAnswer(e) -> good(inRound, id, state)
             // Only this path, or the address is blocked by now: the next request asks the status first.
@@ -121,5 +129,6 @@ class SignInGate(private val refused: MutableSet<String> = ConcurrentHashMap.new
 
     private companion object {
         const val KNOWN_NANOS = 30_000_000_000L
+        const val JUST_NOW_NANOS = 5_000_000_000L
     }
 }

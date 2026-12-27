@@ -163,8 +163,29 @@ class SignInGateTest {
         assertEquals(setOf("a"), refused)
     }
 
-    @Test fun `opening the app again after a refusal tries once more`() = runBlocking {
+    @Test fun `opening the app a moment after the start's request was refused sends nothing more`() = runBlocking {
+        ask(isStatus = true)
+        clock += 20_000_000
+        gate.opened()
+        assertTrue(many().all { it.exceptionOrNull() is AghError.Unauthorized })
+        assertEquals(1, sent.get())
+        assertEquals(setOf("a"), refused)
+    }
+
+    @Test fun `opening the app some seconds after a refusal tries once more`() = runBlocking {
         many()
+        clock += 6_000_000_000
+        gate.opened()
+        assertTrue(refused.isEmpty())
+        many()
+        assertEquals(2, sent.get())
+    }
+
+    @Test fun `opening the app long after a check in the background was refused tries once more`() = runBlocking {
+        assertTrue(ask(byItself = true).isFailure)
+        clock += 3_600_000_000_000
+        assertTrue(ask(byItself = true).isFailure)
+        assertEquals(1, sent.get())
         gate.opened()
         assertTrue(refused.isEmpty())
         many()
