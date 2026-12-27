@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The live countdown: while protection on the active server is paused for a set time, an ongoing
- * notification counts down to the moment it comes back on. On Android 16 it asks to be shown as a Live
+ * notification counts down to the moment it comes back on. From Android 16's first minor release on it asks to be shown as a Live
  * Update, so the time left also shows as a chip in the status bar and on the lock screen. It ends on its
  * own when the pause runs out, and goes away as soon as protection is back on. The lock-screen version
  * leaves out the server's name. Off in Settings with "Live countdown".
@@ -83,7 +83,8 @@ object LivePause {
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(public)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            builder.setRequestPromotedOngoing(true)
+            // Exists from Android 16's first minor release on (API 36.1); on 36.0 calling it ended the app.
+            if (Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1) builder.setRequestPromotedOngoing(true)
             builder.setShortCriticalText(context.getString(R.string.live_paused_chip))
         }
         try {
