@@ -14,6 +14,7 @@ import com.vknxworks.adctrl.container
 import com.vknxworks.adctrl.data.api.AghClient
 import com.vknxworks.adctrl.data.api.AghError
 import com.vknxworks.adctrl.data.api.FilteringStatus
+import com.vknxworks.adctrl.data.notify.CheckNetwork
 import com.vknxworks.adctrl.data.rules.RulesApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.buildJsonObject
@@ -94,8 +95,11 @@ object ScheduledPauses {
  * Unlike the background checks these change something on the server, through [com.vknxworks.adctrl.data.server.Sessions.timedClient].
  * A server in read-only mode is left alone. While the password is sealed by the app lock, the pause job
  * can't sign in and tries again later; the resume job signs in with the copy of the password kept for it
- * ([PauseSecrets]). If ending a client pause still fails after the retries, a notification says so
+ * ([PauseSecrets]). Without an answer from AdGuard Home the job comes again after 2, 4, 6… minutes, at most
+ * 5 hours apart: the pause job for as long as the planned pause lasts, the resume job until it's done. When ending a
+ * client pause hasn't worked after [MAX_ATTEMPTS] more tries (2 hours and 36 minutes), a notification says so
  * ([PauseStuck]). AdCtrl also removes ended client pauses whenever it is opened.
+ * On a Wi-Fi with a sign-in page of its own nothing is sent; the job comes again once you have signed in there.
  * Android may run the job some minutes late while the phone sleeps.
  */
 class TimedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -111,6 +115,11 @@ class TimedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             ScheduledPauses.clear(applicationContext, serverId)
             return Result.success()
         }
+        // Nothing can be reached before you signed in there. Not one of the tries: the job waits until Android reaches the internet.
+        if (CheckNetwork.asksToSignIn(applicationContext)) {
+            enqueueAfterSignIn(applicationContext, kind, serverId)
+            return Result.success()
+        }
         val sealed = c.serverStore.sealedNow(serverId)
         return try {
             when (kind) {
@@ -122,15 +131,15 @@ class TimedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
                     } else {
                         PauseSecrets.read(applicationContext, serverId)?.let { c.sessions.pauseEndClient(server, it) }
                     }
-                    if (api == null) resumeRetryOrGiveUp(server) else resume(serverId, api)
+                    if (api == null) resumeLater(server, giveUp = true) else resume(serverId, api)
                 }
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: AghError) {
-            // No answer: a pause until the same time, or rules that are read first, can safely be sent again later.
-            if (e !is AghError.Unreachable && e !is AghError.NoAnswer) return failed(kind, server, e)
-            if (kind == KIND_PAUSE) pauseFailed(serverId, "failed", retry = true) else resumeRetryOrGiveUp(server)
+            // A pause until the same time, or rules that are read first, can safely be sent again later.
+            if (!mayWorkLater(e)) return failed(kind, server, e)
+            if (kind == KIND_PAUSE) pauseFailed(serverId, "failed", retry = true) else resumeLater(server, giveUp = false)
         } catch (e: Exception) {
             failed(kind, server, e)
         }
@@ -138,25 +147,26 @@ class TimedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 
     private fun failed(kind: String, server: com.vknxworks.adctrl.data.server.Server, e: Exception): Result =
         if (kind == KIND_PAUSE) {
-            // The phone's secure storage only didn't answer: again a little later.
-            pauseFailed(server.id, "failed", retry = e is AghError.LoginLost && e.busy)
+            pauseFailed(server.id, "failed", retry = false)
         } else {
             PauseStuck.notify(applicationContext, server)
             Result.failure()
         }
 
-    /** Ending a client pause didn't work this time: try again later, and after the last try say so in a notification. */
-    private fun resumeRetryOrGiveUp(server: com.vknxworks.adctrl.data.server.Server): Result {
-        if (runAttemptCount < MAX_ATTEMPTS) return Result.retry()
-        PauseStuck.notify(applicationContext, server)
-        return Result.failure()
+    /**
+     * Ending a client pause didn't work this time: try again later, and say so in a notification when it has gone on for a
+     * while. [giveUp]: end there, because only opening AdCtrl helps.
+     */
+    private fun resumeLater(server: com.vknxworks.adctrl.data.server.Server, giveUp: Boolean): Result {
+        if (runAttemptCount == MAX_ATTEMPTS || (giveUp && runAttemptCount > MAX_ATTEMPTS)) PauseStuck.notify(applicationContext, server)
+        return if (giveUp && runAttemptCount >= MAX_ATTEMPTS) Result.failure() else Result.retry()
     }
 
     /** The pause couldn't be sent: try again while it would still make sense, else note it and plan the next day. */
     private fun pauseFailed(serverId: String, result: String, retry: Boolean): Result {
         val s = ScheduledPauses.get(applicationContext, serverId) ?: return Result.success()
         val left = PauseTimes.remaining(s.nextAtMs, s.durationMs, System.currentTimeMillis())
-        if (retry && left > 0 && runAttemptCount < MAX_ATTEMPTS) return Result.retry()
+        if (retry && left > 0) return Result.retry()
         if (s.daily) ScheduledPauses.scheduleNextDay(applicationContext, serverId, s, result) else ScheduledPauses.put(applicationContext, serverId, s.copy(lastResult = result))
         return Result.success()
     }
@@ -167,7 +177,10 @@ class TimedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         // Queued for an older plan (the time was changed since): the job for the new plan does it.
         if (now < s.nextAtMs - EARLY_MS) return Result.success()
         val left = PauseTimes.remaining(s.nextAtMs, s.durationMs, now)
-        if (left <= 0) return pauseFailed(serverId, "missed", retry = false)
+        if (left <= 0) {
+            val why = if (runAttemptCount == 0) "missed" else if (api == null) "sealed" else "failed"
+            return pauseFailed(serverId, why, retry = false)
+        }
         if (api == null) return pauseFailed(serverId, "sealed", retry = true)
         // POST /control/protection: off for a set time; AdGuard Home switches it back on by itself.
         api.post("protection", buildJsonObject { put("enabled", false); put("duration", left) })
@@ -192,27 +205,47 @@ class TimedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         private const val MAX_ATTEMPTS = 12
         private const val EARLY_MS = 60_000L
 
-        private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        /** No answer, or one that isn't AdGuard Home's own, such as from a proxy or another network: it may work later. */
+        internal fun mayWorkLater(e: AghError): Boolean = when (e) {
+            is AghError.Unreachable, is AghError.NoAnswer, is AghError.NotAdGuard, is AghError.Redirect -> true
+            is AghError.UntrustedCertificate, is AghError.PinMismatch -> true
+            // A proxy in front of AdGuard Home that can't reach it right now.
+            is AghError.Server -> e.code in 502..504
+            // The phone's secure storage only didn't answer.
+            is AghError.LoginLost -> e.busy
+            else -> false
+        }
 
-        private fun enqueue(context: Context, name: String, kind: String, serverId: String, delayMs: Long) {
+        private fun name(kind: String, serverId: String) = "adctrl-$kind-$serverId"
+
+        private fun enqueue(context: Context, kind: String, serverId: String, delayMs: Long) =
+            enqueue(context, kind, serverId, delayMs, CheckNetwork.constraints, ExistingWorkPolicy.REPLACE)
+
+        /** The same job once more, after the one that runs now, when the phone has a network that reaches the internet. */
+        private fun enqueueAfterSignIn(context: Context, kind: String, serverId: String) = enqueue(
+            context, kind, serverId, 60_000L,
+            Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build(), ExistingWorkPolicy.APPEND_OR_REPLACE,
+        )
+
+        private fun enqueue(context: Context, kind: String, serverId: String, delayMs: Long, constraints: Constraints, policy: ExistingWorkPolicy) {
             val request = OneTimeWorkRequestBuilder<TimedWorker>()
                 .setInitialDelay(delayMs.coerceAtLeast(0), TimeUnit.MILLISECONDS)
                 .setConstraints(constraints)
                 .setBackoffCriteria(BackoffPolicy.LINEAR, 2, TimeUnit.MINUTES)
                 .setInputData(workDataOf(KEY_SERVER to serverId, KEY_KIND to kind))
                 .build()
-            WorkManager.getInstance(context).enqueueUniqueWork(name, ExistingWorkPolicy.REPLACE, request)
+            WorkManager.getInstance(context).enqueueUniqueWork(name(kind, serverId), policy, request)
         }
 
-        fun enqueuePause(context: Context, serverId: String, delayMs: Long) = enqueue(context, "adctrl-pause-$serverId", KIND_PAUSE, serverId, delayMs)
+        fun enqueuePause(context: Context, serverId: String, delayMs: Long) = enqueue(context, KIND_PAUSE, serverId, delayMs)
 
         fun cancelPause(context: Context, serverId: String) {
-            WorkManager.getInstance(context).cancelUniqueWork("adctrl-pause-$serverId")
+            WorkManager.getInstance(context).cancelUniqueWork(name(KIND_PAUSE, serverId))
         }
 
         /** Queues the job that ends client pauses on [serverId], [delayMs] from now (a little after the pause ends). */
         fun enqueueResume(context: Context, serverId: String, delayMs: Long) =
-            enqueue(context, "adctrl-resume-$serverId", KIND_RESUME, serverId, delayMs + 5_000L)
+            enqueue(context, KIND_RESUME, serverId, delayMs + 5_000L)
 
         /**
          * Deletes the client pauses that have ended from the server's custom rules (one read, and one
