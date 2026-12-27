@@ -57,8 +57,14 @@ class Sessions(
     /** You tapped Retry or Check now, pulled down to refresh, saved the sign-in: it may be tried once more. */
     fun tryAgain() = gate.again()
 
-    /** You opened the app: the same, unless the status is being asked already. */
-    fun appOpened() = gate.opened()
+    /** The app has been on the screen since it started, not only a check or job of its own. */
+    private val shown = MutableStateFlow(false)
+
+    /** You opened the app: the same, unless that was asked a moment ago. [anew]: not when Android only brings the page back. */
+    fun appOpened(anew: Boolean) {
+        if (anew) gate.opened()
+        shown.value = true
+    }
 
     /** Bumped when the password changes without other server settings changing, so the client is rebuilt. */
     private val revision = MutableStateFlow(0)
@@ -95,6 +101,8 @@ class Sessions(
 
     init {
         scope.launch {
+            // Not when Android starts the app for a check or a job: those ask for themselves, and only what they need.
+            shown.first { it }
             active.map { it?.server?.let { s -> Triple(s.id, s.url, s.certPin) } to revision.value }
                 .distinctUntilChanged()
                 .collect { refreshStatus() }

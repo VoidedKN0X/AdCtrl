@@ -49,8 +49,8 @@ class SignInGate(private val refused: MutableSet<String> = ConcurrentHashMap.new
     }
 
     /**
-     * You opened the app. The server's status is asked as soon as the app starts, before this: that request already is the one
-     * more try, whether it is still under way or was refused a moment ago. Only an earlier refusal starts anew.
+     * You opened the app. The server's status is asked with it, once: a request that is still under way or was refused a moment
+     * ago already was the one more try. Only an earlier refusal starts anew.
      */
     fun opened(): Unit = synchronized(this) {
         val at = round.refusedAt

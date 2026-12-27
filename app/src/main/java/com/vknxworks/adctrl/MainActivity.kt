@@ -37,8 +37,8 @@ class MainActivity : ComponentActivity() {
         // Edge to edge; the bar icons are set to match the theme below, once it is known.
         enableEdgeToEdge()
         val c = container
+        c.sessions.appOpened(anew = savedInstanceState == null)
         if (savedInstanceState == null) {
-            c.sessions.appOpened()
             handleIntent(intent)
             c.cleanUpRemovedWidget()
         }
