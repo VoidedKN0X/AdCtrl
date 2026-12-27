@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val c = container
         if (savedInstanceState == null) {
-            c.sessions.tryAgain()
+            c.sessions.appOpened()
             handleIntent(intent)
             c.cleanUpRemovedWidget()
         }

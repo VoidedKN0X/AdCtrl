@@ -154,4 +154,20 @@ class SignInGateTest {
         ask(right = "old", isStatus = true, meanwhile = { gate.again(); refused.add("a") })
         assertEquals(setOf("a"), refused)
     }
+
+    @Test fun `opening the app while the status is being asked already sends the sign-in once`() = runBlocking {
+        refused.add("a")
+        assertTrue(ask(isStatus = true, meanwhile = { gate.opened() }).isFailure)
+        assertTrue(many().all { it.exceptionOrNull() is AghError.Unauthorized })
+        assertEquals(1, sent.get())
+        assertEquals(setOf("a"), refused)
+    }
+
+    @Test fun `opening the app again after a refusal tries once more`() = runBlocking {
+        many()
+        gate.opened()
+        assertTrue(refused.isEmpty())
+        many()
+        assertEquals(2, sent.get())
+    }
 }

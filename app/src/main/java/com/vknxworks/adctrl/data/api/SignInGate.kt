@@ -12,7 +12,7 @@ import kotlinx.coroutines.sync.withLock
  * - The first time a sign-in is used, and again after half a minute without an answer, the status is asked first, alone; the
  *   others wait for how it ends. With a wrong password that is one request instead of one for every part of the page.
  * - Refused: nothing is sent with that sign-in any more, and every request fails at once with the same error. That ends
- *   when another password or username is saved, when you ask for it, or when you open the app anew ([again]).
+ *   when another password or username is saved, when you ask for it, or when you open the app anew ([again], [opened]).
  * - The checks in the background may run in a new process each time. [refused] keeps for them, by server, that the sign-in
  *   was refused, and they ask nothing until then.
  */
@@ -30,6 +30,8 @@ class SignInGate(private val refused: MutableSet<String> = ConcurrentHashMap.new
     /** What is known since the last [again]. A request belongs to the round in which it read the password. */
     class Round internal constructor() {
         private val states = ConcurrentHashMap<String, Any>()
+        /** A sign-in was refused in it. */
+        @Volatile internal var hadRefusal = false
         internal fun <T : Any> state(key: String, new: () -> T): T {
             @Suppress("UNCHECKED_CAST")
             return states.getOrPut(key, new) as T
@@ -45,6 +47,12 @@ class SignInGate(private val refused: MutableSet<String> = ConcurrentHashMap.new
         round = Round()
         refused.clear()
     }
+
+    /**
+     * You opened the app. The server's status is asked as soon as the app starts, a moment before this: that request already
+     * is the one more try, so only an earlier refusal starts anew.
+     */
+    fun opened() = synchronized(this) { if (round.hadRefusal) again() else refused.clear() }
 
     /** One sign-in at one server. [byItself]: a check or a job that nobody is waiting for. */
     class SignIn(val id: String, val url: String, val username: String, val password: String, val byItself: Boolean = false)
@@ -86,6 +94,7 @@ class SignInGate(private val refused: MutableSet<String> = ConcurrentHashMap.new
         when {
             e is AghError.Unauthorized || e is AghError.SignInRefused -> {
                 state.refusal = e
+                inRound.hadRefusal = true
                 inCurrent(inRound) { refused.add(id) }
             }
             isOtherAnswer(e) -> good(inRound, id, state)
