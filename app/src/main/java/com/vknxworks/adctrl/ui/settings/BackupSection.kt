@@ -203,7 +203,7 @@ fun BackupGroup() {
             val ok = backup != null && runCatching {
                 val text = SettingsBackups.encode(backup)
                 withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: throw IOException("no stream")
+                    com.vknxworks.adctrl.data.ChosenFile.write(context.contentResolver, uri) { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }
             }.isSuccess
             Toast.makeText(context, if (ok) R.string.sx_exported else if (backup == null) R.string.sx_export_unreadable else R.string.sx_export_failed, Toast.LENGTH_LONG).show()
