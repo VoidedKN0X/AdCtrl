@@ -132,6 +132,13 @@
     <string name="error_server">AdGuard Home returned an error (%1$d).</string>
     <string name="error_with_detail">%1$s\n\n%2$s</string>
     <string name="error_generic">Something went wrong.</string>
+    <string name="error_incomplete">%1$s gave an incomplete answer, so nothing was changed.</string>
+    <string name="error_last_allowed">This is the only client that may use AdGuard Home. Without it the list would be empty, and then every device could use AdGuard Home. Nothing was changed.</string>
+    <string name="error_gone">This was removed or renamed on the server meanwhile. Nothing was changed.</string>
+    <string name="rules_changed_title">The rules on the server have changed</string>
+    <string name="rules_changed_body">Somebody or something else changed the custom rules since you began editing. Nothing was saved, and your text is still here.\n\nLoad the server\'s rules to start again from those; your text is then gone. Or keep your text: when you save again, AdCtrl first shows every line that would be added and removed.</string>
+    <string name="rules_changed_load">Load the server\'s rules</string>
+    <string name="rules_changed_keep">Keep my text</string>
     <string name="error_read_only">This server is in read-only mode, so nothing was changed. Turn read-only mode off to make changes.</string>
     <string name="error_cancelled">Cancelled: the change wasn\'t confirmed with your fingerprint or app PIN, so nothing was sent.</string>
     <!-- Overview: protection -->

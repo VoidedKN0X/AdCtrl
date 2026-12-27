@@ -221,7 +221,7 @@ class Sessions(
     /** A screen's request to the active server failed in a way that affects the whole connection. */
     fun reportError(serverId: String, e: AghError) {
         if (active.value?.server?.id != serverId) return
-        if (e is AghError.ReadOnly || e is AghError.Cancelled || e is AghError.Server || e is AghError.Forbidden) return
+        if (e is AghError.ReadOnly || e is AghError.Cancelled || e is AghError.Server || e is AghError.Forbidden || e is AghError.Incomplete || e is AghError.Gone || e is AghError.LastAllowed || e is AghError.RulesChanged) return
         _connection.value = _connection.value.copy(loading = false, error = e)
     }
 

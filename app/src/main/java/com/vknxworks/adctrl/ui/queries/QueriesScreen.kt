@@ -78,6 +78,7 @@ import com.vknxworks.adctrl.data.api.QueryLogItem
 import com.vknxworks.adctrl.ui.components.ConnectionBanner
 import com.vknxworks.adctrl.ui.components.EmptyState
 import com.vknxworks.adctrl.ui.components.LocalBottomClearance
+import com.vknxworks.adctrl.ui.components.OnReconnect
 import com.vknxworks.adctrl.ui.components.PollWhileVisible
 import com.vknxworks.adctrl.ui.components.TabTitle
 import com.vknxworks.adctrl.ui.components.errorMessage
@@ -145,6 +146,7 @@ fun QueriesScreen() {
     LaunchedEffect(server?.id) {
         if (server != null && state.updatedAt == 0L) c.queries.reload()
     }
+    OnReconnect { c.queries.reload() }
     val list = rememberLazyListState()
     com.vknxworks.adctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.adctrl.ui.nav.QueriesRoute, list)
     // Live updates stop once the list is scrolled a page or more away from the newest queries, where they

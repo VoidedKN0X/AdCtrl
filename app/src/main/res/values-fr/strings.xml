@@ -115,6 +115,13 @@
     <string name="error_server">AdGuard Home a renvoyé une erreur (%1$d).</string>
     <string name="error_with_detail">%1$s\n\n%2$s</string>
     <string name="error_generic">Une erreur s’est produite.</string>
+    <string name="error_incomplete">%1$s a donné une réponse incomplète : rien n’a été modifié.</string>
+    <string name="error_last_allowed">C’est le seul client autorisé à utiliser AdGuard Home. Sans lui, la liste serait vide et tous les appareils pourraient utiliser AdGuard Home. Rien n’a été modifié.</string>
+    <string name="error_gone">Cet élément a été supprimé ou renommé sur le serveur entre-temps. Rien n’a été modifié.</string>
+    <string name="rules_changed_title">Les règles ont changé sur le serveur</string>
+    <string name="rules_changed_body">Quelqu’un ou autre chose a modifié les règles personnalisées depuis le début de votre modification. Rien n’a été enregistré et votre texte est toujours là.\n\nChargez les règles du serveur pour repartir de celles-ci ; votre texte est alors perdu. Ou gardez votre texte : au prochain enregistrement, AdCtrl montre d’abord chaque ligne ajoutée et supprimée.</string>
+    <string name="rules_changed_load">Charger les règles du serveur</string>
+    <string name="rules_changed_keep">Garder mon texte</string>
     <string name="error_read_only">Ce serveur est en mode lecture seule : rien n’a été modifié. Désactivez le mode lecture seule pour faire des modifications.</string>
     <string name="error_cancelled">Annulé : la modification n’a pas été confirmée avec votre empreinte ou le code PIN de l’appli, donc rien n’a été envoyé.</string>
     <string name="protection_paused">Protection en pause</string>

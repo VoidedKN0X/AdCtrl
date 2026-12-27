@@ -1,34 +1,14 @@
 package com.vknxworks.adctrl.ui.components
 
-import android.view.View
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -38,12 +18,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -55,14 +33,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.findRootCoordinates
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.vknxworks.adctrl.ui.theme.CtrlColors
 import com.vknxworks.adctrl.ui.theme.PulseAccent
@@ -173,17 +145,6 @@ fun Modifier.islandBackground(): Modifier = composed {
 
 // ---------- Small pieces ----------
 
-/** The round gradient dot at the start of the live island and status chips. */
-@Composable
-fun IslandOrb(color: Color, modifier: Modifier = Modifier, size: Int = 22, content: @Composable BoxScope.() -> Unit = {}) {
-    val light = androidx.compose.ui.graphics.lerp(color, Color.White, 0.45f)
-    Box(
-        modifier.size(size.dp).clip(CircleShape).background(Brush.linearGradient(listOf(light, color))),
-        contentAlignment = Alignment.Center,
-        content = content,
-    )
-}
-
 /**
  * A small sparkline: the area under [values] fades from the accent to nothing, the line runs from the
  * second hue to the light accent, and the last point gets a dot.
@@ -218,91 +179,4 @@ fun IslandSparkline(values: List<Double>, modifier: Modifier = Modifier) {
         drawPath(line, Brush.horizontalGradient(listOf(b, bright)), style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
         drawCircle(bright, 4.dp.toPx(), pts.last())
     }
-}
-
-// ---------- The live island ----------
-
-/**
- * The live island: a black pill around the front camera (or at the top centre on phones without a
- * cutout) that grows to show what's happening while [visible]. The camera sits in the middle of the
- * pill: [leading] goes to its left and [trailing] to its right, each half the same width so the camera
- * stays centred, and nothing is ever drawn over the lens. Springs open and closed; tapping it runs
- * [onClick]. Put it last in a full-window Box so it draws over everything.
- */
-@Composable
-fun BoxScope.LiveIsland(
-    visible: Boolean,
-    onClick: () -> Unit,
-    onClickLabel: String,
-    glow: Color = CtrlColors.Glow,
-    leading: @Composable RowScope.() -> Unit,
-    trailing: @Composable RowScope.() -> Unit,
-) {
-    val view = LocalView.current
-    val density = LocalDensity.current
-    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val cutout = remember(view.width, view.height) { topCutout(view) }
-    val camW = with(density) { (cutout?.width() ?: 0).toDp() }
-    val camH = with(density) { (cutout?.height() ?: 0).toDp() }
-    val height = maxOf(34.dp, camH + 10.dp)
-    val gap = maxOf(16.dp, camW + 12.dp)
-    Box(
-        Modifier
-            .align(Alignment.TopStart)
-            .layout { m, c ->
-                val p = m.measure(Constraints())
-                val cx = cutout?.exactCenterX()?.toInt() ?: (c.maxWidth / 2)
-                val cy = cutout?.exactCenterY()?.toInt() ?: (statusTop.roundToPx() / 2)
-                layout(c.maxWidth, (cy + p.height / 2).coerceAtLeast(0)) { p.place(cx - p.width / 2, cy - p.height / 2) }
-            },
-    ) {
-        AnimatedVisibility(
-            visible = visible,
-            enter = fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) + scaleIn(spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow), initialScale = 0.6f),
-            exit = fadeOut(spring(stiffness = Spring.StiffnessMedium)) + scaleOut(spring(stiffness = Spring.StiffnessMedium), targetScale = 0.6f),
-        ) {
-            Row(
-                Modifier
-                    .height(height)
-                    .drawBehind {
-                        // A faint halo in the accent, so the black pill reads against the black backdrop.
-                        val r = size.height / 2
-                        val o = 3.dp.toPx()
-                        drawRoundRect(glow.copy(alpha = 0.10f), Offset(-o, -o), Size(size.width + o * 2, size.height + o * 2), CornerRadius(r + o))
-                    }
-                    .clip(CircleShape)
-                    .background(Color.Black)
-                    .border(1.dp, glow.copy(alpha = 0.22f), CircleShape)
-                    .clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
-                    .animateContentSize(spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow))
-                    .padding(horizontal = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // Two equal halves around the camera keep the lens in the middle of the pill.
-                Layout(
-                    content = {
-                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically, content = leading)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically, content = trailing)
-                    },
-                ) { measurables, _ ->
-                    val loose = Constraints()
-                    val l = measurables[0].measure(loose)
-                    val t = measurables[1].measure(loose)
-                    val half = maxOf(l.width, t.width, 64.dp.roundToPx())
-                    val g = gap.roundToPx()
-                    val h = maxOf(l.height, t.height)
-                    layout(half * 2 + g, h) {
-                        l.place(0, (h - l.height) / 2)
-                        t.place(half * 2 + g - t.width, (h - t.height) / 2)
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** The camera cutout at the top of the screen, in window pixels; null when there is none. */
-private fun topCutout(view: View): android.graphics.Rect? {
-    val cut = view.rootWindowInsets?.displayCutout ?: return null
-    return cut.boundingRects.firstOrNull { it.top <= cut.safeInsetTop && it.width() < view.width / 2 && !it.isEmpty }
 }

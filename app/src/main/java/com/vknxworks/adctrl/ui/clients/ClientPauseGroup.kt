@@ -16,7 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.adctrl.R
 import com.vknxworks.adctrl.container
 import com.vknxworks.adctrl.data.api.AghError
-import com.vknxworks.adctrl.data.api.FilteringStatus
+import com.vknxworks.adctrl.data.api.userRules
 import com.vknxworks.adctrl.data.rules.RulesApi
 import com.vknxworks.adctrl.data.timed.ClientPause
 import com.vknxworks.adctrl.data.timed.PauseSecrets
@@ -98,7 +98,8 @@ fun ClientPauseGroup(client: String, readOnly: Boolean, onMessage: (String) -> U
         scope.launch {
             try {
                 // Read again right before writing, so nothing that changed elsewhere is lost.
-                val current = api.get("filtering/status", FilteringStatus.serializer()).userRules
+                api.beforeChange()
+                val current = api.userRules()
                 val updated = edit(current)
                 before(updated)
                 api.post("filtering/set_rules", RulesApi.setRulesBody(updated))

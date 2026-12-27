@@ -7,6 +7,7 @@ import com.vknxworks.adctrl.data.api.AghVersion
 import com.vknxworks.adctrl.data.api.BlockedService
 import com.vknxworks.adctrl.data.api.BlockedServicesAll
 import com.vknxworks.adctrl.data.api.BlockedServicesConfig
+import com.vknxworks.adctrl.data.api.Change
 import com.vknxworks.adctrl.data.api.EnabledStatus
 import com.vknxworks.adctrl.data.api.FilteringStatus
 import com.vknxworks.adctrl.data.api.PauseSchedule
@@ -14,6 +15,10 @@ import com.vknxworks.adctrl.data.api.RefreshResult
 import com.vknxworks.adctrl.data.api.Rewrite
 import com.vknxworks.adctrl.data.api.RewriteSettings
 import com.vknxworks.adctrl.data.api.SafeSearch
+import com.vknxworks.adctrl.data.api.getWhole
+import com.vknxworks.adctrl.data.api.rewrites
+import com.vknxworks.adctrl.data.api.texts
+import com.vknxworks.adctrl.data.api.userRules
 import com.vknxworks.adctrl.data.server.Sessions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,9 +30,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -45,9 +51,14 @@ data class FiltersState(
     val safeSearch: SafeSearch? = null,
     /** Unsaved edits of the custom rules, kept while switching tabs; null when nothing is being edited. */
     val rulesDraft: String? = null,
+    /** The server's custom rules when [rulesDraft] was begun: saving is only safe while they're still these. */
+    val rulesBase: List<String>? = null,
     val loading: Boolean = false,
     val error: AghError? = null,
-)
+) {
+    /** The rules a save of the editor counts from. */
+    val rulesFrom: List<String> get() = rulesBase ?: filtering?.userRules.orEmpty()
+}
 
 /**
  * The Filters tab for the active server: filter lists, custom rules, blocked services, DNS rewrites
@@ -88,14 +99,14 @@ class FiltersRepository(private val sessions: Sessions, scope: CoroutineScope) {
 
     // ---------- Loading ----------
 
-    suspend fun loadLists() = load({ it.get("filtering/status", FilteringStatus.serializer()) }) { s, f -> s.copy(filtering = f) }
+    suspend fun loadLists() = load({ it.getWhole("filtering/status", FilteringStatus.serializer(), "user_rules") }) { s, f -> s.copy(filtering = f) }
 
     suspend fun loadServices() = load({ api ->
-        api.get("blocked_services/all", BlockedServicesAll.serializer()) to api.get("blocked_services/get", BlockedServicesConfig.serializer())
+        api.get("blocked_services/all", BlockedServicesAll.serializer()) to api.getWhole("blocked_services/get", BlockedServicesConfig.serializer(), "ids")
     }) { s, (all, cfg) -> s.copy(services = all.services.sortedBy { it.name.lowercase() }, blocked = cfg) }
 
     suspend fun loadRewrites() = load({ api ->
-        val list = api.get("rewrite/list", ListSerializer(Rewrite.serializer()))
+        val list = api.rewrites()
         val enabled = if (version().rewriteToggle) runCatching { api.get("rewrite/settings", RewriteSettings.serializer()).enabled }.getOrNull() else null
         list to enabled
     }) { s, (list, enabled) -> s.copy(rewrites = list, rewritesEnabled = enabled) }
@@ -110,8 +121,10 @@ class FiltersRepository(private val sessions: Sessions, scope: CoroutineScope) {
 
     // ---------- Filter lists ----------
 
-    suspend fun setFiltering(enabled: Boolean, intervalHours: Int) = write({ loadLists() }) {
-        it.post("filtering/config", buildJsonObject { put("enabled", enabled); put("interval", intervalHours) })
+    /** Filtering on or off, or the update interval. AdGuard Home takes both together: the other one goes as the server has it. */
+    suspend fun setFiltering(enabled: Boolean? = null, intervalHours: Int? = null) = write({ loadLists() }) {
+        val now = it.getWhole("filtering/status", FilteringStatus.serializer(), "enabled", "interval")
+        it.post("filtering/config", buildJsonObject { put("enabled", enabled ?: now.enabled); put("interval", intervalHours ?: now.interval) })
     }
 
     suspend fun addList(name: String, url: String, allowlist: Boolean) = write({ loadLists() }) {
@@ -122,14 +135,16 @@ class FiltersRepository(private val sessions: Sessions, scope: CoroutineScope) {
         it.post("filtering/remove_url", buildJsonObject { put("url", url); put("whitelist", allowlist) })
     }
 
-    /** Changes a list's name, address or on/off ([url] is its current address). */
-    suspend fun setList(url: String, allowlist: Boolean, enabled: Boolean, name: String, newUrl: String) = write({ loadLists() }) {
+    /** Changes a list's name, address or on/off ([url] is its current address); what isn't given stays as the server has it. */
+    suspend fun setList(url: String, allowlist: Boolean, enabled: Boolean? = null, name: String? = null, newUrl: String? = null) = write({ loadLists() }) {
+        val status = it.getWhole("filtering/status", FilteringStatus.serializer(), "filters", "whitelist_filters")
+        val now = (if (allowlist) status.whitelistFilters else status.filters).firstOrNull { l -> l.url == url } ?: throw AghError.Gone()
         it.post(
             "filtering/set_url",
             buildJsonObject {
                 put("url", url)
                 put("whitelist", allowlist)
-                put("data", buildJsonObject { put("enabled", enabled); put("name", name); put("url", newUrl) })
+                put("data", buildJsonObject { put("enabled", enabled ?: now.enabled); put("name", name ?: now.name); put("url", newUrl ?: url) })
             },
         )
     }
@@ -148,10 +163,23 @@ class FiltersRepository(private val sessions: Sessions, scope: CoroutineScope) {
 
     // ---------- Custom rules ----------
 
-    fun setRulesDraft(text: String?) = _state.update { it.copy(rulesDraft = text) }
+    fun setRulesDraft(text: String?) = _state.update {
+        it.copy(rulesDraft = text, rulesBase = if (text == null) null else it.rulesBase ?: it.filtering?.userRules)
+    }
 
-    /** Replaces the custom rules with [rules] (AdGuard Home always takes the whole list). */
+    /** You've been told that the server's rules changed: the next save counts from the ones shown now. */
+    fun keepRulesDraft() = _state.update { it.copy(rulesBase = it.filtering?.userRules) }
+
+    /**
+     * Replaces the custom rules with [rules] (AdGuard Home always takes the whole list), unless they were changed
+     * since the edit began: a rule added on the Queries page or in a browser would be gone.
+     */
     suspend fun saveRules(rules: List<String>) = write({ loadLists() }) {
+        val now = it.userRules()
+        if (now != _state.value.rulesFrom) {
+            _state.update { s -> s.copy(filtering = s.filtering?.copy(userRules = now)) }
+            throw AghError.RulesChanged()
+        }
         it.post("filtering/set_rules", buildJsonObject { put("rules", JsonArray(rules.map { r -> JsonPrimitive(r) })) })
         // Only once it's saved: a failed save keeps the edits.
         setRulesDraft(null)
@@ -165,16 +193,28 @@ class FiltersRepository(private val sessions: Sessions, scope: CoroutineScope) {
         val ids = if (blocked) (current.ids + id).distinct() else current.ids - id
         // Show it at once; the server's answer follows.
         _state.update { it.copy(blocked = current.copy(ids = ids)) }
-        saveServices { cfg -> cfg.copy(ids = if (blocked) (cfg.ids + id).distinct() else cfg.ids - id) }
+        saveServices { cfg ->
+            val now = cfg.texts("ids")
+            val new = if (blocked) (now + id).distinct() else now - id
+            JsonObject(cfg + ("ids" to JsonArray(new.map { JsonPrimitive(it) })))
+        }
     }
 
-    suspend fun setSchedule(schedule: PauseSchedule) = saveServices { it.copy(schedule = schedule) }
+    /** Changes the days and the time zone that differ from the schedule shown; the others stay as the server has them. */
+    suspend fun setSchedule(schedule: PauseSchedule) {
+        val was = scheduleJson(_state.value.blocked?.schedule ?: return)
+        saveServices { cfg ->
+            val now = cfg["schedule"]
+            if (now != null && now !is JsonObject && now !is JsonNull) throw AghError.Incomplete()
+            JsonObject(cfg + ("schedule" to Change.objects(was, scheduleJson(schedule), now as? JsonObject ?: scheduleJson(PauseSchedule()))))
+        }
+    }
+
+    private fun scheduleJson(s: PauseSchedule) = AghJson.encodeToJsonElement(PauseSchedule.serializer(), s) as JsonObject
 
     /** Reads the server's current list first, so a change made elsewhere isn't lost. */
-    private suspend fun saveServices(change: (BlockedServicesConfig) -> BlockedServicesConfig) = write({ loadServices() }) { api ->
-        val fresh = api.get("blocked_services/get", BlockedServicesConfig.serializer())
-        val updated = change(fresh)
-        api.put("blocked_services/update", AghJson.encodeToJsonElement(BlockedServicesConfig.serializer(), updated))
+    private suspend fun saveServices(change: (JsonObject) -> JsonObject) = write({ loadServices() }) { api ->
+        api.put("blocked_services/update", change(api.getWhole("blocked_services/get", "ids")))
     }
 
     // ---------- DNS rewrites ----------
@@ -213,15 +253,21 @@ class FiltersRepository(private val sessions: Sessions, scope: CoroutineScope) {
 
     suspend fun setParental(on: Boolean) = write({ loadProtection() }) { it.post(if (on) "parental/enable" else "parental/disable") }
 
-    suspend fun setSafeSearch(s: SafeSearch) = write({ loadProtection() }) {
-        it.put("safesearch/settings", AghJson.encodeToJsonElement(SafeSearch.serializer(), s))
+    /** Changes what differs from the settings shown; the rest stays as the server has it. */
+    suspend fun setSafeSearch(s: SafeSearch) {
+        val was = safeSearchJson(_state.value.safeSearch ?: return)
+        write({ loadProtection() }) {
+            it.put("safesearch/settings", Change.objects(was, safeSearchJson(s), it.getWhole("safesearch/status", "enabled")))
+        }
     }
+
+    private fun safeSearchJson(s: SafeSearch) = AghJson.encodeToJsonElement(SafeSearch.serializer(), s) as JsonObject
 
     /** Sends a change, then reloads the section (also after a failure, to show what the server really has). */
     private suspend fun write(reload: suspend () -> Unit, block: suspend (AghClient) -> Unit) {
         writeLock.withLock {
             try {
-                block(api())
+                block(api().also { it.beforeChange() })
             } finally {
                 reload()
             }

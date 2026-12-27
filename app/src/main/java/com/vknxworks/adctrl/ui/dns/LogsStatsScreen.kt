@@ -174,19 +174,19 @@ fun LogsStatsScreen() {
                                 stringResource(R.string.querylog_enabled_sub),
                                 checked = l.enabled,
                                 icon = Icons.Outlined.History,
-                            ) { on -> if (!busy) change(R.string.logs_saved) { c.dns.setQueryLog(on, l.interval, l.anonymizeClientIp) } }
+                            ) { on -> if (!busy) change(R.string.logs_saved) { c.dns.setQueryLog(enabled = on) } }
                             GroupChoice(
                                 stringResource(R.string.querylog_retention),
                                 choices(context, DnsRepository.QUERY_LOG_RETENTION, l.interval),
                                 l.interval,
                                 icon = Icons.Outlined.Timer,
-                            ) { ms -> if (!busy && ms != l.interval) change(R.string.logs_saved) { c.dns.setQueryLog(l.enabled, ms, l.anonymizeClientIp) } }
+                            ) { ms -> if (!busy && ms != l.interval) change(R.string.logs_saved) { c.dns.setQueryLog(intervalMs = ms) } }
                             GroupSwitch(
                                 stringResource(R.string.querylog_anonymize),
                                 stringResource(R.string.querylog_anonymize_sub),
                                 checked = l.anonymizeClientIp,
                                 icon = Icons.Outlined.VisibilityOff,
-                            ) { on -> if (!busy) change(R.string.logs_saved) { c.dns.setQueryLog(l.enabled, l.interval, on) } }
+                            ) { on -> if (!busy) change(R.string.logs_saved) { c.dns.setQueryLog(anonymize = on) } }
                             GroupRow(
                                 stringResource(R.string.querylog_clear),
                                 stringResource(R.string.querylog_clear_sub),
@@ -211,13 +211,13 @@ fun LogsStatsScreen() {
                                 stringResource(R.string.stats_enabled_sub),
                                 checked = st.enabled,
                                 icon = Icons.Outlined.QueryStats,
-                            ) { on -> if (!busy) change(R.string.logs_saved) { c.dns.setStats(on, st.interval) } }
+                            ) { on -> if (!busy) change(R.string.logs_saved) { c.dns.setStats(enabled = on) } }
                             GroupChoice(
                                 stringResource(R.string.stats_retention),
                                 choices(context, DnsRepository.STATS_RETENTION, st.interval),
                                 st.interval,
                                 icon = Icons.Outlined.Timer,
-                            ) { ms -> if (!busy && ms != st.interval) change(R.string.logs_saved) { c.dns.setStats(st.enabled, ms) } }
+                            ) { ms -> if (!busy && ms != st.interval) change(R.string.logs_saved) { c.dns.setStats(intervalMs = ms) } }
                             GroupRow(
                                 stringResource(R.string.stats_reset),
                                 stringResource(R.string.stats_reset_sub),

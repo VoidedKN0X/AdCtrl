@@ -22,6 +22,8 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,8 +41,11 @@ import com.vknxworks.adctrl.data.api.AghError
 import com.vknxworks.adctrl.data.api.AghVersion
 import com.vknxworks.adctrl.data.api.Rewrite
 import com.vknxworks.adctrl.ui.components.ConnectionBanner
+import com.vknxworks.adctrl.ui.components.CtrlAlertDialog
+import com.vknxworks.adctrl.ui.components.CtrlTextButton
 import com.vknxworks.adctrl.ui.components.EmptyState
 import com.vknxworks.adctrl.ui.components.LocalBottomClearance
+import com.vknxworks.adctrl.ui.components.OnReconnect
 import com.vknxworks.adctrl.ui.components.TabTitle
 import com.vknxworks.adctrl.ui.components.errorMessage
 import kotlinx.coroutines.launch
@@ -78,6 +83,11 @@ fun FiltersScreen() {
     }
 
     LaunchedEffect(section, server?.id) { if (server != null) load(section) }
+    OnReconnect { load(section) }
+
+    var rulesChanged by remember { mutableStateOf(false) }
+    // The editor keeps what is typed; a new number starts it again with the server's rules.
+    var rulesEditor by remember { mutableIntStateOf(0) }
 
     /** Runs a change; shows [success] when it worked, or what went wrong. */
     fun act(action: suspend () -> Unit, success: String?) {
@@ -148,18 +158,18 @@ fun FiltersScreen() {
                             busy = busy,
                             act = ::act,
                             actions = object : ListActions {
-                                override suspend fun setFiltering(enabled: Boolean, interval: Int) = c.filters.setFiltering(enabled, interval)
+                                override suspend fun setFiltering(enabled: Boolean?, interval: Int?) = c.filters.setFiltering(enabled, interval)
                                 override suspend fun refresh() {
                                     val n = c.filters.refreshLists()
                                     snackbar.showSnackbar(context.resources.getQuantityString(R.plurals.lists_updated, n, n))
                                 }
                                 override suspend fun add(name: String, url: String, allowlist: Boolean) = c.filters.addList(name, url, allowlist)
-                                override suspend fun setList(url: String, allowlist: Boolean, enabled: Boolean, name: String, newUrl: String) =
+                                override suspend fun setList(url: String, allowlist: Boolean, enabled: Boolean?, name: String?, newUrl: String?) =
                                     c.filters.setList(url, allowlist, enabled, name, newUrl)
                                 override suspend fun remove(url: String, allowlist: Boolean) = c.filters.removeList(url, allowlist)
                             },
                         )
-                        Section.RULES -> RulesEditor(
+                        Section.RULES -> key(rulesEditor) { RulesEditor(
                             saved = state.filtering!!.userRules,
                             draft = state.rulesDraft,
                             readOnly = readOnly,
@@ -168,11 +178,13 @@ fun FiltersScreen() {
                                 try {
                                     c.filters.saveRules(rules)
                                     snackbar.showSnackbar(context.getString(R.string.rules_saved))
+                                } catch (_: AghError.RulesChanged) {
+                                    rulesChanged = true
                                 } catch (e: AghError) {
                                     snackbar.showSnackbar(errorMessage(context, e, server?.host.orEmpty()))
                                 }
                             },
-                        )
+                        ) }
                         Section.SERVICES -> ServicesSection(
                             services = state.services,
                             config = state.blocked!!,
@@ -206,5 +218,18 @@ fun FiltersScreen() {
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = LocalBottomClearance.current + 8.dp))
+    }
+
+    if (rulesChanged) {
+        val keep = { rulesChanged = false; c.filters.keepRulesDraft() }
+        CtrlAlertDialog(
+            onDismissRequest = keep,
+            title = { Text(stringResource(R.string.rules_changed_title)) },
+            text = { Text(stringResource(R.string.rules_changed_body)) },
+            confirmButton = {
+                CtrlTextButton(onClick = { rulesChanged = false; c.filters.setRulesDraft(null); rulesEditor++ }) { Text(stringResource(R.string.rules_changed_load)) }
+            },
+            dismissButton = { CtrlTextButton(keep) { Text(stringResource(R.string.rules_changed_keep)) } },
+        )
     }
 }

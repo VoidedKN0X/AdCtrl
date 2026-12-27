@@ -115,6 +115,13 @@
     <string name="error_server">AdGuard Home gaf een fout (%1$d).</string>
     <string name="error_with_detail">%1$s\n\n%2$s</string>
     <string name="error_generic">Er ging iets mis.</string>
+    <string name="error_incomplete">%1$s gaf een onvolledig antwoord, dus er is niets veranderd.</string>
+    <string name="error_last_allowed">Dit is de enige client die AdGuard Home mag gebruiken. Zonder deze is de lijst leeg, en dan kan elk apparaat AdGuard Home gebruiken. Er is niets veranderd.</string>
+    <string name="error_gone">Dit is intussen op de server verwijderd of hernoemd. Er is niets veranderd.</string>
+    <string name="rules_changed_title">De regels op de server zijn veranderd</string>
+    <string name="rules_changed_body">Iemand of iets anders heeft de eigen regels veranderd sinds je begon te bewerken. Er is niets opgeslagen en je tekst staat er nog.\n\nLaad de regels van de server om daarmee opnieuw te beginnen; je tekst is dan weg. Of houd je tekst: als je opnieuw opslaat, toont AdCtrl eerst elke regel die erbij komt en verdwijnt.</string>
+    <string name="rules_changed_load">De regels van de server laden</string>
+    <string name="rules_changed_keep">Mijn tekst houden</string>
     <string name="error_read_only">Deze server staat in alleen-lezenmodus, dus er is niets veranderd. Zet de alleen-lezenmodus uit om wijzigingen te maken.</string>
     <string name="error_cancelled">Geannuleerd: de wijziging is niet bevestigd met je vingerafdruk of app-pincode, dus er is niets verstuurd.</string>
     <string name="protection_paused">Bescherming is gepauzeerd</string>

@@ -11,8 +11,10 @@ import com.vknxworks.adctrl.data.api.FilteringStatus
 import com.vknxworks.adctrl.data.api.Rewrite
 import com.vknxworks.adctrl.data.api.RewriteSettings
 import com.vknxworks.adctrl.data.api.SafeSearch
+import com.vknxworks.adctrl.data.api.getWhole
+import com.vknxworks.adctrl.data.api.rewrites
+import com.vknxworks.adctrl.data.api.userRules
 import com.vknxworks.adctrl.data.timed.ClientPause
-import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -27,16 +29,16 @@ import kotlinx.serialization.json.put
  * update; safebrowsing, parental and safesearch; clients, clients/add, update and delete.
  */
 
-/** Reads everything a sync compares from one server. */
+/** Reads everything a sync compares from one server. A part that is missing isn't "none": copying that would empty the other server. */
 suspend fun readSnapshot(api: AghClient, version: AghVersion): ServerSnapshot {
-    val filtering = api.get("filtering/status", FilteringStatus.serializer())
-    val rewrites = api.get("rewrite/list", ListSerializer(Rewrite.serializer()))
-    val rewritesEnabled = if (version.rewriteToggle) api.get("rewrite/settings", RewriteSettings.serializer()).enabled else null
-    val services = api.get("blocked_services/get", BlockedServicesConfig.serializer())
-    val safeBrowsing = api.get("safebrowsing/status", EnabledStatus.serializer()).enabled
-    val parental = api.get("parental/status", EnabledStatus.serializer()).enabled
-    val safeSearch = api.get("safesearch/status", SafeSearch.serializer())
-    val clients = api.get("clients", ClientsResponse.serializer()).clients.mapNotNull { raw ->
+    val filtering = api.getWhole("filtering/status", FilteringStatus.serializer(), "enabled", "interval", "filters", "whitelist_filters", "user_rules")
+    val rewrites = api.rewrites()
+    val rewritesEnabled = if (version.rewriteToggle) api.getWhole("rewrite/settings", RewriteSettings.serializer(), "enabled").enabled else null
+    val services = api.getWhole("blocked_services/get", BlockedServicesConfig.serializer(), "ids")
+    val safeBrowsing = api.getWhole("safebrowsing/status", EnabledStatus.serializer(), "enabled").enabled
+    val parental = api.getWhole("parental/status", EnabledStatus.serializer(), "enabled").enabled
+    val safeSearch = api.getWhole("safesearch/status", SafeSearch.serializer(), "enabled")
+    val clients = api.getWhole("clients", ClientsResponse.serializer(), "clients").clients.mapNotNull { raw ->
         val name = (raw["name"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
         SyncClient(name, JsonObject(raw - CLIENT_OUTPUT_ONLY))
     }
@@ -117,7 +119,8 @@ suspend fun applySync(plan: SyncPlan, api: AghClient, version: AghVersion, onPro
     plan.rules?.let { rules ->
         step(SyncPart.RULES, "") {
             // The target's client pauses as they are right now (one may have ended or been set since Compare).
-            val current = api.get("filtering/status", FilteringStatus.serializer()).userRules
+            api.beforeChange()
+            val current = api.userRules()
             val wanted = ClientPause.forCopy(rules, current)
             api.post("filtering/set_rules", buildJsonObject { put("rules", JsonArray(wanted.map { JsonPrimitive(it) })) })
         }

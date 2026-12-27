@@ -5,6 +5,7 @@ import com.vknxworks.adctrl.data.api.AghClient
 import com.vknxworks.adctrl.data.api.AghError
 import com.vknxworks.adctrl.data.api.AghJson
 import com.vknxworks.adctrl.data.api.AghVersion
+import com.vknxworks.adctrl.data.api.Change
 import com.vknxworks.adctrl.data.api.ClientFields
 import com.vknxworks.adctrl.data.api.ClientFind
 import com.vknxworks.adctrl.data.api.ClientsResponse
@@ -12,6 +13,7 @@ import com.vknxworks.adctrl.data.api.PersistentClient
 import com.vknxworks.adctrl.data.api.QueryLogItem
 import com.vknxworks.adctrl.data.api.QueryLogPage
 import com.vknxworks.adctrl.data.api.RuntimeClient
+import com.vknxworks.adctrl.data.api.getWhole
 import com.vknxworks.adctrl.data.server.Sessions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -96,8 +98,8 @@ class ClientsRepository(private val sessions: Sessions, scope: CoroutineScope) {
         _state.update { it.copy(loading = true) }
         try {
             val api = api()
-            val clients = api.get("clients", ClientsResponse.serializer())
-            val access = api.get("access/list", AccessList.serializer())
+            val clients = api.getWhole("clients", ClientsResponse.serializer(), "clients")
+            val access = api.getWhole("access/list", AccessList.serializer(), *ACCESS)
             if (sessions.active.value?.server?.id != id) return
             _state.update {
                 it.copy(
@@ -169,13 +171,14 @@ class ClientsRepository(private val sessions: Sessions, scope: CoroutineScope) {
     }
 
     /**
-     * Changes a persistent client. [change] gets the current fields; only the keys AdCtrl models are
-     * replaced in the server's own JSON for the client, so every other setting stays exactly as it was.
+     * Changes a persistent client. [change] gets the fields as shown; only what it makes different goes into the
+     * server's own JSON for the client, read again just before, so every other setting stays exactly as it is there.
      */
     suspend fun update(client: PersistentClient, change: (ClientFields) -> ClientFields) = write { api ->
-        val updated = change(client.fields)
-        val patch = AghJson.encodeToJsonElement(ClientFields.serializer(), updated).jsonObject
-        val data = JsonObject(client.raw - OUTPUT_ONLY + patch)
+        val now = api.getWhole("clients", ClientsResponse.serializer(), "clients").clients
+            .firstOrNull { raw -> (raw["name"] as? JsonPrimitive)?.contentOrNull == client.name } ?: throw AghError.Gone()
+        fun json(f: ClientFields) = AghJson.encodeToJsonElement(ClientFields.serializer(), f).jsonObject
+        val data = Change.objects(json(client.fields), json(change(client.fields)), JsonObject(now - OUTPUT_ONLY))
         api.post("clients/update", buildJsonObject { put("name", client.name); put("data", data) })
     }
 
@@ -189,13 +192,10 @@ class ClientsRepository(private val sessions: Sessions, scope: CoroutineScope) {
     suspend fun setBlocked(ids: List<String>, block: Boolean) = write { api ->
         val usable = ClientIds.blockable(ids)
         if (usable.isEmpty()) return@write
-        val access = api.get("access/list", AccessList.serializer())
-        val updated = if (access.allowlistMode) {
-            access.copy(allowedClients = if (block) access.allowedClients - usable.toSet() else (access.allowedClients + usable).distinct())
-        } else {
-            access.copy(disallowedClients = if (block) (access.disallowedClients + usable).distinct() else access.disallowedClients - usable.toSet())
-        }
-        api.post("access/set", AghJson.encodeToJsonElement(AccessList.serializer(), updated))
+        val now = api.getWhole("access/list", *ACCESS)
+        val access = api.decode(AccessList.serializer(), now)
+        val change = accessChange(access, usable, block)
+        api.post("access/set", JsonObject(now + (change.first to JsonArray(change.second.map { JsonPrimitive(it) }))))
     }
 
     /** True when every blockable ID of a client is blocked by an exact entry in the access list. */
@@ -210,17 +210,30 @@ class ClientsRepository(private val sessions: Sessions, scope: CoroutineScope) {
     private suspend fun write(block: suspend (AghClient) -> Unit) {
         writeLock.withLock {
             try {
-                block(api())
+                block(api().also { it.beforeChange() })
             } finally {
                 load()
             }
         }
     }
 
-    private companion object {
-        const val SAMPLE = 500
+    companion object {
+        private const val SAMPLE = 500
+
+        /** The list of access/set to replace, and what it becomes. */
+        internal fun accessChange(access: AccessList, ids: List<String>, block: Boolean): Pair<String, List<String>> =
+            if (access.allowlistMode) {
+                val allowed = if (block) access.allowedClients - ids.toSet() else (access.allowedClients + ids).distinct()
+                if (allowed.isEmpty()) throw AghError.LastAllowed()
+                "allowed_clients" to allowed
+            } else {
+                "disallowed_clients" to if (block) (access.disallowedClients + ids).distinct() else access.disallowedClients - ids.toSet()
+            }
+
+        /** The three lists of access/set: AdGuard Home replaces all of them. */
+        private val ACCESS = arrayOf("allowed_clients", "disallowed_clients", "blocked_hosts")
 
         /** Keys the server sends about a client but doesn't take back. */
-        val OUTPUT_ONLY = setOf("disallowed", "disallowed_rule", "whois_info")
+        private val OUTPUT_ONLY = setOf("disallowed", "disallowed_rule", "whois_info")
     }
 }

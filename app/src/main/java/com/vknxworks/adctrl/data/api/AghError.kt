@@ -66,6 +66,18 @@ sealed class AghError(val detail: String? = null, cause: Throwable? = null) : IO
     /** This AdGuard Home can't pause protection for a set time (no /control/protection); nothing was changed. */
     class TimedPauseUnsupported : AghError(null)
 
+    /** AdGuard Home answered without something AdCtrl has to know before a change. That is never taken for "empty". */
+    class Incomplete : AghError(null)
+
+    /** What the change is about was removed or renamed on the server meanwhile; nothing was changed. */
+    class Gone : AghError(null)
+
+    /** Only listed clients may use AdGuard Home and this is the last one: without it the list is empty, and then everybody may. */
+    class LastAllowed : AghError(null)
+
+    /** The custom rules aren't the ones the editor was opened with any more; nothing was saved. */
+    class RulesChanged : AghError(null)
+
     /** Any other error status from AdGuard Home (bad request, internal error, …). */
     class Server(val code: Int, detail: String?) : AghError(detail)
 

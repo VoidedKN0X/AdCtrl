@@ -4,7 +4,7 @@ import com.vknxworks.adctrl.data.api.AghClient
 import com.vknxworks.adctrl.data.api.AghError
 import com.vknxworks.adctrl.data.api.AghVersion
 import com.vknxworks.adctrl.data.api.CheckHostResult
-import com.vknxworks.adctrl.data.api.FilteringStatus
+import com.vknxworks.adctrl.data.api.userRules
 import com.vknxworks.adctrl.data.server.Server
 import com.vknxworks.adctrl.data.server.Sessions
 import kotlinx.coroutines.delay
@@ -199,6 +199,7 @@ class UserRules(private val sessions: Sessions) {
             val change = result.changes[server.id]?.takeIf { !it.isEmpty } ?: return@forEach
             val api = if (server.id == active?.server?.id) active.client else sessions.clientFor(server)
             try {
+                api.beforeChange()
                 val current = rules(api)
                 val restored = RuleEdit.undo(current, change)
                 if (restored != current) setRules(api, restored)
@@ -231,6 +232,7 @@ class UserRules(private val sessions: Sessions) {
         }
 
         // Remove your own opposing rules (every copy), keeping everything else as it was.
+        api.beforeChange()
         val (kept, removed) = RuleEdit.remove(rules(api), remove)
         setRules(api, kept)
         val drop = remove.map { it.trim() }.toSet()
@@ -286,8 +288,7 @@ class UserRules(private val sessions: Sessions) {
         return api.get("filtering/check_host", CheckHostResult.serializer(), query)
     }
 
-    private suspend fun rules(api: AghClient): List<String> =
-        api.get("filtering/status", FilteringStatus.serializer()).userRules
+    private suspend fun rules(api: AghClient): List<String> = api.userRules()
 
     private suspend fun setRules(api: AghClient, rules: List<String>) {
         api.post("filtering/set_rules", RulesApi.setRulesBody(rules))
@@ -295,6 +296,7 @@ class UserRules(private val sessions: Sessions) {
 
     /** The change when the rule was appended, null when the list already had it. */
     private suspend fun addRule(api: AghClient, rule: String): RuleChange? {
+        api.beforeChange()
         val updated = RuleEdit.append(rules(api), rule) ?: return null
         setRules(api, updated)
         return RuleChange(added = listOf(rule.trim()))

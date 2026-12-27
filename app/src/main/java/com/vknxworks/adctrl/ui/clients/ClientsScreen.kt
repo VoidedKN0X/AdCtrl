@@ -64,6 +64,7 @@ import com.vknxworks.adctrl.data.api.TopEntry
 import com.vknxworks.adctrl.ui.components.ConnectionBanner
 import com.vknxworks.adctrl.ui.components.EmptyState
 import com.vknxworks.adctrl.ui.components.LocalBottomClearance
+import com.vknxworks.adctrl.ui.components.OnReconnect
 import com.vknxworks.adctrl.ui.components.TabTitle
 import com.vknxworks.adctrl.ui.components.errorMessage
 import com.vknxworks.adctrl.ui.components.formatCount
@@ -113,6 +114,8 @@ fun ClientsScreen() {
         // Query counts come from the Overview's statistics.
         if (overview.snapshot.serverId != server.id || overview.snapshot.stats == null) c.overview.refresh()
     }
+
+    OnReconnect { c.clients.load() }
 
     val counts = remember(overview.snapshot.stats) {
         overview.snapshot.stats?.let { TopEntry.parse(it.topClients).associate { e -> e.key to e.value.toLong() } }.orEmpty()

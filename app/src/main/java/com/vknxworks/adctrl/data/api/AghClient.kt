@@ -10,7 +10,7 @@ import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.Credentials
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -24,6 +24,9 @@ import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManager
 
 /** Lenient JSON for AdGuard Home responses: unknown fields ignored, nulls and bad values fall back to defaults. */
+/** An answer without JSON in it. Not null: that is how AdGuard Home can write an empty list. */
+private val NO_JSON: JsonElement = JsonPrimitive("")
+
 val AghJson = Json {
     ignoreUnknownKeys = true
     isLenient = true
@@ -134,12 +137,22 @@ class AghClient(
         return s
     }
 
-    private fun <T> decode(strategy: DeserializationStrategy<T>, element: JsonElement): T = try {
+    internal fun <T> decode(strategy: DeserializationStrategy<T>, element: JsonElement): T = try {
         AghJson.decodeFromJsonElement(strategy, element)
     } catch (e: SerializationException) {
         throw AghError.NotAdGuard()
     } catch (e: IllegalArgumentException) {
         throw AghError.NotAdGuard()
+    }
+
+    /**
+     * What every change waits for: not in read-only mode, unlocked, and confirmed. A change that has to read something
+     * first calls this before that, so that your PIN isn't asked between reading and sending.
+     */
+    suspend fun beforeChange() {
+        if (isReadOnly()) throw AghError.ReadOnly()
+        awaitUnlocked()
+        if (confirmWrites && !WriteGuard.check()) throw AghError.Cancelled()
     }
 
     private suspend fun call(
@@ -150,9 +163,7 @@ class AghClient(
         write: Boolean = method != "GET",
     ): JsonElement {
         // Read-only mode is enforced here, for every request that could change something, not only by hiding buttons.
-        if (write && isReadOnly()) throw AghError.ReadOnly()
-        awaitUnlocked()
-        if (write && confirmWrites && !WriteGuard.check()) throw AghError.Cancelled()
+        if (write) beforeChange() else awaitUnlocked()
         val round = gate?.round
         val saved = secrets()
         if (saved.unreadable) throw AghError.LoginLost(saved.busy)
@@ -200,14 +211,14 @@ class AghClient(
             r.code in 300..399 -> throw AghError.Redirect(r.header("Location")?.let { loc -> runCatching { r.request.url.resolve(loc)?.host }.getOrNull() })
             !r.isSuccessful -> throw AghError.Server(r.code, detailOf(text))
         }
-        if (text.isBlank()) return JsonNull
+        if (text.isBlank()) return NO_JSON
         // A web page where JSON was expected: a reverse proxy or another app answered.
         if (text.trimStart().startsWith("<")) throw AghError.NotAdGuard()
         return try {
             AghJson.parseToJsonElement(text)
         } catch (_: SerializationException) {
             // Some actions answer with plain text ("OK"); that's a success, not data.
-            JsonNull
+            NO_JSON
         }
     }
 

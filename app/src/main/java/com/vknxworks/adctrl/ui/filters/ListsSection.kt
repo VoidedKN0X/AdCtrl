@@ -95,13 +95,13 @@ fun ListsSection(
                         stringResource(R.string.filtering_enabled_subtitle),
                         checked = status.enabled,
                         icon = Icons.Outlined.FilterAlt,
-                    ) { on -> if (on) act({ actions.setFiltering(true, status.interval) }, null) else confirmFilteringOff = true }
+                    ) { on -> if (on) act({ actions.setFiltering(enabled = true) }, null) else confirmFilteringOff = true }
                     GroupChoice(
                         stringResource(R.string.filtering_interval),
                         INTERVALS.map { it to intervalLabel(it) },
                         status.interval,
                         icon = Icons.Outlined.Schedule,
-                    ) { h -> act({ actions.setFiltering(status.enabled, h) }, null) }
+                    ) { h -> act({ actions.setFiltering(interval = h) }, null) }
                     GroupRow(
                         stringResource(R.string.lists_refresh),
                         stringResource(R.string.lists_refresh_subtitle),
@@ -175,7 +175,7 @@ fun ListsSection(
                                 CtrlSwitch(
                                     checked = list.enabled,
                                     enabled = !busy,
-                                    onCheckedChange = { on -> act({ actions.setList(list.url, allow, on, list.name, list.url) }, null) },
+                                    onCheckedChange = { on -> act({ actions.setList(list.url, allow, enabled = on) }, null) },
                                 )
                             }
                         },
@@ -202,7 +202,7 @@ fun ListsSection(
                 edit = null
                 val list = target.list
                 if (list == null) act({ actions.add(name, url, target.allowlist) }, null)
-                else act({ actions.setList(list.url, target.allowlist, enabled, name, url) }, null)
+                else act({ actions.setList(list.url, target.allowlist, enabled.takeIf { it != list.enabled }, name.takeIf { it != list.name }, url) }, null)
             },
             onRemove = { list -> edit = null; removing = list to target.allowlist },
         )
@@ -222,17 +222,17 @@ fun ListsSection(
             body = stringResource(R.string.filtering_off_body),
             confirmLabel = stringResource(R.string.filtering_off_confirm),
             onDismiss = { confirmFilteringOff = false },
-            onConfirm = { confirmFilteringOff = false; act({ actions.setFiltering(false, status.interval) }, null) },
+            onConfirm = { confirmFilteringOff = false; act({ actions.setFiltering(enabled = false) }, null) },
         )
     }
 }
 
 /** What the lists section can do; implemented by the Filters screen with the repository. */
 interface ListActions {
-    suspend fun setFiltering(enabled: Boolean, interval: Int)
+    suspend fun setFiltering(enabled: Boolean? = null, interval: Int? = null)
     suspend fun refresh()
     suspend fun add(name: String, url: String, allowlist: Boolean)
-    suspend fun setList(url: String, allowlist: Boolean, enabled: Boolean, name: String, newUrl: String)
+    suspend fun setList(url: String, allowlist: Boolean, enabled: Boolean? = null, name: String? = null, newUrl: String? = null)
     suspend fun remove(url: String, allowlist: Boolean)
 }
 

@@ -13,7 +13,7 @@ import androidx.work.workDataOf
 import com.vknxworks.adctrl.container
 import com.vknxworks.adctrl.data.api.AghClient
 import com.vknxworks.adctrl.data.api.AghError
-import com.vknxworks.adctrl.data.api.FilteringStatus
+import com.vknxworks.adctrl.data.api.userRules
 import com.vknxworks.adctrl.data.notify.CheckNetwork
 import com.vknxworks.adctrl.data.rules.RulesApi
 import kotlinx.coroutines.CancellationException
@@ -207,7 +207,7 @@ class TimedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 
         /** No answer, or one that isn't AdGuard Home's own, such as from a proxy or another network: it may work later. */
         internal fun mayWorkLater(e: AghError): Boolean = when (e) {
-            is AghError.Unreachable, is AghError.NoAnswer, is AghError.NotAdGuard, is AghError.Redirect -> true
+            is AghError.Unreachable, is AghError.NoAnswer, is AghError.NotAdGuard, is AghError.Redirect, is AghError.Incomplete -> true
             is AghError.UntrustedCertificate, is AghError.PinMismatch -> true
             // A proxy in front of AdGuard Home that can't reach it right now.
             is AghError.Server -> e.code in 502..504
@@ -252,7 +252,7 @@ class TimedWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
          * write only when there is something to delete). Returns when the next pause ends, or null.
          */
         suspend fun endClientPauses(api: AghClient): Long? {
-            val rules = api.get("filtering/status", FilteringStatus.serializer()).userRules
+            val rules = api.userRules()
             val cleaned = ClientPause.removeExpired(rules, System.currentTimeMillis())
             if (cleaned !== rules) api.post("filtering/set_rules", RulesApi.setRulesBody(cleaned))
             return ClientPause.nextEnd(cleaned)

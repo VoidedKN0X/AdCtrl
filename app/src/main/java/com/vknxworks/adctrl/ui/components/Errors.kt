@@ -34,6 +34,10 @@ fun errorMessage(context: Context, e: Throwable, host: String): String {
         is AghError.ReadOnly -> context.getString(R.string.error_read_only)
         is AghError.Cancelled -> context.getString(R.string.error_cancelled)
         is AghError.TimedPauseUnsupported -> context.getString(R.string.error_timed_pause, host)
+        is AghError.Incomplete -> context.getString(R.string.error_incomplete, host)
+        is AghError.Gone -> context.getString(R.string.error_gone)
+        is AghError.LastAllowed -> context.getString(R.string.error_last_allowed)
+        is AghError.RulesChanged -> context.getString(R.string.rules_changed_title)
         is AghError.Server -> context.getString(R.string.error_server, e.code)
         else -> context.getString(R.string.error_generic)
     }

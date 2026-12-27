@@ -16,7 +16,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -83,6 +88,23 @@ fun ConnectionBanner(modifier: Modifier = Modifier) {
                 // Also after updating an old AdGuard Home: Retry checks the version again.
                 CtrlTextButton(onClick = { c.sessions.tryAgain(); c.sessions.refreshStatus() }) { Text(stringResource(R.string.retry)) }
             }
+        }
+    }
+}
+
+/** Runs [reload] when the server can be used again after a problem, such as after Retry: a page whose own request failed then still shows its error. */
+@Composable
+fun OnReconnect(reload: suspend () -> Unit) {
+    val connection by LocalContext.current.container.sessions.connection.collectAsStateWithLifecycle()
+    val now by rememberUpdatedState(reload)
+    var failed by remember { mutableStateOf(false) }
+    val broken = connection.error != null
+    LaunchedEffect(broken) {
+        if (broken) {
+            failed = true
+        } else if (failed) {
+            failed = false
+            now()
         }
     }
 }
