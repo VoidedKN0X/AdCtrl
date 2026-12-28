@@ -1,5 +1,6 @@
 package com.vknxworks.adctrl.ui.filters
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.graphics.Color
@@ -226,8 +227,13 @@ fun FiltersScreen() {
         val keep = { rulesChanged = false; c.filters.keepRulesDraft() }
         CtrlAlertDialog(
             onDismissRequest = keep,
-            title = { Text(stringResource(R.string.rules_changed_title)) },
-            text = { Text(stringResource(R.string.rules_changed_body), Modifier.verticalScroll(rememberScrollState())) },
+            // The title scrolls along: with the largest text and the phone on its side it left no room for the text below it.
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text(stringResource(R.string.rules_changed_title), style = MaterialTheme.typography.headlineSmall, color = CtrlColors.Text)
+                    Text(stringResource(R.string.rules_changed_body))
+                }
+            },
             confirmButton = {
                 CtrlTextButton(onClick = { rulesChanged = false; c.filters.setRulesDraft(null); rulesEditor++ }) { Text(stringResource(R.string.rules_changed_load)) }
             },
