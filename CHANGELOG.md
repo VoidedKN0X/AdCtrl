@@ -15,7 +15,7 @@ Checked before this release was published, with test builds shrunk like the rele
 - **Blocking the last allowed client is refused.** When only listed clients may use AdGuard Home and you blocked the last one, the list became empty, and then every device could use it, also the one you had just blocked. AdCtrl now says so and changes nothing.
 - **After "Retry", the pages Queries, Filters and Clients load again by themselves** when the server can be reached. They kept their error until you pulled them down or opened them again.
 - A file that couldn't be written to its end, for example on a full phone, is deleted instead of left half.
-- With very large text, or with the phone on its side, the text of a question that doesn't fit can be scrolled. Its last words were cut off.
+- With very large text, or with the phone on its side, a question whose text or title doesn't fit can be scrolled. Its last words were cut off.
 
 ## v0.26.5 (2026-12-27)
 
