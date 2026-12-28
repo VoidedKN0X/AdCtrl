@@ -16,6 +16,8 @@ Checked before this release was published, with test builds shrunk like the rele
 - **After "Retry", the pages Queries, Filters and Clients load again by themselves** when the server can be reached. They kept their error until you pulled them down or opened them again.
 - A file that couldn't be written to its end, for example on a full phone, is deleted instead of left half.
 - With very large text, or with the phone on its side, a question whose text or title doesn't fit can be scrolled. Its last words were cut off.
+- The window for a pause at a set time stays open, with what you typed, when you turn the phone.
+- With the phone on its side, the clock for picking a time is whole. Its right half was cut off.
 
 ## v0.26.5 (2026-12-27)
 

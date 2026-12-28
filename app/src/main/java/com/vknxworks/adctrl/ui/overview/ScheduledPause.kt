@@ -70,19 +70,17 @@ internal fun formatMinuteOfDay(minute: Int): String = String.format(Locale.ROOT,
 private fun durationLabel(ms: Long): String =
     SCHEDULE_DURATIONS.firstOrNull { it.first == ms }?.let { stringResource(it.second) } ?: stringResource(R.string.dhcp_minutes, ms / 60_000L)
 
-/**
- * A protection pause at a set time of day, once or every day, for the server with [serverId]. AdCtrl
- * sends the pause in the background at that time (AdGuard Home has no schedule for it), and AdGuard
- * Home switches protection back on by itself when the duration is over.
- */
-@OptIn(ExperimentalLayoutApi::class)
+/** The plan of one server, and whether its window is open. */
+class ScheduledPauseState(val serverId: String, first: ScheduledPause?) {
+    var sched by mutableStateOf(first)
+    var editing by mutableStateOf(false)
+}
+
+/** Held above the list: a row that leaves the screen, as when the phone is turned, would take its window and what was typed in it along. */
 @Composable
-fun ScheduledPauseCard(serverId: String, serverName: String) {
+fun rememberScheduledPause(serverId: String): ScheduledPauseState {
     val context = LocalContext.current
-    val c = context.container
-    val scope = rememberCoroutineScope()
-    var sched by remember(serverId) { mutableStateOf(ScheduledPauses.get(context, serverId)) }
-    var editing by remember { mutableStateOf(false) }
+    val state = remember(serverId) { ScheduledPauseState(serverId, ScheduledPauses.get(context, serverId)) }
 
     // The job changes the plan (next day, or done): look again now and then while this is on screen.
     // Only while visible; coming back to the screen looks again right away.
@@ -90,13 +88,23 @@ fun ScheduledPauseCard(serverId: String, serverName: String) {
     LaunchedEffect(serverId, owner) {
         owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
             while (true) {
-                sched = ScheduledPauses.get(context, serverId)
+                state.sched = ScheduledPauses.get(context, serverId)
                 delay(30_000)
             }
         }
     }
+    return state
+}
 
-    val s = sched
+/**
+ * A protection pause at a set time of day, once or every day, for the server with [serverId]. AdCtrl
+ * sends the pause in the background at that time (AdGuard Home has no schedule for it), and AdGuard
+ * Home switches protection back on by itself when the duration is over.
+ * This is the row in the list; [ScheduledPauseDialog] is its window.
+ */
+@Composable
+fun ScheduledPauseCard(state: ScheduledPauseState) {
+    val s = state.sched
     Group {
         GroupRow(
             if (s == null) stringResource(R.string.sched_pause) else stringResource(R.string.sched_pause_at, formatMinuteOfDay(s.minuteOfDay), durationLabel(s.durationMs)),
@@ -116,11 +124,19 @@ fun ScheduledPauseCard(serverId: String, serverName: String) {
             icon = Icons.Outlined.Schedule,
             iconTint = if (s != null && s.lastResult.isNotEmpty()) Health.warn else CtrlColors.Muted,
             showChevron = true,
-            onClick = { editing = true },
+            onClick = { state.editing = true },
         )
     }
+}
 
-    if (editing) {
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ScheduledPauseDialog(state: ScheduledPauseState, serverName: String) {
+    val context = LocalContext.current
+    val c = context.container
+    val scope = rememberCoroutineScope()
+    val s = state.sched
+    if (state.editing) {
         var time by remember { mutableStateOf(s?.let { formatMinuteOfDay(it.minuteOfDay) } ?: "21:00") }
         var duration by remember { mutableStateOf(s?.durationMs?.takeIf { d -> SCHEDULE_DURATIONS.any { it.first == d } } ?: 60 * 60_000L) }
         var daily by remember { mutableStateOf(s?.daily ?: false) }
@@ -128,7 +144,7 @@ fun ScheduledPauseCard(serverId: String, serverName: String) {
         // With the app lock on and background checks off, the password is sealed while AdCtrl is locked.
         val sealing = c.sealing()
         CtrlAlertDialog(
-            onDismissRequest = { editing = false },
+            onDismissRequest = { state.editing = false },
             icon = { Icon(Icons.Outlined.Schedule, null) },
             title = { Text(stringResource(R.string.sched_title, serverName)) },
             text = {
@@ -160,12 +176,12 @@ fun ScheduledPauseCard(serverId: String, serverName: String) {
                     onClick = {
                         val at = minute
                         if (at != null) {
-                            editing = false
+                            state.editing = false
                             scope.launch {
                                 // "Confirm changes" is asked now: the pause itself is sent later with nobody there to ask.
                                 if (WriteGuard.check()) {
-                                    ScheduledPauses.schedule(context, serverId, at, duration, daily)
-                                    sched = ScheduledPauses.get(context, serverId)
+                                    ScheduledPauses.schedule(context, state.serverId, at, duration, daily)
+                                    state.sched = ScheduledPauses.get(context, state.serverId)
                                 }
                             }
                         }
@@ -177,12 +193,12 @@ fun ScheduledPauseCard(serverId: String, serverName: String) {
                 Row {
                     if (s != null) {
                         CtrlTextButton(onClick = {
-                            editing = false
-                            ScheduledPauses.cancel(context, serverId)
-                            sched = null
+                            state.editing = false
+                            ScheduledPauses.cancel(context, state.serverId)
+                            state.sched = null
                         }) { Text(stringResource(R.string.sched_remove), color = MaterialTheme.colorScheme.error) }
                     }
-                    CtrlTextButton(onClick = { editing = false }) { Text(stringResource(R.string.cancel)) }
+                    CtrlTextButton(onClick = { state.editing = false }) { Text(stringResource(R.string.cancel)) }
                 }
             },
         )

@@ -274,6 +274,8 @@ fun OverviewScreen() {
                 LaunchedEffect(hasHero) {
                     if (hasHero && listState.firstVisibleItemIndex <= 1 && !listState.isScrollInProgress) listState.scrollToItem(0)
                 }
+                val scheduledPause = if (server != null && !readOnly && AghVersion.parse(server.version).protectionDuration) rememberScheduledPause(server.id) else null
+                scheduledPause?.let { ScheduledPauseDialog(it, server?.name.orEmpty()) }
                 LazyColumn(Modifier.fillMaxSize().hazeSource(headerHaze), state = listState, contentPadding = PaddingValues(top = headerHeight + 4.dp, bottom = LocalBottomClearance.current + 16.dp)) {
                     snap?.stats?.let { heroStats ->
                         item(key = "hero") { BlockedHeroCard(heroStats, heroRange, protection) }
@@ -288,9 +290,7 @@ fun OverviewScreen() {
                             onResume = { changeProtection(null, all = false) },
                         )
                     }
-                    if (server != null && !readOnly && AghVersion.parse(server.version).protectionDuration) {
-                        item(key = "scheduled-pause") { ScheduledPauseCard(server.id, server.name) }
-                    }
+                    scheduledPause?.let { item(key = "scheduled-pause") { ScheduledPauseCard(it) } }
                     if (attention.isNotEmpty()) {
                         item(key = "attention") { AttentionCard(attention, now) }
                     }

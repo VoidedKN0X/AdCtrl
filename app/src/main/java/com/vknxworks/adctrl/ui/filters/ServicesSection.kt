@@ -43,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -259,7 +260,7 @@ private fun ScheduleSheet(initial: PauseSchedule, readOnly: Boolean, onDismiss: 
             title = { Text(stringResource(if (isStart) R.string.schedule_from else R.string.schedule_until)) },
             text = {
                 Column {
-                    TimePicker(state)
+                    TimePicker(state, layoutType = TimePickerLayoutType.Vertical)
                     if (!isStart) Text(stringResource(R.string.schedule_midnight_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
