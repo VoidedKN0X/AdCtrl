@@ -1,5 +1,7 @@
 package com.vknxworks.adctrl.ui.filters
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.graphics.Color
 import com.vknxworks.adctrl.ui.theme.CtrlColors
 import androidx.compose.ui.text.font.FontWeight
@@ -225,7 +227,7 @@ fun FiltersScreen() {
         CtrlAlertDialog(
             onDismissRequest = keep,
             title = { Text(stringResource(R.string.rules_changed_title)) },
-            text = { Text(stringResource(R.string.rules_changed_body)) },
+            text = { Text(stringResource(R.string.rules_changed_body), Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 CtrlTextButton(onClick = { rulesChanged = false; c.filters.setRulesDraft(null); rulesEditor++ }) { Text(stringResource(R.string.rules_changed_load)) }
             },
