@@ -229,7 +229,7 @@ fun DhcpScreen() {
             icon = { Icon(Icons.Outlined.PushPin, null) },
             title = { Text(stringResource(if (e.existing) R.string.dhcp_static_edit else R.string.dhcp_static_add)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     CtrlTextField(value = mac, onValueChange = { mac = it.trim() }, enabled = !e.existing, label = { Text(stringResource(R.string.dhcp_field_mac)) }, isError = mac.isNotEmpty() && !MAC.matches(mac), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth())
                     CtrlTextField(value = ip, onValueChange = { ip = it.trim() }, label = { Text(stringResource(R.string.dhcp_field_ip)) }, isError = ip.isNotEmpty() && !IPV4.matches(ip), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
                     CtrlTextField(value = name, onValueChange = { name = it.trim() }, label = { Text(stringResource(R.string.dhcp_field_hostname)) }, isError = name.isNotEmpty() && !HOSTNAME.matches(name), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth())

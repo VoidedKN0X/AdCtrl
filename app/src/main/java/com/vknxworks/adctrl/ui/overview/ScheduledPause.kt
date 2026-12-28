@@ -1,5 +1,7 @@
 package com.vknxworks.adctrl.ui.overview
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -130,7 +132,7 @@ fun ScheduledPauseCard(serverId: String, serverName: String) {
             icon = { Icon(Icons.Outlined.Schedule, null) },
             title = { Text(stringResource(R.string.sched_title, serverName)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.sched_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     CtrlTextField(
                         value = time,

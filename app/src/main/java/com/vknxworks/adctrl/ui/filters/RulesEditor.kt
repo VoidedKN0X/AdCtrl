@@ -326,7 +326,7 @@ fun RulesEditor(
         CtrlAlertDialog(
             onDismissRequest = { leaving = false },
             title = { Text(stringResource(R.string.rules_leave_title)) },
-            text = { Text(stringResource(R.string.rules_leave_body)) },
+            text = { Text(stringResource(R.string.rules_leave_body), modifier = Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 CtrlTextButton(onClick = { leaving = false; value = TextFieldValue(savedText); onDraft(null) }) {
                     Text(stringResource(R.string.rules_discard), color = MaterialTheme.colorScheme.error)
