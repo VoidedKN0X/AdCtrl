@@ -33,6 +33,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Several servers**, such as a primary and a secondary, with "apply to all servers" for rule changes and pausing, and **Copy settings to another server**: compare the server you're connected to with another one and make that one match (blocklists and allowlists, custom rules, DNS rewrites, blocked services, the safe browsing, parental control and safe search switches, and clients; you pick which), after a list of what would change and a confirmation (a device's temporary pause is never copied, and the other server keeps its own)
 - **Export and import** of AdCtrl's own settings and your list of servers (names, addresses, usernames) to a file, for a new phone. Passwords, the app lock and trusted certificates are never in the file; an import only adds servers you don't have yet and never switches on plain HTTP
 - **App lock** with its own PIN and optional fingerprint unlock; your server passwords stay encrypted while the app is locked, and **Confirm changes** can ask for the PIN or fingerprint before anything changes on a server
+- **Short vibrations** when you switch tabs, flip a switch or type your PIN; a firmer one after a wrong PIN. They are Android's own touch feedback, which has its setting in Android
 - **English, Dutch, French and German**, following your phone's language (or pick one for AdCtrl alone under Android's Settings › Apps › AdCtrl › Language)
 - **Safe by design**: a read-only mode, confirmation before changes, certificate pinning, optional **Hide in screenshots** and **Hide in recent apps**, and passwords encrypted with the Android Keystore (in the phone's secure hardware)
 
@@ -206,13 +207,11 @@ Or open the folder in Android Studio and press **Run** with your phone connected
 
 AdCtrl is free and open source. If it's useful to you, you can support development on [GitHub Sponsors](https://github.com/sponsors/VoidedKN0X). Starring the repo and [reporting bugs](https://github.com/VoidedKN0X/AdCtrl/issues/new/choose) (pick **Bug report** or **Feature request**) helps too.
 
-Found a security problem? Please don't open a public issue; see [SECURITY.md](SECURITY.md).
-
 In the app, the **About** section at the bottom of the **You** page (tap your profile picture) has **Support AdCtrl** and **Report a bug** rows that open these pages.
 
 ## The Ctrl series
 
-Native apps for self-hosted services and everyday tools, all with the same "Ctrl / Signal" design, dark or light with your phone. Most of them exist for Android and for Linux phones (postmarketOS / Phosh). The Android apps install from their Releases page or the [CtrlF-Droid](https://github.com/VoidedKN0X/CtrlF-Droid) F-Droid repo, the Linux apps with apk from the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk).
+Native apps for self-hosted services and everyday tools, all with the same Ctrl Tonal design, dark or light with your phone. Most of them exist for Android and for Linux phones (postmarketOS / Phosh). The Android apps install from their Releases page or the [CtrlF-Droid](https://github.com/VoidedKN0X/CtrlF-Droid) F-Droid repo, the Linux apps with apk from the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk).
 
 | App | What it's for | Android | Linux |
 | --- | --- | --- | --- |
@@ -273,6 +272,6 @@ Native apps for self-hosted services and everyday tools, all with the same "Ctrl
 
 AdCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
 
-The bundled fonts are licensed under the SIL Open Font License 1.1: the phone's own font and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (see `FONT-LICENSE-JetBrainsMono.txt`).
+The app uses your phone's own fonts; none are bundled.
 
 AdCtrl is an independent app and isn't made by or affiliated with AdGuard. AdGuard is a trademark of its owner.
