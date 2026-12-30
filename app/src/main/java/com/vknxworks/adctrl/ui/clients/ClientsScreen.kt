@@ -68,6 +68,7 @@ import com.vknxworks.adctrl.ui.components.OnReconnect
 import com.vknxworks.adctrl.ui.components.TabTitle
 import com.vknxworks.adctrl.ui.components.errorMessage
 import com.vknxworks.adctrl.ui.components.formatCount
+import com.vknxworks.adctrl.ui.components.textLines
 import com.vknxworks.adctrl.ui.nav.ClientRoute
 import com.vknxworks.adctrl.ui.nav.LocalNavigator
 import com.vknxworks.adctrl.ui.overview.rangeLabel
@@ -284,7 +285,7 @@ private fun ClientRowView(row: ClientItem, onClick: () -> Unit) {
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(row.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(row.name, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(
                     row.detail.takeIf { it.isNotBlank() },

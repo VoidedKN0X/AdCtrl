@@ -67,6 +67,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.adctrl.ui.components.Group
 import com.vknxworks.adctrl.ui.components.GroupRow
 import com.vknxworks.adctrl.ui.components.ScreenTopBar
+import com.vknxworks.adctrl.ui.components.textLines
 import com.vknxworks.adctrl.ui.nav.LocalNavigator
 import com.vknxworks.adctrl.ui.nav.SettingsRoute
 import com.vknxworks.adctrl.ui.theme.Gutter
@@ -125,13 +126,13 @@ fun YouScreen() {
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = (-0.02).em,
-                        maxLines = 1,
+                        maxLines = textLines(1),
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (server == null) {
                         Text(stringResource(R.string.you_not_connected_body), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted)
                     } else {
-                        Text(server.displayUrl, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(server.displayUrl, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                         Text(
                             listOfNotNull(
                                 (connection.status?.version ?: server.version).takeIf { it.isNotBlank() }?.let { stringResource(R.string.agh_version, it) },

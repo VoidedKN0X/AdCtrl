@@ -82,6 +82,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.adctrl.ui.components.errorMessage
 import com.vknxworks.adctrl.ui.components.formatCount
+import com.vknxworks.adctrl.ui.components.textLines
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -423,14 +424,14 @@ private fun OverviewHeader(serverName: String, online: Boolean) {
             Text(
                 stringResource(R.string.tab_overview),
                 style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp),
-                maxLines = 1,
+                maxLines = textLines(1),
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 if (online) serverName else stringResource(R.string.overview_status_line, stringResource(R.string.overview_offline)),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (online) CtrlColors.Muted else CtrlColors.Error,
-                maxLines = 1,
+                maxLines = textLines(1),
                 overflow = TextOverflow.Ellipsis,
             )
         }

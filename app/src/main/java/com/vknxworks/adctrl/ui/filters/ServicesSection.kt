@@ -42,6 +42,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -55,6 +56,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -254,13 +257,15 @@ private fun ScheduleSheet(initial: PauseSchedule, readOnly: Boolean, onDismiss: 
     picking?.let { (day, isStart) ->
         val range = schedule.days().first { it.first == day }.second ?: DayRange(0, DAY_MS)
         val ms = if (isStart) range.start else range.end
+        val low = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
         val state = rememberTimePickerState(initialHour = ((ms / 3_600_000) % 24).toInt(), initialMinute = ((ms / 60_000) % 60).toInt(), is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current))
         CtrlAlertDialog(
             onDismissRequest = { picking = null },
             title = { Text(stringResource(if (isStart) R.string.schedule_from else R.string.schedule_until)) },
             text = {
                 Column {
-                    TimePicker(state, layoutType = TimePickerLayoutType.Vertical)
+                    // A clock doesn't fit a low window (a phone on its side), and a swipe on it turns its hand instead of scrolling.
+                    if (low) TimeInput(state) else TimePicker(state, layoutType = TimePickerLayoutType.Vertical)
                     if (!isStart) Text(stringResource(R.string.schedule_midnight_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },

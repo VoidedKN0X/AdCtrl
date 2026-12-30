@@ -91,7 +91,7 @@ fun ScreenTopBar(
         Text(
             title,
             style = MaterialTheme.typography.titleLarge,
-            maxLines = 1,
+            maxLines = textLines(1),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
@@ -116,7 +116,7 @@ fun TabTitle(
     ) {
         Column(Modifier.weight(1f)) {
             CtrlWordmark()
-            Text(title, style = MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.headlineMedium, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
         trailing()
         if (showProfile) {

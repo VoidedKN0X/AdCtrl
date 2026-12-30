@@ -10,6 +10,7 @@ import com.vknxworks.adctrl.ui.components.CtrlTextButton
 import com.vknxworks.adctrl.ui.components.CtrlTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -65,6 +66,7 @@ import com.vknxworks.adctrl.ui.components.LocalBottomClearance
 import com.vknxworks.adctrl.ui.components.PillButton
 import com.vknxworks.adctrl.ui.components.formatCount
 import com.vknxworks.adctrl.ui.components.relativeTime
+import com.vknxworks.adctrl.ui.components.textLines
 import com.vknxworks.adctrl.ui.theme.Gutter
 import com.vknxworks.adctrl.ui.theme.Health
 
@@ -309,7 +311,7 @@ private fun ListSheet(
                 Spacer(Modifier.height(4.dp))
                 Text(stringResource(R.string.known_lists_title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.known_lists_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     KnownLists.Category.entries.forEach { c ->
                         CtrlFilterChip(selected = category == c, onClick = { category = c }, label = { Text(stringResource(categoryLabel(c))) })
                     }
@@ -322,7 +324,7 @@ private fun ListSheet(
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(k.name, style = MaterialTheme.typography.bodyLarge, color = if (added) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
-                            Text(k.url.substringAfterLast('/'), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(k.url.substringAfterLast('/'), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                         }
                         if (added) Icon(Icons.Outlined.CheckCircle, stringResource(R.string.known_added), tint = Health.ok)
                     }

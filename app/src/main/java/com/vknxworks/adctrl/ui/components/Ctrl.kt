@@ -32,6 +32,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -530,13 +532,20 @@ fun CtrlAlertDialog(
     text: (@Composable () -> Unit)? = null,
 ) {
     if (!windowAllowed()) return
-    // In a low window (a phone on its side) icon, title and text scroll together: with large text the title alone left no room for the text.
-    val low = text != null && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
+    // In a low window (a phone on its side) or with large text, icon, title and text scroll together: with large text the title alone left no room for the text.
+    val low = text != null && with(LocalDensity.current) { fontScale >= 1.3f || LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = confirmButton,
-        modifier = modifier,
-        dismissButton = dismissButton,
+        confirmButton = {
+            // Under each other when they don't fit beside each other. Material's own row lets a button of two lines touch the next.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
+                dismissButton?.invoke()
+                confirmButton()
+            }
+        },
+        modifier = if (low) modifier.padding(horizontal = 16.dp) else modifier,
+        // Wider on a low screen: more of the text is in sight, and a button's words stay together.
+        properties = DialogProperties(usePlatformDefaultWidth = !low),
         icon = icon.takeUnless { low },
         title = title.takeUnless { low },
         text = if (low) ({ AllScrolls(icon, title, text) }) else text,
@@ -578,9 +587,28 @@ fun CtrlSheet(
         tonalElevation = 0.dp,
     ) {
         // Rows in a sheet draw plain dividers, even when the sheet was opened from inside a group.
-        CompositionLocalProvider(LocalSegmented provides false) { content() }
+        CompositionLocalProvider(LocalSegmented provides false) {
+            SheetBars()
+            content()
+        }
     }
 }
+
+/** A sheet is a window of its own, and Material sets the colour of its status bar letters only once: they follow a change between light and dark here. */
+@Composable
+internal fun SheetBars() {
+    val view = androidx.compose.ui.platform.LocalView.current
+    val dark = com.vknxworks.adctrl.ui.theme.LocalCtrlColors.current.isDark
+    androidx.compose.runtime.SideEffect {
+        (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.let { w ->
+            androidx.core.view.WindowCompat.getInsetsController(w, view).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
+        }
+    }
+}
+
+/** Two more lines with large text, where a title of one line would end in dots. */
+@Composable
+internal fun textLines(normal: Int): Int = if (LocalDensity.current.fontScale >= 1.3f) normal + 2 else normal
 
 // ---------- Bottom navigation ----------
 

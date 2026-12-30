@@ -90,6 +90,7 @@ import com.vknxworks.adctrl.ui.components.formatCount
 import com.vknxworks.adctrl.ui.components.formatCountdown
 import com.vknxworks.adctrl.ui.components.formatMs
 import com.vknxworks.adctrl.ui.components.percent
+import com.vknxworks.adctrl.ui.components.textLines
 import com.vknxworks.adctrl.ui.theme.Gutter
 import com.vknxworks.adctrl.ui.theme.Health
 
@@ -363,7 +364,7 @@ private fun ProtectionChip(state: ProtectionState) {
             Box(Modifier.size(7.dp).clip(CtrlShapes.Pill).background(tint))
         }
         Spacer(Modifier.width(6.dp))
-        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -435,7 +436,7 @@ fun TopListCard(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text((i + 1).toString().padStart(2, '0'), style = CtrlType.Data, color = CtrlColors.Muted, modifier = Modifier.width(28.dp))
-                        Text(label(e), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(label(e), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = textLines(1), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         Spacer(Modifier.width(12.dp))
                         Text(format(e), style = CtrlType.Data, color = CtrlColors.Muted)
                     }

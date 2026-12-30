@@ -83,6 +83,7 @@ import com.vknxworks.adctrl.ui.components.PollWhileVisible
 import com.vknxworks.adctrl.ui.components.TabTitle
 import com.vknxworks.adctrl.ui.components.errorMessage
 import com.vknxworks.adctrl.ui.components.formatMs
+import com.vknxworks.adctrl.ui.components.textLines
 import com.vknxworks.adctrl.ui.nav.CheckHostRoute
 import com.vknxworks.adctrl.ui.nav.ClientRoute
 import com.vknxworks.adctrl.ui.nav.LocalNavigator
@@ -364,7 +365,7 @@ private fun QueryRow(item: QueryLogItem, listNames: Map<Long, String>, onClick: 
                     item.domain,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
-                    maxLines = 1,
+                    maxLines = textLines(1),
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
@@ -376,14 +377,14 @@ private fun QueryRow(item: QueryLogItem, listNames: Map<Long, String>, onClick: 
                 item.rules.firstOrNull()?.takeIf { kind.isBlocked || kind == QueryKind.ALLOWED }?.let { append(" · ").append(ruleSource(it, listNames)) }
                 if (item.cached) append(" · ").append(stringResource(R.string.kind_cached))
             }
-            Text(what, style = CtrlType.Status, color = kindColor(kind), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(what, style = CtrlType.Status, color = kindColor(kind), maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             val meta = listOfNotNull(
                 item.question.type.takeIf { it.isNotBlank() },
                 item.clientLabel.takeIf { it.isNotBlank() },
                 item.elapsed?.let { formatMs(context, it / 1000) },
                 item.upstream.takeIf { it.isNotBlank() }?.let(::shortUpstream),
             ).joinToString(" · ")
-            Text(meta, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(meta, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(12.dp))
         Icon(kindIcon(kind), stringResource(kindLabel(kind)), Modifier.padding(top = 2.dp).size(18.dp), tint = kindColor(kind))
