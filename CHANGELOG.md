@@ -6,11 +6,15 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.26.7 (2026-12-31)
 
+Checked before this release was published, with a made-up AdGuard Home and without a crash of AdCtrl. **On a Samsung Galaxy S9,** with copies shrunk like the released one: updated from 0.26.6 with the app lock on, where the PIN and the sign-in were kept. In Dutch and German with the largest text, the last kind of known list ("Andere", "Sonstige") stood one letter under the other in 0.26.6 and is whole now. The filters and the settings were looked at with the largest text upright, and on their side with the largest and the normal text. The app lock was turned off and on again. **On an Android emulator,** with copies that measure every page: German and French with the largest text upright, with panels open, and German on its side with the largest and the normal text. **Not tried:** a real server, notifications in the background, the panel for pausing the protection, and a real finger.
+
 ### Fixed
 - **With large text, the kinds of known lists under "Add blocklist" and "Add allowlist" can all be read.** The last one, "Other", stood at the edge with one letter under the other, and pushed the lists down out of sight. They wrap to the next line now.
 - **With large text, DNS rewrites can be searched.** The button for a new one left the search field no room beside it; it stands under it now. The headings "Blocklists" and "Allowlists" get the room of their line in the same way.
 - With large text, the names of services you can block are whole. They stand under each other instead of in two narrow columns.
 - **With large text or the phone on its side, a question uses more of the screen and scrolls as a whole,** so that a long one can be read to its end. Buttons that don't fit beside each other stand under each other.
+- **With the phone on its side, every choice for pausing the protection can be reached.** The panel didn't scroll, so "8 hours" and "Until I turn it back on" were below the screen.
+- **With the phone on its side, the services blocked for one client can be saved.** The list pushed "Save changes" off the screen.
 - With the phone on its side, the hours for blocked services are typed instead of set on a clock, which didn't fit the screen.
 - With large text, names of clients, domains and servers and other titles get more lines instead of ending in dots.
 - While a list is open at the bottom of the screen, the letters of the status bar follow a change between light and dark.

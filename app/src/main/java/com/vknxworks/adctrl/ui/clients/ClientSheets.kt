@@ -35,6 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -116,17 +118,23 @@ fun ServicesPickerSheet(services: List<BlockedService>, initial: List<String>, o
     var picked by remember { mutableStateOf(initial.toSet()) }
     var search by remember { mutableStateOf("") }
     val shown = services.filter { search.isBlank() || it.name.contains(search, true) }
+    // On a phone on its side the title and the search field scroll with the list; above it they left no room for "Save".
+    val low = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
+    val head: @Composable () -> Unit = {
+        Text(stringResource(R.string.client_services_title, picked.size), style = MaterialTheme.typography.titleLarge)
+        CtrlTextField(
+            search, { search = it },
+            placeholder = { Text(stringResource(R.string.services_search)) },
+            leadingIcon = { Icon(Icons.Outlined.Search, null) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
     CtrlSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.navigationBarsPadding().padding(horizontal = 24.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.client_services_title, picked.size), style = MaterialTheme.typography.titleLarge)
-            CtrlTextField(
-                search, { search = it },
-                placeholder = { Text(stringResource(R.string.services_search)) },
-                leadingIcon = { Icon(Icons.Outlined.Search, null) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
+        Column(Modifier.imePadding().navigationBarsPadding().padding(horizontal = 24.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!low) head()
+            LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 420.dp)) {
+                if (low) item(key = "head") { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { head() } }
                 items(shown, key = { it.id }) { s ->
                     Row(
                         Modifier.fillMaxWidth().clickable { picked = if (s.id in picked) picked - s.id else picked + s.id }.padding(vertical = 2.dp),

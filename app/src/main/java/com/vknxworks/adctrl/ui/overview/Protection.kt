@@ -1,6 +1,8 @@
 package com.vknxworks.adctrl.ui.overview
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.PaddingValues
 import com.vknxworks.adctrl.ui.components.CtrlCard
 import com.vknxworks.adctrl.ui.components.CtrlDot
@@ -171,7 +173,7 @@ fun PauseSheet(
 ) {
     var all by remember { mutableStateOf(false) }
     CtrlSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
             Text(stringResource(R.string.pause_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             Text(
                 stringResource(R.string.pause_body),
