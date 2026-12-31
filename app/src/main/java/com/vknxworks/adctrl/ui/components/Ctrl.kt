@@ -147,7 +147,7 @@ fun CtrlWordmark(modifier: Modifier = Modifier) {
 /** A section label: sentence case, semibold, muted. */
 @Composable
 fun CtrlLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text, style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, style = CtrlType.Label, color = color, modifier = modifier, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
 }
 
 /** An 8dp round status dot. */
@@ -350,7 +350,7 @@ fun CtrlButton(
             Icon(icon, null, Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = textLines(1), textAlign = androidx.compose.ui.text.style.TextAlign.Center, overflow = TextOverflow.Ellipsis)
     }
 }
 

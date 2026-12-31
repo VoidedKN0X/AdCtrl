@@ -121,10 +121,10 @@ fun ListsSection(
         }
         listOf(false to status.filters, true to status.whitelistFilters).forEach { (allow, lists) ->
             item(key = "head-$allow") {
-                Row(Modifier.fillMaxWidth().padding(start = Gutter + 4.dp, end = Gutter, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                // With large text the button stands under the heading, which it left no room for.
+                FlowRow(Modifier.fillMaxWidth().padding(start = Gutter + 4.dp, end = Gutter, top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
                     CtrlLabel(
                         stringResource(R.string.dot_pair, stringResource(if (allow) R.string.allowlists else R.string.blocklists), lists.size.toString()),
-                        Modifier.weight(1f),
                     )
                     if (!readOnly) {
                         CtrlTextButton(onClick = { edit = EditTarget(null, allow) }) {

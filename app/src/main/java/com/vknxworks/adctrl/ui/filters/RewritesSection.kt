@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -95,7 +96,7 @@ fun RewritesSection(
             }
         }
         item(key = "bar") {
-            Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            val field: @Composable (Modifier) -> Unit = { m ->
                 CtrlTextField(
                     value = search,
                     onValueChange = { search = it },
@@ -107,12 +108,26 @@ fun RewritesSection(
                         null
                     },
                     singleLine = true,
-                    modifier = Modifier.weight(1f),
+                    modifier = m,
                 )
-                if (!readOnly) {
-                    Spacer(Modifier.width(8.dp))
-                    CtrlTextButton(onClick = { edit = RewriteEdit.New }) {
-                        Icon(Icons.Outlined.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.rewrite_add))
+            }
+            val add: @Composable () -> Unit = {
+                CtrlTextButton(onClick = { edit = RewriteEdit.New }) {
+                    Icon(Icons.Outlined.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.rewrite_add))
+                }
+            }
+            // With large text the button left the search field no room beside it.
+            if (LocalDensity.current.fontScale >= 1.3f) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp)) {
+                    field(Modifier.fillMaxWidth())
+                    if (!readOnly) add()
+                }
+            } else {
+                Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    field(Modifier.weight(1f))
+                    if (!readOnly) {
+                        Spacer(Modifier.width(8.dp))
+                        add()
                     }
                 }
             }

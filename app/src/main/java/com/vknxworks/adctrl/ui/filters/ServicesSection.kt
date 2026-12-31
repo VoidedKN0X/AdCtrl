@@ -68,6 +68,7 @@ import com.vknxworks.adctrl.data.api.DayRange
 import com.vknxworks.adctrl.data.api.PauseSchedule
 import com.vknxworks.adctrl.data.api.Weekday
 import com.vknxworks.adctrl.ui.components.GroupRow
+import com.vknxworks.adctrl.ui.components.textLines
 import com.vknxworks.adctrl.ui.components.LocalBottomClearance
 import com.vknxworks.adctrl.ui.components.PillButton
 import com.vknxworks.adctrl.ui.theme.Gutter
@@ -99,7 +100,8 @@ fun ServicesSection(
 
     LazyVerticalGrid(
         state = androidx.compose.foundation.lazy.grid.rememberLazyGridState().also { com.vknxworks.adctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.adctrl.ui.nav.FiltersRoute, it) },
-        columns = GridCells.Adaptive(160.dp),
+        // (with large text a name had no room between its letter and the switch)
+        columns = GridCells.Adaptive(if (LocalDensity.current.fontScale >= 1.3f) 280.dp else 160.dp),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Gutter, end = Gutter, bottom = LocalBottomClearance.current + 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -159,7 +161,7 @@ fun ServicesSection(
                             Text(s.name.take(1).uppercase(), style = MaterialTheme.typography.titleSmall, color = if (on) Health.critical else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Spacer(Modifier.width(10.dp))
-                        Text(s.name, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(s.name, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(2), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         if (!readOnly) CtrlSwitch(checked = on, onCheckedChange = { onToggle(s.id, it) })
                     }
                 }

@@ -7,7 +7,9 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 ## v0.26.7 (2026-12-31)
 
 ### Fixed
-- **With large text, the kinds of known lists under "Add blocklist" and "Add allowlist" can all be read.** The last one, "Other", had no room at the edge. They wrap to the next line now.
+- **With large text, the kinds of known lists under "Add blocklist" and "Add allowlist" can all be read.** The last one, "Other", stood at the edge with one letter under the other, and pushed the lists down out of sight. They wrap to the next line now.
+- **With large text, DNS rewrites can be searched.** The button for a new one left the search field no room beside it; it stands under it now. The headings "Blocklists" and "Allowlists" get the room of their line in the same way.
+- With large text, the names of services you can block are whole. They stand under each other instead of in two narrow columns.
 - **With large text or the phone on its side, a question uses more of the screen and scrolls as a whole,** so that a long one can be read to its end. Buttons that don't fit beside each other stand under each other.
 - With the phone on its side, the hours for blocked services are typed instead of set on a clock, which didn't fit the screen.
 - With large text, names of clients, domains and servers and other titles get more lines instead of ending in dots.
