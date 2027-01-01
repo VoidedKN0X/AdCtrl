@@ -15,6 +15,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 <img src=".github/assets/screenshots/2-queries.png" width="200" alt="Queries">
 <img src=".github/assets/screenshots/3-filters.png" width="200" alt="Filters">
 <img src=".github/assets/screenshots/4-clients.png" width="200" alt="Clients">
+<img src=".github/assets/screenshots/5-overview-light.png" width="200" alt="Overview light">
 </p>
 
 ## Features
